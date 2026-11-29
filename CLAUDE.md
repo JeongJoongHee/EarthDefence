@@ -1,5 +1,15 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-11-29 — 탈것 이동 효과 오픈 9종)
+- 요청 = "탈것_이동효과_기획서 보고 적용" (Antigravity 기획서, 결정 키 earthdef-mountfx-1129: 안 B · 오픈 9종부터 · 전투 + 로비 + 미리 보기 공회전 · 전투 65% · 디테일은 나중). 보고 = **`탈것_이동효과_결과.html`** (키 earthdef-mountfx2-1129, GIF · 캡처 `캡쳐본 모음/탈것_이동효과/`) — 확인 칸 6개(mf-play · mf-legs · mf-flame · mf-ring · mf-tap · mf-next).
+- 구조: Look 표 Mount `Move_Fx`(quad · short_quad · bug · jet · star · broom · boat · swim · steam, 비축 7종은 빈 칸 = 예전 그대로) · `Game/LookRig.cs` MountRig = 루트(늘 수평, LateUpdate 에서도) → Visual → Hinge_<조각> · 효과 `Fx.Mount`(순서 3) · LookView 조각 겹치기 + `LookAnim`(미리 보기만, anim=true 는 GearTab · ShopTab Preview) · Config Mount_Move_Fx · Mount_Fx_Scale · Mount_Tilt_Max · Mount_Fx_Battle 0.65 · Mount_Move_Ref_Battle 3 · _Lobby 0.8.
+- 그림: `tools/look_art.py` SPLIT(유니콘 · 코기 · 무당벌레 다리 4장씩 · 서프보드 불꽃 fx · 해마 fin) · ANCHORS → `export` 가 `Resources/Art/Char/mount_parts.txt` 도 씀 (PowerShell). 표 = `tools/mountfx_tables.py` · GIF = `tools/mountfx_gif.py`.
+- 해석(보고 첫머리): 다리 2장 → 4장 · 서프보드 서 있을 때 불꽃 절반 길이 · 오리 보트 링 → 물보라 · 미리 보기 동물 앞발 톡(요청 밖) · 기획서에 없는 숫자는 처음 값(Gemini 검토용 표).
+- 고친 결함: 전투 이동 중 탈것이 한 프레임씩 몸 기울기를 따라 ~1° 기울던 것 → MountRig.LateUpdate.
+- 시험: 새 `PlayTest.RunMountFx`(Editor/PlayTestMountFx.cs) 34 · R10 · 기본 137 · Closed 24 오류 0. 에디터 폴더 MonoBehaviour 는 AddComponent 안 됨 → 프레임 끝 측정은 PlayTestRunner.LateUpdate(DefaultExecutionOrder 32000).
+- 커밋 882d741 + 이 메모 · **push 는 사용자 몫** · Unity 닫힘. 커밋 안 한 것(다른 작업): CLAUDE.md 협업 규칙 칸 · GEMINI.md · `탈것_이동효과_기획서.*` 등 Antigravity 문서들 · 타워 문서 이동.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 탈것_이동효과_결과.html` → 반영 ② 비축 7종(3단계)은 업데이트로 열 때 ③ 11-22 메모의 순서.
+
 ## ▶ 재개 메모 (2026-11-22 마무리 — 타워 전체 정리 반영)
 - 요청 = "타워_전체_정리.html 보고 게임 내 반영" (원본 `타워 추가 컨셉.xlsx` + 문서 ✎ 의견 6개, 키 earthdef-towers-1120). 보고 = **`타워_반영_결과.html`** (키 earthdef-tower12-1122, 캡처 `캡쳐본 모음/타워_반영_1122/`) — 확인 칸 7개(t-drone · t-rail · t-dome · t-crit · t-focus · t-play · t-balance).
 - 바뀐 것: 해금 5/10/15/20 · 멀티샷 → "한 발 더"(followup · followup_mul, TurretUnit.Queue/PendStep) · 드론 감속선(Field line · Drone_Line_*) · 레이저 펄스 둔화 · 번개 확장 다시 치기(recast_prob) · 집중 빔 처치까지(Focus_Hold*) · 코일 기본 1번 + 튕김 70% · 신속 바퀴 · 밀집 군집 작은 벌 · 의견 6개(Resist 0.5 · 대장 카피 10%/0.3초/탄속 20/Lv45 0.15 · 치명 사격 · 폭발탄 5% · 관통포 관통 3 · tc_rail_star → cd_sec · 돔 빙결 보스 포함 2초 + 취약 30% + 한 판 1번).
