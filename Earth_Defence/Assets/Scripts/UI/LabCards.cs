@@ -16,26 +16,30 @@ namespace EarthDef
         static RectTransform content;
         static Text state;
         static LabUI ui;
+        public static float WinH;   // 시험용
 
         public static void Open(LabUI owner, TurretInst t)
         {
             Popup.CloseAll();
             ui = owner; CurT = t;
-            var p = Popup.Make(L.T("lab_up_title"), 1020, 1900, () => { Cur = null; CurT = null; });
+            // 11-29: 창 높이를 화면에 맞춤 — 1080x1920 · 가로로 넓은 에디터 화면(높이 기준 1920)에선 1900 이 위아래로 잘렸음
+            float H = Mathf.Clamp(UIRoot.I.popups.rect.height - 60f, 900f, 1900f);
+            var p = Popup.Make(L.T("lab_up_title"), 1020, H, () => { Cur = null; CurT = null; }, true, 0.5f);
+            WinH = H;
             Cur = p;
             var win = p.transform.Find("Window");
             var icon = UIKit.Tile(win, "slot", Color.white, Art.TurretUI(t.row.art), 0.86f, "Icon"); icon.rectTransform.TL(40, 110, 120, 120);
             UIKit.Label(win, t.row.name, 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(180, 112, 600, 56);
             state = UIKit.Label(win, "", 26, Art.Brown, TextAnchor.MiddleLeft, false); state.rectTransform.TL(180, 170, 780, 50);
             content = UIKit.Scroll(win, "Cards");
-            ((RectTransform)content.parent).TL(30, 246, 960, 1470);
+            ((RectTransform)content.parent).TL(30, 246, 960, H - 246 - 180);
             float bw = (960 - 2 * 16) / 3f;
-            UIKit.Btn(win, "btn_cream", L.T("lab_up_none"), 30, () => { t.picks.Clear(); Lab.Retier(t); Changed(); }, "None").GetComponent<RectTransform>().TL(30, 1736, bw, 110);
-            UIKit.Btn(win, "btn_purple", L.T("lab_up_max"), 30, () => { Lab.ApplyPreset(t, "all"); if (t.unit) t.unit.RefreshTier(); Changed(); }, "Max").GetComponent<RectTransform>().TL(30 + bw + 16, 1736, bw, 110);
+            UIKit.Btn(win, "btn_cream", L.T("lab_up_none"), 30, () => { t.picks.Clear(); Lab.Retier(t); Changed(); }, "None").GetComponent<RectTransform>().TL(30, H - 164, bw, 110);
+            UIKit.Btn(win, "btn_purple", L.T("lab_up_max"), 30, () => { Lab.ApplyPreset(t, "all"); if (t.unit) t.unit.RefreshTier(); Changed(); }, "Max").GetComponent<RectTransform>().TL(30 + bw + 16, H - 164, bw, 110);
             if (t.slot > 0)
             {
                 int s = t.slot;
-                UIKit.Btn(win, "btn_red", L.T("lab_remove"), 30, () => { p.Close(); owner.b.LabRemove(s); }, "Remove").GetComponent<RectTransform>().TL(30 + 2 * (bw + 16), 1736, bw, 110);
+                UIKit.Btn(win, "btn_red", L.T("lab_remove"), 30, () => { p.Close(); owner.b.LabRemove(s); }, "Remove").GetComponent<RectTransform>().TL(30 + 2 * (bw + 16), H - 164, bw, 110);
             }
             Rebuild();
         }

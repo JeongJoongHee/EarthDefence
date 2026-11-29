@@ -748,6 +748,20 @@ namespace EarthDef.EditorTools
                 for (int i = 0; i < 5; i++) b.Tick(Battle.StepSec);
                 Check(m2 == 2 && MirrorDrone.Live.Count == 0, $"카드를 넣고 빼면 바로 반영 (광자 거울 {m2} → {MirrorDrone.Live.Count})");
                 Popup.CloseAll();
+                // 짧은 화면(1080x1920) · 가로로 넓은 에디터 화면(1920x1080 = 높이 기준)에서도 강화 창이 화면 안에 (11-29 사용자 "좀 짤린다")
+                foreach (var (w, h, match, name) in new[] { (1080, 1920, 0f, "23e_lab_cards_1920"), (1920, 1080, 1f, "23f_lab_cards_wide") })
+                {
+                    LabScreen(w, h, match); yield return Wait(0.3f);
+                    ui.TryOpenAt(World.SlotPos(1) + new Vector2(0, 0.7f)); yield return Wait(0.5f);
+                    var win = (RectTransform)LabCards.Cur.transform.Find("Window");
+                    var pr = UIRoot.I.popups; var cs = new Vector3[4]; win.GetWorldCorners(cs);
+                    bool inside = true;
+                    foreach (var c in cs) { var lp = (Vector2)pr.InverseTransformPoint(c); if (!pr.rect.Contains(lp)) inside = false; }
+                    Check(inside, $"{w}x{h} 화면: 강화 창이 화면 안 (창 높이 {LabCards.WinH:0} · 화면 {pr.rect.height:0})");
+                    Capture(name);
+                    Popup.CloseAll();
+                }
+                LabScreen(1080, 2340, 0f); yield return Wait(0.3f);
                 ui.Fold(false);
                 Check(!ui.Folded && GameObject.Find("Top") != null && Mathf.Abs(World.SpawnY - sy0) < 0.01f, "메뉴 펴기: 원래대로");
             }
@@ -1442,6 +1456,17 @@ namespace EarthDef.EditorTools
         {
             float t = Time.realtimeSinceStartup + s;
             while (Time.realtimeSinceStartup < t) yield return null;
+        }
+
+        /// <summary>시험 화면 크기 바꾸기 (match 0 = 폭 기준 폰 · 1 = 높이 기준 넓은 화면, Boot 의 CanvasScaler 규칙과 같게)</summary>
+        void LabScreen(int w, int h, float match)
+        {
+            var cam = Camera.main;
+            cam.targetTexture = null; if (rt) rt.Release();
+            rt = new RenderTexture(w, h, 24); cam.targetTexture = rt; cam.ResetAspect();
+            World.I.Fit();
+            foreach (var sc in Object.FindObjectsByType<CanvasScaler>(FindObjectsSortMode.None)) sc.matchWidthOrHeight = match;
+            Canvas.ForceUpdateCanvases();
         }
 
         void SetupCapture()
