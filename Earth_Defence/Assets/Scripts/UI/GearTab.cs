@@ -65,7 +65,7 @@ namespace EarthDef
             // 7차 수정안 "장비 탭 카피바라는 2D 로 그냥 둥실둥실 다니는 느낌 · 총은 없고 우주복": 총 없는 그림(Char/guardian_float) 이
             //   장비 칸 사이 빈 곳을 천천히 떠다님 (Float2D — 6차의 3D 몸 돌림 · 빛 · 그늘 · 발밑 그림자는 뺌)
             // 11-20 코스튬 · 탈것: 코스튬 몸(총 없이) + 탈것을 겹친 모습 (LookView) — 탈것이 크면 상자에 맞춰 줄어듦
-            var me = LookView.Build(top.transform, S.costume, S.mount, new Vector2(600, 470), 1.03f, "Guardian");
+            var me = LookView.Build(top.transform, S.costume, S.mount, new Vector2(600, 470), 1.03f, "Guardian", true);
             me.anchorMin = me.anchorMax = new Vector2(0.5f, 1); me.pivot = new Vector2(0.5f, 0.5f); me.anchoredPosition = new Vector2(0, -272);
             me.gameObject.AddComponent<Float2D>();
             for (int i = 0; i < 3; i++) { Slot(top.transform, Left[i], 34, 22 + i * 192); Slot(top.transform, Right[i], 856, 22 + i * 192); }

@@ -470,7 +470,7 @@ namespace EarthDef
             bool trying = (previewCostume != null && previewCostume != S.costume) || (previewMount != null && previewMount != S.mount);
             var box = UIKit.Panel(bg, "card", "Preview"); box.rectTransform.TL(20, top, 980, 330);
             var sky = UIKit.Img(box.transform, Art.UI("white"), "Sky"); sky.type = Image.Type.Sliced; sky.color = Art.Hex("#e4efff"); sky.raycastTarget = false; sky.rectTransform.TL(14, 14, 470, 296);
-            var lv = LookView.Build(sky.transform, pc, pm, new Vector2(430, 270), 0.9f, "Look");
+            var lv = LookView.Build(sky.transform, pc, pm, new Vector2(430, 270), 0.9f, "Look", true);
             lv.anchorMin = lv.anchorMax = new Vector2(0.5f, 0.5f); lv.anchoredPosition = Vector2.zero;
             lv.gameObject.AddComponent<Float2D>();
             var cr = Tables.Costume(pc); var mr = Tables.Mount(pm);

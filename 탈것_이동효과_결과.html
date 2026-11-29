@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>탈것 이동 효과 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+</style></head><body><main>
+</head><body><main>
+<h1>탈것 이동 효과 — 오픈 9종 반영 결과</h1>
+<p class="note">2026-11-29 · 요청: "탈것_이동효과_기획서 내용 보고 적용해줘" · 기획서 결정 칸 5개 그대로 (안 B · 오픈 9종부터 · 전투 + 로비 + 미리 보기 공회전 · 전투 효과 65% · 개별 디테일은 나중) · 체크·의견 키 earthdef-mountfx2-1129</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+
+<div class="tip blue"><b>먼저 알려 드릴 것 (제 해석 · 기획서와 다른 점)</b><ul>
+<li><b>다리는 1개씩 4장으로 나눴습니다</b> (기획서: 앞 다리 묶음 · 뒤 다리 묶음 2장). 한 장에 다리 두 개가 있으면 같이 돌아서 걷는 모양이 안 나와, 다리마다 고관절에서 따로 돌리고 대각선 두 다리가 같이 움직이게 했습니다. 무당벌레(기획서 "선택")도 다리 4개를 나눴습니다.</li>
+<li><b>서프보드 불꽃은 서 있을 때 예전 그림의 약 절반 길이</b>로 떨립니다 (기획서 공회전 0.52배). 움직이면 1.75배까지 길어집니다. 장비 탭에서도 불꽃이 예전보다 작게 보입니다.</li>
+<li><b>오리 보트 "물결 링"</b>은 효과 링이 동그라미라 물 위에 눕힐 수가 없어서, 양옆으로 퍼지는 물보라로 대신했습니다.</li>
+<li><b>미리 보기 공회전</b>: 서프보드 불꽃 떨림 + 노즐 빛 · 해마 지느러미 팔랑 · 별똥별 · 빗자루 빛 숨쉬기 · <b>동물 3종은 2~4초마다 앞발 톡</b>(요청 밖 — 동물 "공회전"이 기획서에 없어 넣음). 오리 보트 · 욕조는 조각이 없어 미리 보기에선 움직임 없음. 외형 <b>목록 칸</b>은 기획서대로 멈춘 그림 (다리 · 불꽃은 빠지지 않고 겹쳐 그림).</li>
+<li><b>기획서에 숫자가 없는 값은 제가 처음 값으로 정했습니다</b> (코기 · 무당벌레 걸음 빠르기, 별가루 · 물보라 간격, 효과 크기 등) — 아래 "Gemini 검토용 값" 표. 밸런스 · 느낌 조정은 Gemini 몫이라 손대지 않았습니다.</li>
+<li><b>고친 결함 1개</b>: 전투에서 대장 카피가 좌우로 움직일 때 탈것이 한 프레임씩 몸 기울기를 따라 최대 약 1° 기울던 것 (예전부터 있었는데 이동 효과로 드러남) → 프레임 끝에서 다시 수평으로. 고친 뒤 0.00°.</li>
+<li>비축 7종(티라노 · 호버바이크 · 비행기 · UFO · 양탄자 · 솜구름 · 고래)은 <b>Move_Fx 칸이 비어 있어 예전 그대로</b>입니다 (기획서 3단계).</li>
+</ul></div>
+
+<h2>움직임 (게임 화면 촬영)</h2>
+<p class="note">자동 시험이 찍은 연속 장면입니다. 배치 촬영이라 장면 사이 간격이 실제보다 고르지 않습니다 — 손맛은 폰이나 에디터에서 직접 보셔야 정확합니다.</p>
+<div class="shots">
+<figure><img src="캡쳐본 모음/탈것_이동효과/lobby_unicorn.gif" alt="로비 유니콘"><figcaption>로비 · 숲속 유니콘 — 다리 교차 · 갤럽 · 발굽 먼지</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/lobby_corgi.gif" alt="로비 코기"><figcaption>로비 · 웰시코기 — 종종걸음 · 엉덩이 살랑</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/lobby_surf.gif" alt="로비 서프보드"><figcaption>로비 · 서프보드 — 불꽃 점화 · 불꽃 튐 · 기울기</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/lobby_tub.gif" alt="로비 욕조"><figcaption>로비 · 온천 욕조 — 김 · 출렁</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/battle_surf.gif" alt="전투 서프보드"><figcaption>전투 · 서프보드 좌우 이동 (효과 65%)</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/battle_unicorn.gif" alt="전투 유니콘"><figcaption>전투 · 유니콘</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/battle_broom.gif" alt="전투 빗자루"><figcaption>전투 · 마법 빗자루 별가루</figcaption></figure>
+</div>
+<div class="shots">
+<figure><img src="캡쳐본 모음/탈것_이동효과/mfx_gear_surf.png" alt="장비 탭"><figcaption>장비 탭 — 서프보드 불꽃 공회전</figcaption></figure>
+<figure><img src="캡쳐본 모음/탈것_이동효과/mfx_looks_preview.png" alt="외형 미리 보기"><figcaption>외형 미리 보기 — 해마 지느러미 팔랑</figcaption></figure>
+</div>
+<figure class="wide"><img src="캡쳐본 모음/탈것_이동효과/parts_preview.png" alt="조각 미리보기"><figcaption>나눈 조각을 돌려 본 모습 (왼쪽 -14° · 가운데 그대로 · 오른쪽 +14°, 불꽃은 0.5 · 1 · 1.5배) — 유니콘 · 코기 · 무당벌레 · 해마 · 서프보드</figcaption></figure>
+
+<h2>9종 무엇이 움직이나</h2>
+<table>
+<tr><th>탈것</th><th>Move_Fx</th><th>서 있을 때</th><th>움직일 때</th><th>나눈 조각</th></tr>
+<tr><td>숲속 유니콘</td><td><code>quad</code></td><td>숨쉬기</td><td>다리 4개 교차 ±14° · 갤럽 · 발굽 먼지 · 기울기 3.5°</td><td>다리 4</td></tr>
+<tr><td>통통 웰시코기</td><td><code>short_quad</code></td><td>숨쉬기 · 미세 흔들</td><td>종종걸음 ±12° · 엉덩이 살랑 · 작은 먼지</td><td>다리 4</td></tr>
+<tr><td>무당벌레</td><td><code>bug</code></td><td>숨쉬기</td><td>아장아장 ±18° · 좌우 미세 틸트 · 작은 먼지</td><td>다리 4</td></tr>
+<tr><td>은빛 서프보드</td><td><code>jet</code></td><td>둥실 · 불꽃 잔불 떨림 · 노즐 빛</td><td>불꽃 0.65 → 1.75배 (뒤로 가면 최대 1배) · 불꽃 튐 · 기울기 6°</td><td>불꽃</td></tr>
+<tr><td>별똥별</td><td><code>star</code></td><td>둥실 · 금빛 숨쉬기</td><td>꼬리에서 금빛 불꽃 · 별가루 · 기울기 5°</td><td>-</td></tr>
+<tr><td>마법 빗자루</td><td><code>broom</code></td><td>둥실 · 랜턴 빛 숨쉬기</td><td>솔에서 금빛 별가루 · 기울기 6°</td><td>-</td></tr>
+<tr><td>오리 보트</td><td><code>boat</code></td><td>둥실 · 좌우 살랑</td><td>출렁 ±4° · 뒤 물보라 · 양옆 물보라</td><td>-</td></tr>
+<tr><td>무지개 해마</td><td><code>swim</code></td><td>둥실 · 지느러미 팔랑 · 가끔 물방울</td><td>지느러미 빨리 · 물방울 많이</td><td>지느러미</td></tr>
+<tr><td>온천 나무 욕조</td><td><code>steam</code></td><td>둥실 · 김 천천히</td><td>출렁 · 김 많이 (뒤로 흐름)</td><td>-</td></tr>
+</table>
+
+<h2>바꾸는 곳</h2>
+<table>
+<tr><th>무엇</th><th>어디</th></tr>
+<tr><td>탈것마다 방식</td><td><code>Look.xlsx</code> Mount 시트 <code>Move_Fx</code> 칸 (비우면 예전 그대로)</td></tr>
+<tr><td>켜고 끄기</td><td>Config <code>Mount_Move_Fx</code> 1 (0 = 예전처럼)</td></tr>
+<tr><td>효과 빈도</td><td>Config <code>Mount_Fx_Scale</code> 1 · 전투 <code>Mount_Fx_Battle</code> 0.65</td></tr>
+<tr><td>기울기 최대</td><td>Config <code>Mount_Tilt_Max</code> 6</td></tr>
+<tr><td>얼마나 빨라야 최대 효과</td><td>Config <code>Mount_Move_Ref_Battle</code> 3 · <code>Mount_Move_Ref_Lobby</code> 0.8 (칸/초)</td></tr>
+<tr><td>조각 · 효과 나오는 곳</td><td><code>tools/look_art.py</code> (SPLIT · ANCHORS) → <code>export</code> 하면 <code>Resources/Art/Char/mount_parts.txt</code> 를 같이 씀</td></tr>
+</table>
+
+<h2>Gemini 검토용 값 (기획서에 없어서 제가 정한 처음 값 — 코드 <code>Game/LookRig.cs</code> MountRig.Animate)</h2>
+<table>
+<tr><th>탈것</th><th>값</th></tr>
+<tr><td>유니콘</td><td>걸음 10~14 rad/s · 갤럽 0.055칸 · 숨쉬기 1.5% (기획서 값) · 먼지 크기 0.36 · 수명 0.26~0.32초</td></tr>
+<tr><td>코기</td><td>걸음 14~18 rad/s · 갤럽 0.035칸 · 엉덩이 살랑 2.2° · 기울기 3°</td></tr>
+<tr><td>무당벌레</td><td>걸음 16~20 rad/s · ±18° · 갤럽 0.02칸 · 먼지는 걸음 두 번에 한 번</td></tr>
+<tr><td>서프보드</td><td>불꽃 튐 0.04~0.07초마다 · 퍼짐 44° (기획서 ±22°) · 노즐 빛 반지름 0.22칸</td></tr>
+<tr><td>별똥별 · 빗자루</td><td>별가루 0.05~0.09초마다 · 별 빛 반지름 0.75칸 · 랜턴 빛 0.3칸</td></tr>
+<tr><td>오리 보트</td><td>뒤 물보라 0.12초 · 양옆 0.35초마다</td></tr>
+<tr><td>해마</td><td>지느러미 6° → 14° · 5 → 13 rad/s · 물방울 서 있을 때 1.2초 · 움직일 때 0.15초마다</td></tr>
+<tr><td>욕조</td><td>김 서 있을 때 0.7초 · 움직일 때 0.18초마다 · 출렁 3°</td></tr>
+</table>
+
+<h2>시험</h2>
+<p>새 시험 <code>PlayTest.RunMountFx</code> 34줄 — 9종 서 있을 때 ↔ 움직일 때 숫자 · 뒤집기 · 뒷걸음 불꽃 1배 · 전투 효과 약 65%(0.59~0.67) · 끄기 · 로비 걷기 · 전투 좌우 이동 · 화면에 그려지는 순간 탈것 수평(0.00°) · 장비 탭 · 외형 미리 보기 · 목록 칸 — <b>오류 0</b>. 기존 탈것 시험 R10 · 기본 137 · Closed 24 도 <b>오류 0</b>.</p>
+<p class="note">시험을 처음 돌렸을 때 실패한 2줄은 시험 쪽 문제(대장 카피가 멈춘 뒤에 잼 · 먼지가 사라진 뒤에 봄)여서 움직이는 동안 재게 고쳤고, 그러다 위의 "한 프레임 기울기" 결함을 찾았습니다.</p>
+
+<h2>확인 칸</h2>
+<ul class="todo">
+<li data-id="mf-play"><label><input type="checkbox"><span><span class="tag">확인</span>직접 보고 느낌 — 로비 걷기 · 전투 좌우 이동 · 장비 탭<span class="why">빈도 · 크기가 과하거나 약하면 의견에 (Config 로 전체 배율, 탈것별은 Gemini 와 정해 주시면 반영)</span></span></label></li>
+<li data-id="mf-legs"><label><input type="checkbox"><span><span class="tag">해석</span>다리를 1개씩 4장으로 나눔 (기획서 2장 → 4장)<span class="why">다리가 따로 돌아 걷는 모양이 남 · 그림 수 13장 늘어남</span></span></label></li>
+<li data-id="mf-flame"><label><input type="checkbox"><span><span class="tag">해석</span>서프보드 불꽃 — 서 있을 때 예전 절반 길이 (기획서 0.52배)<span class="why">장비 탭 · 외형 목록에서도 작아 보임. 서 있을 때도 예전 길이가 좋으면 의견에</span></span></label></li>
+<li data-id="mf-ring"><label><input type="checkbox"><span><span class="tag">해석</span>오리 보트 물결 링 → 양옆 물보라로 대신<span class="why">납작한 링 그림을 따로 만들면 넣을 수 있음 (아트 = Gemini)</span></span></label></li>
+<li data-id="mf-tap"><label><input type="checkbox"><span><span class="tag">요청 밖</span>미리 보기에서 동물 3종 2~4초마다 앞발 톡<span class="why">빼려면 의견에</span></span></label></li>
+<li data-id="mf-next"><label><input type="checkbox"><span><span class="tag">다음</span>3단계 — 비축 7종(티라노 · 호버바이크 · 비행기 · UFO · 양탄자 · 솜구름 · 고래) 언제 할지<span class="why">추천: 업데이트로 열 때 같이 (지금 숨김이라 보이지 않음)</span></span></label></li>
+</ul>
+<script>
+(function(){
+  var KEY='earthdef-mountfx2-1129', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

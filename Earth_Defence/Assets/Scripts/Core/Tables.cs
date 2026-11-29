@@ -73,6 +73,8 @@ namespace EarthDef
         public string id, name, desc, stat1, stat2; public double val1, val2; public int price; public bool bob; public float lift, scale = 1f;
         /// <summary>11-22 오픈 스펙: 0 = 숨김(업데이트 때 열 것) — 외형 목록에 안 나옴</summary>
         public bool enabled = true;
+        /// <summary>11-29 탈것 이동 효과 방식 (Mount 시트 Move_Fx: quad · short_quad · bug · jet · star · broom · boat · swim · steam — 비우면 예전 그대로)</summary>
+        public string moveFx;
         public bool HasStat => (!string.IsNullOrEmpty(stat1) && val1 != 0) || (!string.IsNullOrEmpty(stat2) && val2 != 0);
     }
     public class ShopItemRow { public string id, name, kind, desc; public int costDia, perDay; public double value; }
@@ -232,7 +234,7 @@ namespace EarthDef
                     list.Add(new LookRow
                     {
                         id = r.S("Id"), name = r.S("Name"), desc = r.S("Desc"), price = r.I("Price_Dia"), stat1 = r.S("Stat1"), val1 = r.D("Val1"), stat2 = r.S("Stat2"), val2 = r.D("Val2"),
-                        bob = r.I("Bob") == 1, lift = r.F("Lift"), scale = r.F("Scale") > 0 ? r.F("Scale") : 1f, enabled = r.S("Enabled") != "0",
+                        bob = r.I("Bob") == 1, lift = r.F("Lift"), scale = r.F("Scale") > 0 ? r.F("Scale") : 1f, enabled = r.S("Enabled") != "0", moveFx = r.S("Move_Fx"),
                     });
             foreach (var r in Read("Lobby_Talk", true)) if (!string.IsNullOrEmpty(r.S("Text"))) LobbyTalk.Add(new TalkRow { id = r.S("Id"), text = r.S("Text"), weight = Mathf.Max(1, r.I("Weight")) });
         }

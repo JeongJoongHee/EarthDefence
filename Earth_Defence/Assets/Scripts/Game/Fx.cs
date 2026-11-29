@@ -62,9 +62,10 @@ namespace EarthDef
             return n;
         }
 
-        void Play(string kind, Vector2 pos, float s0, float s1, float life, Color c, Vector3 v = default, float rot = 0, float drag = 0)
+        void Play(string kind, Vector2 pos, float s0, float s1, float life, Color c, Vector3 v = default, float rot = 0, float drag = 0, int order = -1)
         {
             var it = Take(kind);
+            if (it.sr) it.sr.sortingOrder = order >= 0 ? order : AddKinds.Contains(kind) ? 52 : 50;   // 11-29 탈것 효과는 탈것 뒤(3)에
             it.drag = drag;
             it.t = 0; it.life = life; it.s0 = s0; it.s1 = s1; it.c = c; it.v = v;
             it.go.transform.position = pos;
@@ -137,6 +138,14 @@ namespace EarthDef
             I.live.Add(it); I.numCount++;
         }
         float lastWordT; int wordStack;
+
+        /// <summary>11-29 탈것 이동 효과: 탈것 · 대장 카피 뒤(order 3)에 그리는 먼지 · 불꽃 · 김 (kind = puff · spark · glow · ring)</summary>
+        public static void Mount(string kind, Vector2 p, float s0, float s1, float life, Color c, Vector2 v, float rot = 0, float drag = 0, int order = 3)
+        {
+            if (!I || I.live.Count > MaxLive) return;
+            I.Play(kind, p, s0, s1, life, c, v, rot, drag, order);
+        }
+        public static int Live => I ? I.live.Count : 0;
 
         public static void Puff(Vector2 p, float k = 1f) { if (I) I.Play("puff", p, 0.5f * k, 1.2f * k, 0.35f, new Color(1, 1, 1, 0.8f), new Vector3(0, 0.6f)); }
 

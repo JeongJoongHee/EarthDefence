@@ -625,7 +625,7 @@ def in_canvas(svg):
 
 
 # ------------------------------------------------------------------ 탈것 (자리 = (0,0), 오른쪽이 앞) — back / front 두 층
-def m_surf():
+def m_surf(split=False):
     sil, sil2, sil3, neo = '#eef4fa', '#c5d1de', '#8e9eb0', '#6ff2ff'
     # 입체적인 제트 불꽃 + 별똥별 스파크
     flame = (blur(P('M-112 6 L-176 -8 L-156 12 L-188 28 L-144 26 L-164 46 L-108 22 Z', '#ff9f38', 0), 5, .85)
@@ -645,6 +645,7 @@ def m_surf():
     board += P(deck, 'none', SW)
     board += blur(C(-68, 22, 4.5, neo, 0), 2.5, .85) + C(-68, 22, 2.8, '#e6feff', 1.5)
     board += blur(C(56, 22, 4.5, neo, 0), 2.5, .85) + C(56, 22, 2.8, '#e6feff', 1.5)
+    if split: return fin + board, '', [('fx', flame, 'back', (-112, 14), None)]
     return flame + fin + board, ''
 
 
@@ -713,11 +714,12 @@ def m_plane():
     return back, front
 
 
-def m_ladybug():
+def m_ladybug(split=False):
     red, red2, blk = '#eb4b40', '#c4332a', '#343030'
     # 귀엽고 통통한 둥근 발 6개 (가는 막대기 다리 제거!)
-    legs = ''.join(P(f'M{x - 8} 48 Q{x - 10 + d} 68 {x + d} 78 Q{x + 12 + d} 80 {x + 10 + d} 68 L{x + 6} 48 Z', G(blk), SW * .8)
-                   for x, d in ((-72, -10), (-24, -4), (24, 4), (72, 10)))
+    leg_l = [(x, d, P(f'M{x - 8} 48 Q{x - 10 + d} 68 {x + d} 78 Q{x + 12 + d} 80 {x + 10 + d} 68 L{x + 6} 48 Z', G(blk), SW * .8))
+             for x, d in ((-72, -10), (-24, -4), (24, 4), (72, 10))]
+    legs = ''.join(l for _, _, l in leg_l)
     # 통통하고 사랑스러운 무당벌레 머리 (큰 반짝 눈 + 볼터치 + 미소 + 더듬이)
     head = (L('M108 10 Q100 -14 86 -20', 4.2) + C(84, -22, 5.8, blk, 2.2)
             + L('M126 10 Q132 -14 148 -18', 4.2) + C(150, -20, 5.8, blk, 2.2)
@@ -729,7 +731,7 @@ def m_ladybug():
             + L('M128 48 Q136 53 144 47', 2.6, '#f6d8cc'))
     # 높고 통통하게 부푼 광택 빨간 등딱지
     shell = 'M-112 50 C-116 -12 -52 -24 2 -24 C60 -24 112 -8 108 50 Q0 58 -112 50 Z'
-    s = legs + head + P(shell, G(red, 'r', .82, .26), SW)
+    s = ('' if split else legs) + head + P(shell, G(red, 'r', .82, .26), SW)
     s += clip('lb', shell,
               ''.join(C(x, y, r, '#292525', 0) for x, y, r in ((-68, 22, 16), (-18, 34, 14), (36, 12, 15), (76, 32, 13), (-92, 42, 11), (-10, -8, 11)))
               + L('M2 -24 Q0 14 2 54', 3.4)
@@ -737,6 +739,7 @@ def m_ladybug():
     s += P(shell, 'none', SW)
     # 아래 검은 배 테두리
     s += P('M-114 48 Q0 56 110 48 L106 58 Q0 66 -110 58 Z', G(blk), SW * .82)
+    if split: return s, '', [(f'leg{i + 1}', l, 'back', (x - 1, 50), (x + d + 1, 79)) for i, (x, d, l) in enumerate(leg_l)]
     return s, ''
 
 
@@ -775,7 +778,7 @@ def m_star():
     return s, ''
 
 
-def m_seahorse():
+def m_seahorse(split=False):
     t1, t2, belly, fin = '#56cbb8', '#8f82d8', '#ffd07a', '#f58eb8'
     # 물방울 장식 + 등 지느러미 + 왕관 지느러미
     bubbles = (C(-64, -52, 7.0, '#d8f6ff', 2.2) + C(-62, -54, 2.0, '#ffffff', 0)
@@ -788,7 +791,7 @@ def m_seahorse():
             'Q60 68 66 76 Q64 88 46 86 Q20 82 22 46 Q26 24 62 12 Q96 -4 102 -50 '
             'Q106 -76 130 -80 L158 -78 Q166 -86 158 -96 L128 -100 Q114 -120 84 -120 '
             'Q52 -120 46 -88 Q42 -56 18 -24 Q-12 -10 -38 -2 Z')
-    s = bubbles + dorsal + crest + P(body, G(t1, 'v', .82, .22), SW)
+    s = bubbles + ('' if split else dorsal) + crest + P(body, G(t1, 'v', .82, .22), SW)
     # 부드러운 무지개(민트 → 라벤더) + 따뜻한 산호 노랑 배 주름 (배 안쪽으로 깔끔히 클리핑)
     sh_bel = 'M62 -56 Q96 -42 92 2 Q82 32 42 52 Q26 44 26 24 Q58 6 62 -56 Z'
     s += clip('shb', body,
@@ -806,31 +809,34 @@ def m_seahorse():
     front += L('M-26 -4 Q0 -12 30 -2', 2.4, '#ffd54f')
     front += L('M18 10 Q42 18 68 8', 5.2) + L('M18 10 Q42 18 68 8', 2.6, '#704626')
     front += C(54, 14, 7.2, G('#ffd54f', 'r'), 2.4) + C(54, 14, 2.8, '#8f5e38', 1.4)
+    if split: return s, front, [('fin', dorsal, 'back', (-24, -8), None)]
     return s, front
 
 
-def m_unicorn():
+def m_unicorn(split=False):
     wht, wht2, mane, mane2, gold, grn = '#fbf8ff', '#e4dcef', '#bca4e6', '#9b82cc', '#ffd54f', '#6ab850'
     # 풍성하게 흐르는 연보라 꼬리
     tail = (P('M-80 -8 Q-132 -16 -144 36 Q-122 30 -114 56 Q-102 32 -90 22 Q-82 14 -74 10 Z', G(mane, 'v', .84, .24), SW)
             + L('M-94 4 Q-120 6 -130 30 M-88 12 Q-108 20 -112 40', 2.2, '#e2d4f8'))
     # 뒤쪽 다리 2개 (살짝 어두운 입체감 + 둥근 발굽)
-    far_legs = (P('M-56 26 Q-64 60 -62 96 Q-50 100 -42 96 Q-40 62 -36 28 Z', G(wht2), SW)
-                + P('M-63 86 Q-52 82 -42 86 L-41 97 Q-52 102 -63 97 Z', '#a79bb8', SW * .8)
-                + P('M36 26 Q42 60 44 96 Q56 100 64 96 Q62 60 56 26 Z', G(wht2), SW)
-                + P('M43 86 Q54 82 64 86 L65 97 Q54 102 43 97 Z', '#a79bb8', SW * .8))
+    far1 = (P('M-56 26 Q-64 60 -62 96 Q-50 100 -42 96 Q-40 62 -36 28 Z', G(wht2), SW)
+            + P('M-63 86 Q-52 82 -42 86 L-41 97 Q-52 102 -63 97 Z', '#a79bb8', SW * .8))
+    far2 = (P('M36 26 Q42 60 44 96 Q56 100 64 96 Q62 60 56 26 Z', G(wht2), SW)
+            + P('M43 86 Q54 82 64 86 L65 97 Q54 102 43 97 Z', '#a79bb8', SW * .8))
+    far_legs = far1 + far2
     # 몸통 + 우아하게 이어진 목 + 귀여운 머리를 하나의 매끄러운 외곽선으로! (목 절단선 제거!)
     body_all = ('M-84 4 C-86 -18 -64 -26 -24 -24 L38 -24 C56 -48 68 -80 86 -100 '
                 'C100 -114 122 -110 134 -96 L154 -72 C160 -60 150 -48 134 -50 L114 -54 '
                 'C104 -28 100 10 92 28 C82 46 52 48 18 46 L-36 46 C-76 46 -84 26 -84 4 Z')
     # 앞쪽 다리 2개 (윗부분 닫는 선 없이 배 색과 매끄럽게 이어지게!)
     leg_c = '#f1ecf8'
-    near_legs = (F('M-40 24 Q-44 60 -40 100 Q-26 104 -18 100 Q-18 62 -16 26 Z', G(leg_c, 'v', .92, .0))
-                 + L('M-40 26 Q-44 60 -40 100 Q-26 104 -18 100 Q-18 62 -16 32', SW)
-                 + P('M-41 89 Q-29 85 -18 89 L-17 101 Q-29 106 -41 101 Z', '#b5a8c9', SW * .8)
-                 + F('M54 22 Q64 58 72 98 Q86 100 92 94 Q84 56 76 20 Z', G(leg_c, 'v', .92, .0))
-                 + L('M55 30 Q64 58 72 98 Q86 100 92 94 Q84 56 76 24', SW)
-                 + P('M70 87 Q82 82 91 85 L93 96 Q82 102 71 98 Z', '#b5a8c9', SW * .8))
+    near1 = (F('M-40 24 Q-44 60 -40 100 Q-26 104 -18 100 Q-18 62 -16 26 Z', G(leg_c, 'v', .92, .0))
+             + L('M-40 26 Q-44 60 -40 100 Q-26 104 -18 100 Q-18 62 -16 32', SW)
+             + P('M-41 89 Q-29 85 -18 89 L-17 101 Q-29 106 -41 101 Z', '#b5a8c9', SW * .8))
+    near2 = (F('M54 22 Q64 58 72 98 Q86 100 92 94 Q84 56 76 20 Z', G(leg_c, 'v', .92, .0))
+             + L('M55 30 Q64 58 72 98 Q86 100 92 94 Q84 56 76 24', SW)
+             + P('M70 87 Q82 82 91 85 L93 96 Q82 102 71 98 Z', '#b5a8c9', SW * .8))
+    near_legs = near1 + near2
     # 갈기 + 금빛 나선 뿔 + 귀
     horn = P('M112 -100 L128 -154 L130 -96 Z', G(gold, 'v', .86, .28), SW * .82) + L('M116 -112 L128 -116 M119 -126 L128 -130 M122 -138 L128 -141', 2.0, '#c48f18')
     ear = P('M102 -102 Q96 -124 110 -122 Q118 -116 114 -102 Z', G(wht), SW * .8) + F('M104 -105 Q102 -117 109 -116 Q112 -112 110 -105 Z', '#ffd4e2')
@@ -843,12 +849,15 @@ def m_unicorn():
     face = (C(126, -84, 5.8, '#5a3f94', 0) + C(128, -86, 2.0, '#ffffff', 0)
             + C(135, -74, 5.0, '#ff9eb8', 0).replace('<circle', '<circle opacity=".52"')
             + L('M138 -60 Q145 -58 150 -62', 2.2))
-    s = tail + far_legs + P(body_all, G(wht, 'v', .92, .08), SW) + near_legs + horn + ear + mane_f + garland + face
+    s = tail + ('' if split else far_legs) + P(body_all, G(wht, 'v', .92, .08), SW) + ('' if split else near_legs) + horn + ear + mane_f + garland + face
     # 앞 층: 숲속 나뭇잎 안장 + 꽃 장식 (막대기 끈 대신 깔끔한 잎 띠)
     front = P('M-34 -26 Q0 -36 36 -26 Q44 -6 32 4 Q0 -4 -34 4 Q-44 -10 -34 -26 Z', G(grn, 'v', .86, .24), SW)
     front += L('M-22 -10 Q0 -16 24 -10', 2.0, '#4c8e36')
     front += P('M-4 0 Q2 22 -4 44 L4 44 Q10 22 4 0 Z', G('#54943e'), 2.2)
     front += C(-12, -24, 5.5, '#ff9eb8', 2.0) + C(14, -24, 4.8, '#ffd54f', 2.0) + C(-12, -24, 2.0, '#fff4b8', 0)
+    if split:   # 다리 4개: 고관절(돌리는 점) · 발굽(먼지 나는 곳) — b = 몸 뒤 · f = 몸 앞 / 1 = 뒷다리 · 2 = 앞다리
+        return s, front, [('leg_b1', far1, 'back', (-46, 30), (-52, 99)), ('leg_b2', far2, 'back', (46, 30), (54, 99)),
+                          ('leg_f1', near1, 'front', (-28, 30), (-29, 103)), ('leg_f2', near2, 'front', (65, 28), (82, 98))]
     return s, front
 
 
@@ -1061,12 +1070,13 @@ def bm_whale():
     return back, front
 
 
-def bm_corgi():
+def bm_corgi(split=False):
     tan, tan2, wht, red = '#eba452', '#cc8334', '#fffaf2', '#e05044'
     # 통통한 코기 복숭아 엉덩이 꼬리 + 뒤쪽 짧은 다리
     butt = C(-96, 6, 14, G(wht, 'r'), SW * .85)
-    far_legs = (P('M-64 32 Q-68 62 -64 82 Q-50 86 -42 80 Q-40 60 -40 32 Z', G('#e8dfd2'), SW)
-                + P('M34 32 Q36 62 42 82 Q56 86 64 80 Q62 58 58 32 Z', G('#e8dfd2'), SW))
+    far1 = P('M-64 32 Q-68 62 -64 82 Q-50 86 -42 80 Q-40 60 -40 32 Z', G('#e8dfd2'), SW)
+    far2 = P('M34 32 Q36 62 42 82 Q56 86 64 80 Q62 58 58 32 Z', G('#e8dfd2'), SW)
+    far_legs = far1 + far2
     # 하나의 매끄러운 웰시코기 몸 + 목 + 동그란 코기 머리!
     body = ('M-94 8 C-94 -22 -64 -28 -16 -26 L44 -26 C58 -52 68 -86 102 -88 '
             'C134 -90 154 -66 154 -44 C162 -34 158 -16 140 -14 L118 -14 '
@@ -1077,16 +1087,17 @@ def bm_corgi():
               + P('M112 -82 Q122 -122 140 -116 Q146 -98 128 -78 Z', G(tan, 'v', .86, .24), SW * .9)
               + P('M116 -84 Q124 -110 134 -106 Q138 -96 125 -82 Z', '#ffccd8', 0))
     # 앞쪽 짧은 통통 다리 (윗선 생략해 몸에서 자연스럽게 이어지게!)
-    near_legs = (F('M-48 28 Q-50 64 -44 86 Q-28 90 -20 84 Q-20 62 -22 28 Z', G(wht, 'v', .92, .08))
-                 + L('M-48 34 Q-50 64 -44 86 Q-28 90 -20 84 Q-20 62 -22 38', SW)
-                 + F('M54 26 Q60 62 68 84 Q84 88 90 80 Q84 58 78 26 Z', G(wht, 'v', .92, .08))
-                 + L('M56 36 Q60 62 68 84 Q84 88 90 80 Q84 58 78 30', SW))
-    back = butt + far_legs + ears_c + P(body, G(tan, 'v', .86, .22), SW)
+    near1 = (F('M-48 28 Q-50 64 -44 86 Q-28 90 -20 84 Q-20 62 -22 28 Z', G(wht, 'v', .92, .08))
+             + L('M-48 34 Q-50 64 -44 86 Q-28 90 -20 84 Q-20 62 -22 38', SW))
+    near2 = (F('M54 26 Q60 62 68 84 Q84 88 90 80 Q84 58 78 26 Z', G(wht, 'v', .92, .08))
+             + L('M56 36 Q60 62 68 84 Q84 88 90 80 Q84 58 78 30', SW))
+    near_legs = near1 + near2
+    back = butt + ('' if split else far_legs) + ears_c + P(body, G(tan, 'v', .86, .22), SW)
     back += clip('cg', body,
                  P('M76 -26 Q116 -24 126 14 Q110 52 54 52 Q66 12 76 -26 Z', G(wht, 'v', .94, .06), 0)
                  + P('M-80 28 Q0 40 70 30 L70 58 L-80 58 Z', wht, 0)
                  + P('M124 -48 Q144 -54 164 -38 L164 -10 L118 -10 Q114 -34 124 -48 Z', wht, 0))
-    back += P(body, 'none', SW) + near_legs
+    back += P(body, 'none', SW) + ('' if split else near_legs)
     # 행복한 코기 얼굴 (반짝 눈 + 까만 코 + 메롱 핑크 혀!)
     back += (C(122, -56, 5.8, '#1c110a', 0) + C(124, -58, 2.0, '#ffffff', 0)
              + E(153, -36, 5.5, 4.2, '#241c1a', 0)
@@ -1098,6 +1109,9 @@ def bm_corgi():
     front = P(sad, G(red, 'v', .86, .22), SW)
     front += clip('cgs', sad, L('M-20 -44 L-20 8 M0 -44 L0 8 M20 -44 L20 8 M-44 -18 L44 -18', 2.4, '#b02e28'))
     front += P(sad, 'none', SW) + P('M-4 -2 L-4 44 L4 44 L4 -2 Z', G('#7c4e2e'), 2.2)
+    if split:
+        return back, front, [('leg_b1', far1, 'back', (-52, 36), (-54, 85)), ('leg_b2', far2, 'back', (46, 36), (52, 85)),
+                             ('leg_f1', near1, 'front', (-34, 34), (-32, 89)), ('leg_f2', near2, 'front', (66, 32), (80, 86))]
     return back, front
 
 
@@ -1175,16 +1189,50 @@ def export(want=None):
         print('costume', cid)
     for mid, _, _ in MOUNTS:
         if mid == 'none' or (want and mid not in want): continue
-        back, front = MFN[mid]()
+        parts = []
+        if mid in SPLIT: back, front, parts = MFN[mid](split=True)
+        else: back, front = MFN[mid]()
         im = out('mount', mid, A.piece(m_canvas(back), MW, MH, GK, A.WOB['char']))
         lift = lift_of(im)
         if front:
             imf = out('mount', mid + '_f', A.piece(m_canvas(front), MW, MH, GK, A.WOB['char']))
             lift = max(lift, lift_of(imf))
+        for suf, svg, _, _, _ in parts:     # 11-29 조각: 같은 캔버스 · 같은 피벗(자리) → 게임이 돌리는 점(고관절 · 노즐)에서 돌리고 늘림
+            lift = max(lift, lift_of(out('mount', f'{mid}_{suf}', A.piece(m_canvas(svg), MW, MH, GK, A.WOB['char']))))
         pv['lift'][mid] = lift
-        print('mount', mid, 'lift', lift, 'front' if front else '')
+        print('mount', mid, 'lift', lift, 'front' if front else '', ' '.join(p[0] for p in parts))
     json.dump(pv, open(pv_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('pivots', pv['costume_pivot'], pv['mount_pivot'])
+    write_parts()
+
+
+# ------------------------------------------------------------------ 11-29 탈것 이동 효과 (탈것_이동효과_기획서 — 안 B: 조각 나누기 + 코드 · 효과)
+# 조각으로 나눈 탈것 (그림 함수에 split=True) — 나머지는 그림 그대로 + 코드 움직임 · 효과만
+SPLIT = {'unicorn', 'corgi', 'ladybug', 'surf', 'seahorse'}
+# 효과가 나오는 곳 (탈것 로컬 = 자리(0,0) 기준 · 오른쪽이 앞 · y 아래로 +)
+ANCHORS = {
+    'surf': {'nozzle': (-112, 14)},
+    'star': {'tail': (-70, 36), 'core': (0, 42)},
+    'broom': {'brush': (-150, 20), 'lantern': (156, 31)},
+    'duckboat': {'wake': (-110, 56), 'ripple': (0, 64)},
+    'seahorse': {'bubble': (-46, 30)},
+    'tub': {'steam1': (-86, -40), 'steam2': (62, -34)},
+}
+
+
+def write_parts():
+    """Resources/Art/Char/mount_parts.txt — 게임(MountRig · LookView)이 읽음
+    part <탈것> <조각> <back|front> <돌리는 점 x y> <끝 점 x y>   (back = 탈것 몸 뒤 · front = 탈것 몸 앞, 대장 카피 몸과는 안 겹침)
+    anchor <탈것> <이름> <x y>                                      (좌표 = 그림 로컬 px, 게임에선 x 0.009 칸 · y 뒤집음)"""
+    lines = []
+    for mid in sorted(SPLIT):
+        for suf, _, layer, (hx, hy), foot in MFN[mid](split=True)[2]:
+            fx, fy = foot if foot else (hx, hy)
+            lines.append(f'part {mid} {suf} {layer} {hx} {hy} {fx} {fy}')
+    for mid in sorted(ANCHORS):
+        for n, (x, y) in ANCHORS[mid].items(): lines.append(f'anchor {mid} {n} {x} {y}')
+    open(os.path.join(ART, 'Char', 'mount_parts.txt'), 'w', encoding='utf-8').write(chr(10).join(lines) + chr(10))
+    print('mount_parts', len(lines))
 
 
 def bounds():
@@ -1518,3 +1566,4 @@ if __name__ == '__main__':
     elif cmd == 'preview': sheet(); costume_sheet()
     elif cmd == 'export': export(set(sys.argv[2:]) or None); bounds()
     elif cmd == 'bounds': bounds()
+    elif cmd == 'parts': write_parts()

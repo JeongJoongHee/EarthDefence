@@ -1,0 +1,24 @@
+part corgi leg_b1 back -52 36 -54 85
+part corgi leg_b2 back 46 36 52 85
+part corgi leg_f1 front -34 34 -32 89
+part corgi leg_f2 front 66 32 80 86
+part ladybug leg1 back -73 50 -81 79
+part ladybug leg2 back -25 50 -27 79
+part ladybug leg3 back 23 50 29 79
+part ladybug leg4 back 71 50 83 79
+part seahorse fin back -24 -8 -24 -8
+part surf fx back -112 14 -112 14
+part unicorn leg_b1 back -46 30 -52 99
+part unicorn leg_b2 back 46 30 54 99
+part unicorn leg_f1 front -28 30 -29 103
+part unicorn leg_f2 front 65 28 82 98
+anchor broom brush -150 20
+anchor broom lantern 156 31
+anchor duckboat wake -110 56
+anchor duckboat ripple 0 64
+anchor seahorse bubble -46 30
+anchor star tail -70 36
+anchor star core 0 42
+anchor surf nozzle -112 14
+anchor tub steam1 -86 -40
+anchor tub steam2 62 -34

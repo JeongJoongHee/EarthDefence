@@ -158,7 +158,50 @@ namespace EarthDef
             }
             return s != null && lookBounds.TryGetValue(s.name, out var r) ? r : s != null ? new Rect(0, 0, s.rect.width, s.rect.height) : Rect.zero;
         }
-        public static Sprite MountFront(string id) => string.IsNullOrEmpty(id) || id == "none" || Resources.Load<Texture2D>("Art/Char/mount/" + id + "_f") == null ? null : Get("Char/mount/" + id + "_f", PPU, MountSeat);
+        // ---------- 11-29 탈것 이동 효과: 조각(다리 · 불꽃 · 지느러미) + 효과 나오는 곳 (tools/look_art.py write_parts → Char/mount_parts.txt) ----------
+        public class MountPart { public string name; public bool front; public Vector2 pivot, tip; public Sprite sprite; }
+        static Dictionary<string, List<MountPart>> mountParts;
+        static Dictionary<string, Dictionary<string, Vector2>> mountAnchors;
+        /// <summary>그림 로컬 px(y 아래로 +) → 탈것 로컬 칸 (배율 GK 1.8 · PPU 200 = 0.009)</summary>
+        public static Vector2 MountLocal(float x, float y) => new(x * 0.009f, -y * 0.009f);
+        static void LoadMountParts()
+        {
+            if (mountParts != null) return;
+            mountParts = new(); mountAnchors = new();
+            var ta = Resources.Load<TextAsset>("Art/Char/mount_parts");
+            if (!ta) return;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var ln in ta.text.Split('\n'))
+            {
+                var p = ln.Trim().Split(' ');
+                if (p.Length == 8 && p[0] == "part")
+                {
+                    if (!mountParts.TryGetValue(p[1], out var l)) mountParts[p[1]] = l = new List<MountPart>();
+                    l.Add(new MountPart { name = p[2], front = p[3] == "front", pivot = MountLocal(float.Parse(p[4], inv), float.Parse(p[5], inv)), tip = MountLocal(float.Parse(p[6], inv), float.Parse(p[7], inv)) });
+                }
+                else if (p.Length == 5 && p[0] == "anchor")
+                {
+                    if (!mountAnchors.TryGetValue(p[1], out var d)) mountAnchors[p[1]] = d = new Dictionary<string, Vector2>();
+                    d[p[2]] = MountLocal(float.Parse(p[3], inv), float.Parse(p[4], inv));
+                }
+            }
+        }
+        static readonly List<MountPart> NoParts = new();
+        /// <summary>조각 목록 (그림 포함, 피벗 = 자리 — 몸 그림과 같은 캔버스)</summary>
+        public static List<MountPart> MountParts(string id)
+        {
+            LoadMountParts();
+            if (string.IsNullOrEmpty(id) || !mountParts.TryGetValue(id, out var l)) return NoParts;
+            foreach (var p in l) if (!p.sprite) p.sprite = Get("Char/mount/" + id + "_" + p.name, PPU, MountSeat);
+            return l;
+        }
+        /// <summary>효과 나오는 곳 (탈것 로컬 칸, 오른쪽 바라봄 기준) — 없으면 null</summary>
+        public static Vector2? MountAnchor(string id, string name)
+        {
+            LoadMountParts();
+            return id != null && mountAnchors.TryGetValue(id, out var d) && d.TryGetValue(name, out var v) ? v : null;
+        }
+        public static Sprite MountFront(string id) =>string.IsNullOrEmpty(id) || id == "none" || Resources.Load<Texture2D>("Art/Char/mount/" + id + "_f") == null ? null : Get("Char/mount/" + id + "_f", PPU, MountSeat);
         public static Sprite Guardian => Get("Char/guardian", PPU, GuardianFoot);
         public static Sprite GuardianGun => Get("Char/guardian_gun", PPU, GunPivot);
         public static Sprite Enemy(EnemyRow e, bool white = false) => Get("Enemy/" + e.art + (white ? "_w" : ""), PPU, new Vector2(0.5f, e.pivotY));

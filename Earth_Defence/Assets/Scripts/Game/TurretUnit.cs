@@ -236,7 +236,7 @@ namespace EarthDef
         public MountRig Mount => mount;
         void MakeMount()
         {
-            mount = MountRig.Attach(transform, SaveData.Cur?.mount, 5, Tables.Cf("Mount_Battle_Scale", 1f));
+            mount = MountRig.Attach(transform, SaveData.Cur?.mount, 5, Tables.Cf("Mount_Battle_Scale", 1f), true);
             if (mount == null) return;
             transform.position += Vector3.up * mount.lift; baseY += mount.lift;
         }
@@ -280,7 +280,7 @@ namespace EarthDef
             // 몸 방향: 겨눌 각이 90°를 넘으면 왼쪽 (흔들리지 않게 ±12° 여유)
             if (!faceLeft && aimAng > 102f) { faceLeft = true; sr.flipX = true; gunAng = 180f - gunAng; }
             else if (faceLeft && aimAng < 78f) { faceLeft = false; sr.flipX = false; gunAng = 180f - gunAng; }
-            if (mount) { mount.Flip(faceLeft); float dy = mount.Step(dt); if (dy != 0) { transform.position += Vector3.up * dy; baseY += dy; } }
+            if (mount) { mount.Flip(faceLeft); float dy = mount.Step(dt, moveVel); if (dy != 0) { transform.position += Vector3.up * dy; baseY += dy; } }
             // 높이 겨눌수록 몸을 뒤로 젖힘(최대 14°) · 총은 몸에 대해 62°까지만 듦 → 수직으로 겨눠도 총이 얼굴(주둥이)을 안 가림
             float elevWant = faceLeft ? 180f - aimAng : aimAng;
             backLean = Mathf.MoveTowards(backLean, Mathf.Clamp((elevWant - 45f) * 0.4f, 0f, 14f), 60f * dt);

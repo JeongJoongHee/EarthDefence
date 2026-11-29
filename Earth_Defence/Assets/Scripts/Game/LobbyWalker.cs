@@ -85,7 +85,7 @@ namespace EarthDef
             float breathe = sp < 0.05f ? Mathf.Sin(t * 2.2f) * 0.008f : 0f;
             baseY = World.EarthSurf(x) - 0.06f;
             float tilt = World.EarthTilt(x);
-            if (mount) { mount.Step(dt, false); bob = mount.lift + mount.bobY; }   // 탈것: 걸음 뒤뚱 대신 탈것 높이 + 둥실
+            if (mount) { mount.Step(dt, vel, false); bob = mount.lift + mount.bobY; }   // 11-29: 걷는 속도 → 탈것 이동 효과   // 탈것: 걸음 뒤뚱 대신 탈것 높이 + 둥실
             transform.position = new Vector3(x, baseY + bob, 0);
             transform.localScale = new Vector3(1, 1 + breathe, 1);
             lean = Mathf.Lerp(lean, Mathf.Clamp(-vel * 9f, -6f, 6f) + (wait > 0 ? look * (left ? -6f : 6f) : 0f), Mathf.Min(1, 6f * dt));
