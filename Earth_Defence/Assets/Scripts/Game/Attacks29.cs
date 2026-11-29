@@ -32,8 +32,8 @@ namespace EarthDef
         {
             src = tr; this.from = from; pos = at; r = radius; dur = duration; tick = tickSec; this.rate = rate; this.sub = sub;
             fly = flyTime >= 0 ? flyTime : Tables.Cf("Drone_Fly_Slime", 0.45f);
-            MakeSprite("slime", Art.Fx("zone"), at, 8);       // 보통 그리기 (빛 더하기면 겹칠 때 하얗게 탐)
-            var c = Goo; c.a = 0; sr.color = c;
+            MakeSprite("slime", Art.Fx("slime_pool"), at, 8);   // 11-30 발사체 v2 전용 그림 (보라 젤리 채색 → 덧칠 없이 흰색) · 보통 그리기
+            sr.color = new Color(1, 1, 1, 0);
             go.transform.localScale = Vector3.zero;
             var g = new GameObject("rim"); g.transform.SetParent(go.transform, false);
             rim = g.AddComponent<SpriteRenderer>(); rim.sprite = Art.Fx("ring"); rim.sortingOrder = 9;
@@ -87,8 +87,8 @@ namespace EarthDef
             float grow = Mathf.Clamp01(lt / 0.2f), a = Mathf.Clamp01(Mathf.Min(lt / 0.2f, (dur - lt) / 0.4f));
             float wob = 1f + 0.03f * Mathf.Sin(lt * 5f);
             go.transform.localScale = new Vector3(r / 0.4f * grow * wob, r / 0.4f * grow / wob, 1);
-            var c = sr.color; c.a = 0.62f * a; sr.color = c;
-            var rc = rim.color; rc.a = 0.7f * a; rim.color = rc;
+            var c = sr.color; c.a = 0.85f * a; sr.color = c;
+            var rc = rim.color; rc.a = 0.25f * a; rim.color = rc;          // 그림에 외곽선이 있어 범위 고리는 옅게
             rim.transform.localScale = Vector3.one * (0.4f / 0.4f) * 2.0f;
             if ((bubT -= dt) <= 0)
             {   // 보글보글
@@ -140,12 +140,12 @@ namespace EarthDef
             src = tr; idx = index;
             var head = tr.unit ? tr.unit.Head : Vector2.zero;
             pos = goal = head + new Vector2((idx % 2 == 0 ? -1 : 1) * 1.2f, 3f);
-            MakeSprite("mirror", Art.Fx("dot"), pos, 32);
-            sr.color = Art.Hex("#e6f7ff");
-            go.transform.localScale = Vector3.one * 0.42f;
+            MakeSprite("mirror", Art.Fx("mirror_drone"), pos, 32);   // 11-30 발사체 v2 전용 그림 (덧칠 없이)
+            sr.color = Color.white;
+            go.transform.localScale = Vector3.one * 0.65f;
             var g = new GameObject("glow"); g.transform.SetParent(go.transform, false);
             glow = g.AddComponent<SpriteRenderer>(); glow.sprite = Art.Fx("glow"); glow.sortingOrder = 31; Art.Additive(glow);
-            glow.color = new Color(0.6f, 0.9f, 1f, 0.55f); g.transform.localScale = Vector3.one * 2.4f;
+            glow.color = new Color(0.6f, 0.9f, 1f, 0.55f); g.transform.localScale = Vector3.one * 1.4f;
             Fx.Ring(pos, 0.6f, Elem.Color("light"));
             Live.Add(this);
         }
@@ -169,7 +169,7 @@ namespace EarthDef
             }
             pos = Vector2.MoveTowards(pos, goal, 4.5f * dt);
             go.transform.position = pos + new Vector2(0, Mathf.Sin(t * 3f + idx) * 0.08f);
-            go.transform.rotation = Quaternion.Euler(0, 0, 45f + Mathf.Sin(t * 2f) * 20f);
+            go.transform.rotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2f) * 12f);   // 11-30 드론 그림이 바로 서 보이게 (예전 점 = 45° 마름모)
             var c = glow.color; c.a = 0.45f + 0.15f * Mathf.Sin(t * 6f); glow.color = c;
         }
     }

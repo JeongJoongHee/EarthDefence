@@ -217,7 +217,7 @@ namespace EarthDef
             src = tr; pos = p; dir = d.normalized; this.speed = speed; this.life = life; r = radius; this.rate = rate; this.pull = pull; this.hole = hole; this.mini = mini;
             MakeSprite(hole ? "blackhole" : "vortex", Art.Fx("vortex"), p, 9);
             // 11-16 저녁 "희미해 보여서 조금 더 선명하고 끌어들이는 효과를 더 강하게": 진한 보라 + 둘레에서 가운데로 빨려드는 빛 알갱이
-            sr.color = hole ? Art.Hex("#7d62d8") : Art.Hex("#a68bff");
+            sr.color = hole ? Art.Hex("#b89aff") : Color.white;   // 11-30 발사체 v2: 그림이 이미 보라 나선 → 덧칠 없이 (블랙홀만 살짝)
             go.transform.localScale = Vector3.one * (r / 0.9f);
         }
 

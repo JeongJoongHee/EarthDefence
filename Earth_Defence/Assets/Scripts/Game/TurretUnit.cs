@@ -498,8 +498,8 @@ namespace EarthDef
                         var d = Rot((target.Pos - Head).normalized, (i - (t.Shots - 1) / 2f) * 9f);
                         // 11-16 저녁 사용자 "발사체 크기 2배" · 11-29 철갑 적색 포탄 = 작고 빨갛고 빠름
                         bool ap = t.Has("ap_shell");
-                        var pr = new Projectile(t, "cannonball", Head, d, t.row.speed * (ap ? 1.3f : 1f), R, t.Pierce, (ap ? 1.15f : 2f) * sc) { hitR = ap ? 0.3f : 0.42f, life = 2.5f };
-                        if (ap) pr.Tint(Art.Hex("#ff6a5a"));
+                        // 11-30 발사체 v2: 철갑 포탄은 전용 그림 cannonball_ap (그림이 이미 빨강 · 금색이라 덧칠 안 함)
+                        var pr = new Projectile(t, ap ? "cannonball_ap" : "cannonball", Head, d, t.row.speed * (ap ? 1.3f : 1f), R, t.Pierce, (ap ? 1.15f : 2f) * sc) { hitR = ap ? 0.3f : 0.42f, life = 2.5f };
                         if (i == 0) Fx.Muzzle(Head, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, ap ? Art.Hex("#ff6a5a") : Projectile.ShotColor("cannonball"), 1.2f * sc);
                         bool first = true; double k = mul;
                         pr.onHit = (p, e) => { CannonHit(p.pos, p.dir, e, first, k); first = false; };

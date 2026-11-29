@@ -56,6 +56,7 @@ namespace EarthDef
             "shell" => Art.Hex("#ffa860"),     // 11-16 저녁: 대장 탄(금빛)과 헷갈리지 않게 주황
             "missile" or "mini_missile" => Art.Hex("#ff9a5a"),
             "cannonball" => Art.Hex("#ffcf6b"),
+            "cannonball_ap" => Art.Hex("#ff6a5a"),
             _ => Color.white,
         };
 
@@ -65,7 +66,7 @@ namespace EarthDef
             MakeSprite("shot_" + sprite, Art.Shot(sprite), p, 31);
             go.transform.localScale = Vector3.one * scale;
             glowCol = ShotColor(sprite);
-            exhaust = sprite == "missile" || sprite == "mini_missile" || sprite == "cannonball";
+            exhaust = sprite == "missile" || sprite == "mini_missile" || sprite == "cannonball" || sprite == "cannonball_ap";
             // 머리 둘레 빛 번짐 (자식 → 같이 움직임)
             var g = new GameObject("glow");
             g.transform.SetParent(go.transform, false);
@@ -74,7 +75,7 @@ namespace EarthDef
             var gc = glowCol; gc.a = 0.45f; gs.color = gc;
             float gk = sprite == "bullet_charge" ? 0.85f : sprite == "bullet" ? 0.38f : sprite == "cannonball" ? 0.75f : exhaust ? 0.6f : sprite == "shell" ? 0.9f : 0.55f;
             g.transform.localScale = Vector3.one * gk;
-            if (exhaust && sprite != "cannonball") g.transform.localPosition = new Vector3(-0.32f * (sprite == "missile" ? 1f : 0.6f), 0, 0);
+            if (exhaust && sprite != "cannonball") g.transform.localPosition = new Vector3(sprite == "cannonball_ap" ? -0.24f : -0.32f * (sprite == "missile" ? 1f : 0.6f), 0, 0);
             Face();
         }
 

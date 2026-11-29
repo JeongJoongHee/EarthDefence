@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-11-30 — 발사체 v2 16종 반영)
+- 요청 = 아래 [Antigravity] 메모 + `요청 사항/발사체_v2/README_ClaudeCode_적용명세.md` 대로 반영 · 시험 · 캡처. 보고 = **`발사체_v2_반영_결과.html`** (키 earthdef-proj2-1130, 전·뒤 캡처 `캡쳐본 모음/발사체_v2/`) — 확인 칸 5개(p2-look · p2-ap · p2-slime · p2-mirror · p2-vortex).
+- 반영: `Art/Fx/` 교체 13 + 새 3 (cannonball_ap · slime_pool · mirror_drone) · 코드 4곳 명세대로 (Art.ShotPivot · Attacks ShotColor/exhaust · TurretUnit 철갑 그림 · Attacks29 점액/거울 · Attacks2 소용돌이 덧칠 뺌).
+- 판단(보고 첫머리): 점액 범위 고리 옅게(0.25) 남김 · 거울 드론은 바로 세워 ±12° (예전 45° 마름모 — 요청 밖) · 철갑 포탄 1.15배.
+- 시험: 새 `PlayTest.RunProj`(Editor/PlayTestProj.cs, 그림 16종 크기 · 피벗 · 덧칠 없음 + 4장면 촬영 pv2_*) 6 · 기본 137 · 카드 6축 48 · R12 38 · 시험장 23 오류 0. 그림 넣기 전에 먼저 돌려 새 검사 실패(9개) 확인 · 전 캡처 = 세션 스크래치 proj_before. 보고서 = `tools/report_proj2.py <전 폴더> "<시험 한 줄>"`.
+- 커밋 안 한 것: Antigravity 메모 · `요청 사항/발사체_v2/` · `타워_발사체_리소스_정리.html` 등 Antigravity 파일.
+
 ## ▶ 재개 메모 [Claude] (2026-11-29 밤 2 — 터렛 시험장: 강화 고르기 · 메뉴 접기)
 - 요청 = "테스트씬에서 타워 배치 후 클릭해서 강화 선택 + 상단 메뉴를 접어 적을 넓게". 씬 `Assets/Scenes/TurretLab.unity` (메뉴 지구 방위대 › 터렛 시험장 열기).
 - 놓인 터렛(대장 카피 포함)이나 이름표를 누르면 **강화 고르기 창** `UI/LabCards.cs` — 일반 [-][+] · 돌파 A/B · 연계(그 줄 돌파가 있어야) · 콤보(짝 없이도) · 카드 없음 · 모두 최대 · 빼기. 규칙 = `Lab.Toggle / Lab.Retier` (돌파를 빼면 그 줄 연계도 빠짐, 단계 = 1 + 돌파 수). 예전 "이름표 누르면 빼기"는 창 안 [빼기]로 옮김.

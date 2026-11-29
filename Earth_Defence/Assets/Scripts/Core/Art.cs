@@ -28,6 +28,7 @@ namespace EarthDef
             "shell" => new(176f / 232f, 0.5f),
             "missile" => new(138f / 184f, 0.5f),
             "mini_missile" => new(84f / 112f, 0.5f),
+            "cannonball_ap" => new(105f / 140f, 0.5f),   // 11-30 발사체 v2 철갑 적색 포탄 (탄두)
             _ => new(0.5f, 0.5f),
         };
         static Material addMat;
