@@ -1,5 +1,15 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-11-29 밤 — 터렛 강화 카드 6축 · 오픈 12종 144장)
+- 요청 = "터렛 강화카드_6축_선정안 보고 정식 오픈 12종 일반 강화 · 돌파 · 연계 적용" (Antigravity 확정안 `터렛_강화카드_6축_선정안.html`, 키 earthdef-card-6axis-1128). 보고 = **`강화카드_6축_반영_결과.html`** (키 earthdef-card6-1129, 캡처 `캡쳐본 모음/강화카드_6축/`) — 확인 칸 7개(c6-play · c6-drone · c6-bolt · c6-interp · c6-art · c6-balance · c6-reserve).
+- 표 = `tools/card6_tables.py` (CARDS 144 · CONFIG 61 · 옛 카드 32장 지움 · 콤보 cb_* 는 그대로) → Unity `TableConverter.RunBatch`. 보고서 = `tools/report_card6.py "<시험 한 줄>"` (표 도구를 그대로 읽음).
+- 기본 개편: 끈끈이 드론 = 원형 점액 `SlimePool` (Game/Attacks29.cs · Config Drone_Slime 1, 0 = 예전 감속선 · 기본 피해는 예전대로 Drone_Slime_Base_Dmg 1) · 벼락탑 = 단발 강타 `Strike.single` (Bolt_Single 1 · 한 번 = Rate x Bolt_Strike_Mul 5).
+- 새 기믹 코드: TurretUnit(샷건 · 거점 · 꼬치구이 · 비상 출격 · 거울 유지 · 집중 유도탄 lockT · 구리선 · 볼링 · 영거리 · 철갑 · 작은 소용돌이 · 체인 확장 · 보조 번개 · 이중/추가 낙뢰 · 아크) · Attacks(Beam 한 방향 휘두르기 · 피니시 · 거울 산란 / Strike 단발 · 추격 · 구리선 / Bee 말벌 · 페로몬) · Attacks2(FocusBeam 밧줄 · 멜트다운 · 연결 빔 · 원형 공간 / Vortex 압착 · 텔레포트 / FireWheel 반사 가속 · 타이어) · Combat(boss_dmg · hp_hi_dmg · shred · armor_strip · sting · explode_mul · 구리선) · Enemy(shred · armorOff · HoldSlow · Respawn · 페로몬).
+- 해석(보고 첫머리): 폭발탄 1.5배 = 총알 피해 · 방어력 감소 = 받는 피해 증가 · 보호막 분쇄 = 장갑만 · 구리선 = 가장 가까운 1기 · 집중 유도탄 x1.3 · 원형 공간 20→40% · 거울은 레이저와 목표 사이 · 비축 6종 안 넣음 · 새 그림 없음 · 밸런스 안 잼.
+- 시험: 새 `PlayTest.RunCard6`(Editor/PlayTestCard6.cs) 48 · 기본 137 · R12 38 · 시험장 13 · 3차 107 오류 0. 기본 "3분 30초 보스"는 보스가 나온 직후에 보게 고침. **시험 도는 중 .cs 를 고치면 다시 읽기로 시험이 깨짐(이번에도 시험장 시험이 한 번 깨짐) — 기다릴 땐 손대지 말 것.** 시험장 시험이 TurretLab.unity 를 다시 저장 → 되돌림.
+- 커밋 안 한 것(다른 작업): CLAUDE.md 협업 규칙 칸 · GEMINI.md · Antigravity 문서들(선정안 · 아이디어 · 오픈 스펙 · 몬스터 · 돌파 연계 제작조건 등) · `완료 사항 모음_HTML/` 이동분.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 강화카드_6축_반영_결과.html` → 반영 ② 밸런스 다시 재기는 Gemini 가 정하면 측정만 ③ 아래 탈것 메모 순서.
+
 ## ▶ 재개 메모 [Claude] (2026-11-29 — 탈것 이동 효과 오픈 9종)
 - 요청 = "탈것_이동효과_기획서 보고 적용" (Antigravity 기획서, 결정 키 earthdef-mountfx-1129: 안 B · 오픈 9종부터 · 전투 + 로비 + 미리 보기 공회전 · 전투 65% · 디테일은 나중). 보고 = **`탈것_이동효과_결과.html`** (키 earthdef-mountfx2-1129, GIF · 캡처 `캡쳐본 모음/탈것_이동효과/`) — 확인 칸 6개(mf-play · mf-legs · mf-flame · mf-ring · mf-tap · mf-next).
 - 구조: Look 표 Mount `Move_Fx`(quad · short_quad · bug · jet · star · broom · boat · swim · steam, 비축 7종은 빈 칸 = 예전 그대로) · `Game/LookRig.cs` MountRig = 루트(늘 수평, LateUpdate 에서도) → Visual → Hinge_<조각> · 효과 `Fx.Mount`(순서 3) · LookView 조각 겹치기 + `LookAnim`(미리 보기만, anim=true 는 GearTab · ShopTab Preview) · Config Mount_Move_Fx · Mount_Fx_Scale · Mount_Tilt_Max · Mount_Fx_Battle 0.65 · Mount_Move_Ref_Battle 3 · _Lobby 0.8.

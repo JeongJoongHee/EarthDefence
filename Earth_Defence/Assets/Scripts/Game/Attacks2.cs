@@ -60,6 +60,10 @@ namespace EarthDef
         /// <summary>11-22 필살기 · 한 발 더 등에서 피해 배율</summary>
         public double rateMul = 1;
         Vector2 lastHit;
+        // ---------- 11-29 집중 빔 강화 카드 ----------
+        bool melting; SpriteRenderer aoeSr;
+        public static int Melts, AoeHits, Ropes;   // 시험용
+        float AoeR => Tables.Cf("Focus_Aoe_R", 1.2f) * (1 + (float)src.S("aoe_area") / 100f);
 
         public FocusBeam(TurretInst tr, Enemy tg, float duration, float width, Enemy avoid = null)
         {
@@ -99,6 +103,14 @@ namespace EarthDef
             if (dead) return;
             t += dt; tickT -= dt;
             var head = src.unit ? src.unit.Head : (Vector2)go.transform.position;
+            if (target != null && target.dead && melting)
+            {   // 11-29 열폭주 멜트다운: 백열 상태로 처치하면 과열 (빔이 꺼지고 Melt_Cool 초 쉼)
+                if (src.unit) src.unit.AddCd(Tables.Cf("Melt_Cool", 3f));
+                TurretUnit.MeltCools++;
+                Fx.Word(head + Vector2.up * 0.5f, "과열!", Art.Hex("#ffd0a0"));
+                Fx.Puff(head, 0.6f);
+                Kill(); return;
+            }
             if (target == null || target.dead)
             {
                 var nt = Battle.I.Nearest(head, src.Range);
@@ -107,6 +119,7 @@ namespace EarthDef
                 if (target == null) { if (t > 0.2f) Kill(); return; }
             }
             onTarget += dt;
+            if (!melting && src.Has("meltdown") && onTarget >= Tables.Cf("Melt_Time", 5f)) { melting = true; Melts++; Fx.Ring(target.Pos, Mathf.Max(0.5f, target.radius * 1.3f), Color.white); }
             float fade = Mathf.Clamp01(Mathf.Min(t / 0.08f, (dur - t) / 0.15f));
             if ((sizzleT -= dt) <= 0)
             {
@@ -123,25 +136,52 @@ namespace EarthDef
             Line(sr, head, target.Pos, w);
             core.transform.localScale = Vector3.one; core.size = new Vector2(sr.size.x - w, Mathf.Max(0.04f, w * 0.32f));
             flare.transform.position = head; flare.transform.localScale = Vector3.one * (w * 2.2f / 0.64f);
-            { var c = sr.color; c.a = 0.85f * fade; sr.color = c; var cc = core.color; cc.a = fade; core.color = cc; }
+            { var c = melting ? Color.Lerp(col, Art.Hex("#fff4e0"), 0.7f) : col; c.a = 0.85f * fade; sr.color = c; var cc = core.color; cc.a = fade; core.color = cc; }
             LastRamp = Ramp;
+            if (src.Has("beam_aoe"))
+            {   // 11-29 원형 빔 공간: 맞는 적 둘레에 빛 원
+                if (aoeSr == null) { aoeSr = Child("aoe", Art.Fx("zone"), 27, Battle.I.transform); Art.Additive(aoeSr); }
+                aoeSr.transform.position = target.Pos;
+                aoeSr.transform.localScale = Vector3.one * (AoeR / 0.4f) * (1 + 0.04f * Mathf.Sin(t * 9f));
+                var ac = col; ac.a = 0.3f * fade; aoeSr.color = ac;
+            }
             if (tickT <= 0)
             {
                 tickT += src.Tick > 0 ? src.Tick : 0.2f;
-                double rate = src.row.rate * (1 + Ramp) * (1 + BaseRamp) * rateMul;
+                double rate = src.row.rate * (1 + Ramp) * (1 + BaseRamp) * rateMul * (melting ? Tables.C("Melt_Mul", 2) : 1);
                 LastBaseRamp = Mathf.Max(LastBaseRamp, BaseRamp);
                 Vector2 at = target.Pos;
+                var tgt = target;
                 Combat.Hit(src, target, rate, true, true);
                 if (Random.value < 0.5f) Fx.Sparks(at, Color.Lerp(col, Color.white, 0.4f), 2, 3.5f, 0.8f);
-                // 굴절: 맞은 적 근처 적 N 마리
-                int n = (int)src.S("refract");
+                if (src.Has("rope") && !tgt.dead)
+                {   // 11-29 빛의 밧줄: 크게 늦추고 천천히 뒤로
+                    float tk = src.Tick > 0 ? src.Tick : 0.2f;
+                    tgt.HoldSlow(Tables.Cf("Focus_Rope_Slow", 0.6f), tk + 0.3f);
+                    tgt.Knock(Tables.Cf("Focus_Rope_Push", 0.35f) * tk); Ropes++;
+                }
+                if (src.Has("beam_aoe"))
+                {   // 11-29 원형 빔 공간: 둘레 적에게 빔의 20% (+ 증폭)
+                    double ar = rate * (Tables.C("Focus_Aoe_Mul", 0.2) + src.S("aoe_dmg") / 100.0);
+                    float rr = AoeR;
+                    var list = Battle.I.enemies;
+                    for (int i = list.Count - 1; i >= 0; i--)
+                    {
+                        if (i >= list.Count) continue;
+                        var e = list[i];
+                        if (e.dead || e == tgt || (e.Pos - at).sqrMagnitude > (rr + e.radius) * (rr + e.radius)) continue;
+                        Combat.Hit(src, e, ar, false, true); AoeHits++;
+                    }
+                }
+                // 굴절 · 11-29 보조 연결 빔: 맞은 적 근처 적 N 마리
+                int n = (int)src.S("refract") + (int)src.S("link_beam");
                 refrT.Clear();
                 if (n > 0)
                 {
                     var skip = new HashSet<Enemy> { target };
                     for (int i = 0; i < n; i++) { var e = Battle.I.Nearest(at, 3.2f, skip); if (e == null) break; skip.Add(e); refrT.Add(e); }
-                    double rr = rate * Tables.C("Refract_Rate", 0.5) * (1 + src.S("refract_dmg") / 100.0);
-                    foreach (var e in refrT) Combat.Hit(src, e, rr, false, true);
+                    double rr = src.Has("link_beam") ? rate * Tables.C("Focus_Link_Mul", 0.6) : rate * Tables.C("Refract_Rate", 0.5) * (1 + src.S("refract_dmg") / 100.0);
+                    foreach (var e in refrT) if (!e.dead) Combat.Hit(src, e, rr, false, true);
                     LastRefract = refrT.Count;
                 }
             }
@@ -159,6 +199,7 @@ namespace EarthDef
         public override void Kill()
         {
             foreach (var r in refr) if (r) Object.Destroy(r.gameObject);
+            if (aoeSr) Object.Destroy(aoeSr.gameObject);
             base.Kill();
         }
     }
@@ -167,12 +208,13 @@ namespace EarthDef
     /// hole = 블랙홀(돌파 A, 제자리 · 5초). 끝날 때 중력 폭발(돌파 B)</summary>
     public class Vortex : Attack
     {
-        Vector2 pos, dir; float speed, life, t, tickT, r, pull, suckT; double rate; readonly bool hole;
-        public static int LastPulled;   // 시험용
+        Vector2 pos, dir; float speed, life, t, tickT, r, pull, suckT; double rate; readonly bool hole, mini;
+        public static int LastPulled, LastCrush, Teleports;   // 시험용
+        Dictionary<Enemy, float> coreT; HashSet<Enemy> rolled;
 
-        public Vortex(TurretInst tr, Vector2 p, Vector2 d, float speed, float life, float radius, double rate, float pull, bool hole = false)
+        public Vortex(TurretInst tr, Vector2 p, Vector2 d, float speed, float life, float radius, double rate, float pull, bool hole = false, bool mini = false)
         {
-            src = tr; pos = p; dir = d.normalized; this.speed = speed; this.life = life; r = radius; this.rate = rate; this.pull = pull; this.hole = hole;
+            src = tr; pos = p; dir = d.normalized; this.speed = speed; this.life = life; r = radius; this.rate = rate; this.pull = pull; this.hole = hole; this.mini = mini;
             MakeSprite(hole ? "blackhole" : "vortex", Art.Fx("vortex"), p, 9);
             // 11-16 저녁 "희미해 보여서 조금 더 선명하고 끌어들이는 효과를 더 강하게": 진한 보라 + 둘레에서 가운데로 빨려드는 빛 알갱이
             sr.color = hole ? Art.Hex("#7d62d8") : Art.Hex("#a68bff");
@@ -199,25 +241,50 @@ namespace EarthDef
                 Fx.Sparks(p0, Color.Lerp(Art.Hex("#c8b6ff"), Color.white, Random.value * 0.5f), 1, rr / 0.32f, 0.9f, 8f, toC);
             }
             int pulled = 0;
+            bool tele = src.Has("teleport") && !hole;
             foreach (var e in Battle.I.enemies)
             {
                 if (e.dead) continue;
                 float d = Vector2.Distance(e.Pos, pos);
                 if (d < r * 1.7f + e.radius) { e.Pull(pos, pull * dt); pulled++; }
+                if (tele && d < r * 0.6f + e.radius * 0.5f) TeleStep(e, dt);
             }
             LastPulled = Mathf.Max(LastPulled, pulled);
             if (tickT <= 0)
             {
                 tickT += src.Tick > 0 ? src.Tick : 0.2f;
+                double rr = rate;
+                if (src.Has("crush"))
+                {   // 11-29 밀집 압착 파쇄: 안의 적 1마리마다 +15% (Crush_Max 마리까지)
+                    int n = 0;
+                    foreach (var e in Battle.I.enemies) if (!e.dead && Vector2.Distance(e.Pos, pos) <= r + e.radius) n++;
+                    LastCrush = Mathf.Max(LastCrush, n);
+                    rr *= 1 + src.S("crush") / 100.0 * Mathf.Min(n, Tables.Ci("Crush_Max", 10));
+                }
                 foreach (var e in Battle.I.enemies)
-                    if (!e.dead && Vector2.Distance(e.Pos, pos) <= r + e.radius) Combat.Hit(src, e, rate, !hole, false);
+                    if (!e.dead && Vector2.Distance(e.Pos, pos) <= r + e.radius) Combat.Hit(src, e, rr, !hole, false);
             }
             life -= dt;
             if (life <= 0) End();
         }
 
+        /// <summary>11-29 중력 웰 텔레포트: 가운데에 Tele_Time 초 있던 일반 적을 한 번 굴려 화면 위로 (보스 · 중간 보스 빼고)</summary>
+        void TeleStep(Enemy e, float dt)
+        {
+            if (e.row.IsBoss || e.row.IsElite) return;
+            coreT ??= new Dictionary<Enemy, float>(); rolled ??= new HashSet<Enemy>();
+            coreT.TryGetValue(e, out var tt); tt += dt; coreT[e] = tt;
+            if (tt < Tables.Cf("Tele_Time", 1.5f) || !rolled.Add(e)) return;
+            if (Combat.R >= src.S("teleport")) return;
+            var from = e.Pos; var to = Battle.I.SpawnPoint();
+            e.Respawn(to); Teleports++;
+            Fx.Ring(from, 0.7f, Art.Hex("#c8b6ff")); Fx.Ring(to, 0.7f, Art.Hex("#c8b6ff"));
+            Fx.Sparks(from, Art.Hex("#c8b6ff"), 6, 4f, 0.9f);
+        }
+
         void End()
         {
+            if (mini) { Kill(); return; }   // 11-29 작은 소용돌이는 블랙홀 · 중력 폭발 없음
             if (!hole && src.Has("blackhole"))
             {
                 float k = 1 + (float)src.S("bh_area") / 100f;
@@ -240,6 +307,7 @@ namespace EarthDef
         public FireWheel(TurretInst tr, Vector2 p, Vector2 v, float radius, int hits, float life, double rate, bool mini = false)
         {
             src = tr; pos = p; vel = v; r = radius; this.hits = hits; this.life = life; this.rate = rate; this.mini = mini;
+            speed0 = v.magnitude;
             MakeSprite("wheel", Art.Fx("wheel"), p, 27);
             go.transform.localScale = Vector3.one * (r / 0.45f);
             miniT = Tables.Cf("Mini_Wheel_Gap", 3f);
@@ -260,6 +328,9 @@ namespace EarthDef
 
         SpriteRenderer glowR;
         SpriteRenderer[] flames; float[] fph; float fAng;
+        // ---------- 11-29 불바퀴 강화 카드 ----------
+        readonly float speed0; float spinT, tireCd; Vector2 savedVel;
+        public static int Tires, Accels; public static float LastSpeedK;   // 시험용
 
         void Flames(float dt)
         {
@@ -288,7 +359,13 @@ namespace EarthDef
         public override void Step(float dt)
         {
             if (dead) return;
-            t += dt; life -= dt; tickT -= dt;
+            t += dt; life -= dt; tickT -= dt; tireCd -= dt;
+            if (spinT > 0)
+            {   // 11-29 불꽃 타이어 마찰: 제자리 헛바퀴 (빠르게 돌며 불꽃)
+                spinT -= dt;
+                if (Random.value < 0.5f) Fx.Sparks(pos + Vector2.down * r * 0.8f, Art.Hex("#ffb35c"), 2, 4f, 0.9f, 80f, 90f);
+                if (spinT <= 0) { vel = savedVel; tireCd = Tables.Cf("Tire_Cool", 1.5f); }
+            }
             pos += vel * dt;
             float top = World.SpawnY - 0.6f, bot = World.FieldLo + r + 0.1f;   // 11-18: 벽 = 방어선(왼쪽) · 오른쪽 끝 · 위 · 달 바닥
             if (pos.x < World.FieldX0 + r) { pos.x = World.FieldX0 + r; vel.x = Mathf.Abs(vel.x); Bounce(); }
@@ -296,7 +373,7 @@ namespace EarthDef
             if (pos.y > top) { pos.y = top; vel.y = -Mathf.Abs(vel.y); Bounce(); }
             if (pos.y < bot) { pos.y = bot; vel.y = Mathf.Abs(vel.y); Bounce(); }
             go.transform.position = pos;
-            go.transform.rotation = Quaternion.Euler(0, 0, -t * 720f * Mathf.Sign(vel.x == 0 ? 1 : vel.x));
+            go.transform.rotation = Quaternion.Euler(0, 0, -t * (spinT > 0 ? 1600f : 720f) * Mathf.Sign(vel.x == 0 ? 1 : vel.x));
             Flames(dt);
             if ((trailT -= dt) <= 0 && !mini)
             {
@@ -323,10 +400,12 @@ namespace EarthDef
             }
             if (tickT <= 0)
             {
-                tickT += src.Tick > 0 ? src.Tick : 0.2f;
+                tickT += (src.Tick > 0 ? src.Tick : 0.2f) * (spinT > 0 ? Tables.Cf("Tire_Tick_Mul", 0.5f) : 1f);
                 foreach (var e in Battle.I.enemies)
                 {
                     if (e.dead || Vector2.Distance(e.Pos, pos) > r + e.radius) continue;
+                    if (!mini && spinT <= 0 && tireCd <= 0 && src.Has("tire") && (e.row.IsBoss || e.row.IsElite || e.size >= 1.6f))
+                    { spinT = Tables.Cf("Tire_Time", 1.2f); savedVel = vel; vel = Vector2.zero; Tires++; }
                     Combat.Hit(src, e, rate, !mini, true);
                     if (--hits <= 0) break;
                 }
@@ -334,7 +413,15 @@ namespace EarthDef
             if (hits <= 0 || life <= 0) { Fx.Puff(pos, 0.6f); Kill(); }
         }
 
-        void Bounce() { Bounces++; LastBounces = Mathf.Max(LastBounces, Bounces); }
+        void Bounce()
+        {
+            Bounces++; LastBounces = Mathf.Max(LastBounces, Bounces);
+            if (src.Has("bounce_speed") && !mini && speed0 > 0)
+            {   // 11-29 반사 가속 휠: 튕길 때마다 빨라짐 (처음의 Wheel_Bounce_Speed_Max 배까지)
+                float sp = Mathf.Min(speed0 * Tables.Cf("Wheel_Bounce_Speed_Max", 2f), vel.magnitude * (1 + (float)src.S("bounce_speed") / 100f));
+                vel = vel.normalized * sp; Accels++; LastSpeedK = Mathf.Max(LastSpeedK, sp / speed0);
+            }
+        }
     }
 
     /// <summary>찌릿 코일 번개: 충전(머리에 빛이 커짐) → 첫 적에게 번개 → 맞은 적마다 폭발 → 방금 맞은 적이 아닌 무작위 적으로 튐 (bounces 번).

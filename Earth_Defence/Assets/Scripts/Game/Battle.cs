@@ -61,6 +61,7 @@ namespace EarthDef
         /// <summary>mode = stage(스테이지) · endless(무한 모드) · survival(엘리트 군단) — 3차</summary>
         public static Battle Begin(int stageNo, int seed = 0, bool elite = false, string mode = "stage")
         {
+            SlimePool.Live.Clear(); MirrorDrone.Live.Clear();   // 11-29 지난 판 점액 · 거울
             var go = new GameObject("Battle");
             var b = go.AddComponent<Battle>();
             b.mode = mode;
@@ -384,6 +385,7 @@ namespace EarthDef
         {
             kills++;
             Combat.MarkPop(e);   // 11-22 표식 파열
+            if (SlimePool.Live.Count > 0) SlimePool.OnKill(e);   // 11-29 점액 사폭
             Audio.Play(e.row.IsBoss || e.row.IsElite ? Audio.Sfx.BigBoom : Audio.Sfx.Kill);
             goldGot += Tables.C("Kill_Gold", 1) * (1 + 0.1 * (stageNo - 1)) * (e.row.IsBoss ? 30 : e.row.IsElite ? 10 : 1);
             Fx.Hit(e.Pos, e.size * 1.3f);

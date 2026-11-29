@@ -77,8 +77,8 @@ namespace EarthDef.EditorTools
                 gi.metaLv = 45; float c45 = gi.Cooldown;
                 Check(Mathf.Abs(g.rate - 10f) < 1e-4f && Mathf.Abs(c1 - 0.3f) < 1e-3f && Mathf.Abs(c45 - 0.15f) < 0.006f && Mathf.Abs(g.speed - 20f) < 1e-4f,
                       $"대장 카피 피해 {g.rate}% · 쿨다운 {c1:0.000} → Lv45 {c45:0.000}초 · 탄속 {g.speed}");
-                var gs = Tables.CardById["g_shot"]; var ga = Tables.CardById["g_bA"];
-                Check(gs.stats[0].key == "crit_dmg" && gs.max == 3 && System.Math.Abs(ga.stats[0].val - 0.05) < 1e-9, $"일제 사격 → {gs.name}(치명 피해, 최대 {gs.max}) · 폭발탄 {ga.stats[0].val * 100}%");
+                var ga = Tables.CardById["g_bA"];   // 11-29 6축 선정안: 치명 사격 카드 빠짐 · 폭발탄 10% (총알 피해 1.5배)
+                Check(!Tables.CardById.ContainsKey("g_shot") && System.Math.Abs(ga.stats[0].val - 0.1) < 1e-9, $"폭발탄 {ga.stats[0].val * 100}% (11-29 선정안)");
                 var ri = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; ri.chip = new Dictionary<string, double> { ["cd_sec"] = Tables.ChipById["tc_rail_star"].Val(7) }; ri.Recalc();
                 Check(Tables.TurretById["rail"].pierce == 3 && Tables.ChipById["tc_rail_star"].stat == "cd_sec" && Mathf.Abs(ri.Cooldown - (2.6f - 0.5f)) < 1e-3f,
                       $"관통포 기본 관통 3 · 관통포 별 회로 → 쿨다운 -{Tables.ChipById["tc_rail_star"].Val(7)}초 (궁극 {ri.Cooldown:0.00}초)");
@@ -121,9 +121,9 @@ namespace EarthDef.EditorTools
 
             // ---------- ③ 유성 · 증폭탑 + ④ 개편 (드론 · 관통포 한 발 더) ----------
             Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
-            MeteorFall.LastImpacts = 0; TurretUnit.Followups = 0; TurretUnit.ExtraLines = 0;
+            MeteorFall.LastImpacts = 0; TurretUnit.Followups = 0; TurretUnit.ExtraLines = 0; SlimePool.Drops = 0;
             Game.StartStage(20, 2020); yield return null; Tutorial.CloseCur();
-            foreach (var id in new[] { "new_meteor_mortar", "new_prism_beacon", "new_drone", "new_rail", "r_shot", "d_dmg", "d_dmg", "d_line" }) Force(id);
+            foreach (var id in new[] { "new_meteor_mortar", "new_prism_beacon", "new_drone", "new_rail", "r_shot", "d_sub", "d_acid" }) Force(id);
             for (int i = 0; i < 14; i++) { var bt = B.Spawn("beetle", new Vector2(-4f + (i % 7) * 1.3f, 1.0f + (i / 7) * 1.4f)); bt.hp = bt.maxHp = bt.maxHp * 400; }
             FFK(10f);
             bool sawBuff = B.Buffing;
@@ -141,7 +141,7 @@ namespace EarthDef.EditorTools
                 Check(d1 > d0 * 1.05, $"버프 중 아군 피해 x{d1 / d0:0.00}");
             }
             Check(TurretUnit.Followups > 0, $"한 발 더 (관통포 포탄 일제 사격 {TurretUnit.Followups}번 · 배율 {B.run.Get("rail").FollowMul})");
-            Check(TurretUnit.ExtraLines > 0, $"장판 증폭: 감속선 1개 더 ({TurretUnit.ExtraLines}번)");
+            Check(SlimePool.Drops >= 2, $"끈끈이 드론 원형 점액 + 보조 점액 ({SlimePool.Drops}개 — 11-29 감속선 대신)");
             {   // 감속선: 처음 닿으면 35% 한 번 (틱마다 쌓이지 않음)
                 var e = B.Spawn("moth", new Vector2(0, 8.6f)); e.hold = true; e.hp = e.maxHp = 1e12; B.Tick(Battle.StepSec); e.Teleport(new Vector2(0, 8.6f)); e.slow = 0;   // 부른 적은 다음 틱에 목록에 들어감
                 var f = new Field(B.run.Get("drone"), 8.6f, 0.9f, 3f, 0.5f, 1, false, true);
@@ -176,7 +176,7 @@ namespace EarthDef.EditorTools
                 foreach (var n in shots) { B.baseHp = B.baseMax; yield return Wait(1.7f); Capture(n); }
                 Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
                 Game.StartStage(20, 3232); yield return null; Tutorial.CloseCur();
-                foreach (var id in new[] { "new_meteor_mortar", "new_prism_beacon", "new_drone", "new_hive", "h_count", "d_line" }) Force(id);
+                foreach (var id in new[] { "new_meteor_mortar", "new_prism_beacon", "new_drone", "new_hive", "h_count", "d_acid" }) Force(id);
                 for (int i = 0; i < 12; i++) { var bt = B.Spawn("beetle", new Vector2(-3.6f + (i % 6) * 1.45f, 0.6f + (i / 6) * 1.6f)); bt.hp = bt.maxHp = bt.maxHp * 400; }
                 string[] shots2 = { "r12_7a_live", "r12_7b_live", "r12_7c_live" };
                 foreach (var n in shots2) { B.baseHp = B.baseMax; yield return Wait(1.9f); Capture(n); }

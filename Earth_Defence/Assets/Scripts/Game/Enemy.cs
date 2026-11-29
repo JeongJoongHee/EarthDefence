@@ -56,7 +56,30 @@ namespace EarthDef
         public static int Knocks;   // 시험용: 밀어낸 횟수
         /// <summary>터렛 시험장 허수아비: 제자리에 서 있음</summary>
         public bool hold;
-        public bool Debuffed => slow > 0 || para > 0 || burnT > 0 || vuln > 0;
+        public bool Debuffed => slow > 0 || para > 0 || burnT > 0 || vuln > 0 || shred > 0;
+        // ---------- 11-29 강화 카드 6축 ----------
+        /// <summary>방어력 감소 (불바퀴 용융 방어 파쇄 · 코일 전자기 장갑 약화): 받는 피해 +shred (취약과 따로 곱함)</summary>
+        public double shred; float shredT;
+        /// <summary>자기장 보호막 분쇄: 장갑을 없앰 (이 적은 끝까지)</summary>
+        public bool armorOff;
+        public float Armor => armorOff ? 0f : row.armor;
+        /// <summary>벌집 집중 마킹 페로몬: 벌에 맞은 횟수 · 표식</summary>
+        public int beeHits; public bool pheromone;
+        public void Shred(double amt, float time) { shred = System.Math.Max(shred, amt); shredT = Mathf.Max(shredT, time); }
+        public void StripArmor() { if (armorOff || row.armor <= 0) return; armorOff = true; ArmorStrips++; Fx.Ring(Pos, Mathf.Max(0.45f, radius * 1.3f), Art.Hex("#ffe27a")); }
+        public static int ArmorStrips;   // 시험용
+        /// <summary>둔화를 쌓지 않고 이 값까지만 (점액 · 빛의 밧줄)</summary>
+        public void HoldSlow(float amt, float time)
+        {
+            if (amt > slow) slow = amt;
+            slowT = Mathf.Max(slowT, time);
+        }
+        /// <summary>중력 웰 텔레포트: 화면 위로 옮겨 다시 기지를 향해</summary>
+        public void Respawn(Vector2 p)
+        {
+            atShield = false; Teleport(p);
+            if (Battle.I) Aim(Battle.I.AimTarget(p));
+        }
 
         public void Init(EnemyRow r, Vector2 p, double hp, double atk)
         {
@@ -117,6 +140,7 @@ namespace EarthDef
             if (slowT > 0) { slowT -= dt; if (slowT <= 0) slow = 0; }
             if (para > 0) para -= dt;
             if (vulnT > 0) { vulnT -= dt; if (vulnT <= 0) vuln = 0; }
+            if (shredT > 0) { shredT -= dt; if (shredT <= 0) shred = 0; }
             if (burnT > 0)
             {
                 burnT -= dt; burnTick -= dt;

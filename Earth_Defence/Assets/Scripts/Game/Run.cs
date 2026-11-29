@@ -59,6 +59,8 @@ namespace EarthDef
                 double lvMul = row.kind == "gun" ? 1 - (1 - Lv.cdMul) * Tables.C("Guardian_Cd_Lv_Scale", 1) : Lv.cdMul;
                 double buff = Battle.I != null && row.kind != "prism" ? Battle.I.BuffCdPct : 0;
                 double v = row.cd * lvMul / (1 + (S("cd") + buff) / 100.0) - S("cd_sec");
+                if (Has("shotgun")) v *= Tables.C("Shotgun_Cd_Mul", 3);          // 11-29 근접 샷건 전환
+                if (Has("ap_shell")) v *= Tables.C("Cannon_AP_Cd", 1.4);         // 11-29 철갑 적색 포탄
                 return (float)Math.Max(row.cd * 0.25, v);
             }
         }
@@ -68,13 +70,16 @@ namespace EarthDef
         /// <summary>11-22 장갑 무시 (0~1): 카드 · 회로 armor_pen % + 자기장 톱날 기본</summary>
         public double ArmorPen => Math.Min(1, (S("armor_pen") + (row.kind == "saw" ? Tables.C("Saw_Armor_Pen", 30) : 0)) / 100.0);
         /// <summary>사거리 (표 0 = 화면 전체 — 장판)</summary>
-        public float Range => (row.range > 0 ? row.range * Tables.Cf("Range_Scale", 1.3f) : 30f) * (1 + (float)S("range") / 100f);
+        public float Range => (row.range > 0 ? row.range * Tables.Cf("Range_Scale", 1.3f) : 30f) * (1 + (float)S("range") / 100f) * (Has("shotgun") ? Tables.Cf("Shotgun_Range_Mul", 0.3333f) : 1f);
         public float Duration => row.dur * (1 + (float)S("dur") / 100f);
         public float Area => 1 + (float)S("area") / 100f;
         public float Tick => row.tick / (1 + (float)S("tick") / 100f);
         public int Shots => row.count + (int)S("shots") + (int)S("shots_free") + (row.kind == "hive" || row.kind == "field" ? (int)S("count") + (int)S("count_free") : 0);
         public int Pierce => row.pierce + (int)S("pierce");
-        public double CritRate => Tables.C("Crit_Rate") + S("crit") / 100.0 + (Battle.I != null ? Battle.I.BuffCrit : 0);
+        public double CritRate => Tables.C("Crit_Rate") + S("crit") / 100.0 + (Battle.I != null ? Battle.I.BuffCrit : 0)
+                                  + (Has("stand_crit") && unit != null && unit.StillSec >= Tables.Cf("Stand_Time", 2f) ? S("stand_crit") / 100.0 : 0);   // 11-29 거점 사격 태세
+        /// <summary>11-29 구리선 전도: 충전됨(다음 공격 때 켜짐) · 켜진 동안(Battle.time 기준) 피해 x copperMul</summary>
+        public bool copperCharged; public float copperUntil = -1f; public double copperMul = 1;
     }
 
     /// <summary>

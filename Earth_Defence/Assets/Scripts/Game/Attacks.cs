@@ -37,6 +37,12 @@ namespace EarthDef
         public double rate;
         public Action<Projectile, Enemy> onHit;
         public Action<Projectile> onEnd;
+        /// <summary>11-29: 날아간 시간 (고공 선회 가속) · lockOnly = 목표가 죽으면 다른 적을 찾지 않고 사라짐 (단일 집중 유도탄)</summary>
+        public float age; public bool lockOnly;
+        /// <summary>11-29 고공 선회: 1초마다 꺾는 힘이 이만큼 늘어남 (처음엔 크게 돌고 나중엔 맞힘)</summary>
+        public float turnUp;
+        public void Tint(Color c) { if (sr) sr.color = c; }
+        public static int LockLost;   // 시험용
         readonly HashSet<Enemy> hitSet = new();
         // 11-16 네온: 탄마다 빛 색 · 뒤에 빛 번짐(빛 더하기) · 맞으면 불꽃 튐 · 미사일은 날며 불티
         readonly Color glowCol;
@@ -85,7 +91,9 @@ namespace EarthDef
         public override void Step(float dt)
         {
             if (dead) return;
-            life -= dt;
+            life -= dt; age += dt;
+            if (turnUp > 0) turn += turnUp * dt;
+            if (lockOnly && (target == null || target.dead)) { Fx.Puff(pos, 0.5f); LockLost++; onEnd?.Invoke(this); Kill(); return; }
             if (turn > 0)
             {
                 if (target == null || target.dead) target = Battle.I.Nearest(pos, 30f, hitSet);
@@ -130,6 +138,16 @@ namespace EarthDef
 
         /// <summary>11-22 용암 화염방사기: 주황 불길 + 불꽃 튐 (flame)</summary>
         readonly bool flame; float flameT;
+        // ---------- 11-29 레이저 강화 카드 ----------
+        /// <summary>휘두르기 레이저: 쏘는 동안 sweepFrom 에서 sweepTo 로 한 번 (NaN = 안 씀) · sweepOff = 갈래 레이저 각 차이</summary>
+        public float sweepFrom = float.NaN, sweepTo, sweepOff;
+        /// <summary>오버차지 피니시: 꺼질 때 광선 전체 폭발 %ATK (0 = 없음)</summary>
+        public double finishRate;
+        /// <summary>광자 거울에 닿으면 3갈래로 산란 (레이저 포 본 광선 · 갈래 레이저만)</summary>
+        public bool canMirror;
+        HashSet<MirrorDrone> mirrored;
+        public static int Finishes, Scatters;   // 시험용
+        public float Angle => angle;
         public Beam(TurretInst tr, Vector2 o, float angleDeg, float duration, float tickSec, float width, double rate, float sweepDeg = 0, bool mini = false, float len = 0, bool flame = false)
         {
             src = tr; origin = o; angle = baseAngle = angleDeg; dur = duration; tick = tickSec; this.width = width; this.rate = rate; sweep = sweepDeg; this.mini = mini; this.flame = flame;
@@ -174,7 +192,9 @@ namespace EarthDef
         {
             if (dead) return;
             t += dt; tickT -= dt;
-            if (sweep > 0) angle = baseAngle + Mathf.Sin(t / dur * Mathf.PI * 2) * sweep;
+            if (!float.IsNaN(sweepFrom)) angle = Mathf.Lerp(sweepFrom, sweepTo, Mathf.Clamp01(t / dur)) + sweepOff;
+            else if (sweep > 0) angle = baseAngle + Mathf.Sin(t / dur * Mathf.PI * 2) * sweep;
+            if (canMirror && MirrorDrone.Live.Count > 0) MirrorStep();
             float fade = Mathf.Clamp01(Mathf.Min(t / 0.08f, (dur - t) / 0.12f));
             Layout(0.4f + 0.6f * fade);
             { var c = sr.color; c.a = 0.85f * fade; sr.color = c; var cc = core.color; cc.a = fade; core.color = cc; }
@@ -206,7 +226,45 @@ namespace EarthDef
                     }
                 }
             }
-            if (t >= dur) Kill();
+            if (t >= dur) { if (finishRate > 0) Finish(); Kill(); }
+        }
+
+        Vector2 Dir => new(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+
+        /// <summary>오버차지 피니시: 광선 위 모든 적에게 한 번에 폭발 + 줄 따라 섬광</summary>
+        void Finish()
+        {
+            Finishes++;
+            var d = Dir;
+            for (float a = 0.4f; a < length; a += 1.3f) { var p = origin + d * a; if (World.OnField(p)) Fx.Burst(p, Mathf.Max(0.45f, width * 1.6f), Color.Lerp(col, Color.white, 0.4f)); }
+            Audio.Play(Audio.Sfx.Boom, 0.8f);
+            var list = Battle.I.enemies;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (i >= list.Count) continue;
+                var e = list[i]; if (e.dead) continue;
+                var rel = e.Pos - origin; float along = Vector2.Dot(rel, d);
+                if (along < -e.radius || along > length + e.radius) continue;
+                if (Mathf.Abs(rel.x * d.y - rel.y * d.x) <= width * 1.4f + e.radius) Combat.Hit(src, e, finishRate, false, true);
+            }
+        }
+
+        /// <summary>광자 거울: 광선이 거울을 지나면 거울에서 3갈래(120도 간격) 산란 레이저 — 한 광선에 거울마다 한 번</summary>
+        void MirrorStep()
+        {
+            var d = Dir;
+            foreach (var m in MirrorDrone.Live)
+            {
+                if (m.dead || m.src != src || (mirrored != null && mirrored.Contains(m))) continue;
+                var rel = m.pos - origin; float along = Vector2.Dot(rel, d);
+                if (along < 0.3f || along > length) continue;
+                if (Mathf.Abs(rel.x * d.y - rel.y * d.x) > width / 2 + 0.45f) continue;
+                (mirrored ??= new HashSet<MirrorDrone>()).Add(m);
+                m.Flash(); Scatters++;
+                float left = Mathf.Max(0.4f, dur - t);
+                for (int k = 0; k < 3; k++)
+                    Battle.I.Add(new Beam(src, m.pos, angle + 60f + k * 120f, left, tick, width * 0.6f, rate * Tables.C("Mirror_Rate", 0.5), 0, false, Tables.Cf("Mirror_Len", 6f)));
+            }
         }
     }
 
@@ -326,6 +384,13 @@ namespace EarthDef
     {
         float x, width, dur, t, tick, tickT;
         double rate; bool mini;
+        // ---------- 11-29 단발 강타 낙뢰 (Bolt_Single 1) ----------
+        /// <summary>single = 처음 한 번만 쾅 치고 사라짐 · chase = 맞은 적에게 추격 2차 낙뢰 배율 (0 = 없음)</summary>
+        public bool single; public double chase;
+        bool struck, chasePending; float chaseT; Enemy chaseE;
+        float baseSX;
+        public float X => x;
+        public static int Singles, Chases, Coppers, SureParas;   // 시험용
 
         float miniY;
 
@@ -339,6 +404,7 @@ namespace EarthDef
             // 그림 160x600 @PPU200 = 0.8 x 3칸 (11-16 네온: 번짐 포함이라 넓어짐)
             float h = mini ? 3.5f : top - bottom;
             go.transform.localScale = new Vector3(width / 0.8f * 1.5f, h / 3f, 1);
+            baseSX = go.transform.localScale.x;
             if (mini) { go.transform.position = new Vector3(x, y + 1.2f, 0); Audio.Play(Audio.Sfx.Zap, 0.7f); }
             Fx.Glow(new Vector2(x, mini ? y : bottom + 0.2f), mini ? 0.5f : 0.9f, Art.Hex("#ffd84a"), 0.25f);
         }
@@ -346,6 +412,7 @@ namespace EarthDef
         public override void Step(float dt)
         {
             if (dead) return;
+            if (single) { SingleStep(dt); return; }
             t += dt; tickT -= dt;
             int fr = (int)(t * 20);
             sr.flipX = fr % 2 == 0;
@@ -367,6 +434,62 @@ namespace EarthDef
             }
             if (t >= dur) Kill();
         }
+
+        /// <summary>단발 강타: 첫 칸에 줄 위 모든 적을 한 번 · 굵게 번쩍 → 빠르게 가늘어지며 사라짐</summary>
+        void SingleStep(float dt)
+        {
+            t += dt;
+            if (!struck)
+            {
+                struck = true; Singles++;
+                float bottom = World.StrikeBottom(x);
+                Fx.Burst(new Vector2(x, bottom + 0.3f), width * 1.6f, Art.Hex("#ffe27a"));
+                Fx.Sparks(new Vector2(x, bottom + 0.2f), Art.Hex("#fff3a8"), 8, 6f, 1f, 140f, 90f);
+                Audio.Play(Audio.Sfx.Zap, mini ? 0.6f : 1f);
+                var list = Battle.I.enemies;
+                bool sure = !mini && src.Has("para_sure");
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var e = list[i];
+                    if (e.dead || Mathf.Abs(e.Pos.x - x) > width / 2 + e.radius) continue;
+                    if (mini && Mathf.Abs(e.Pos.y - miniY) > 1.8f) continue;
+                    if (chaseE == null || chaseE.dead) chaseE = e;
+                    Combat.Hit(src, e, rate, !mini);
+                    if (sure && !e.dead) { e.Paralyze(Tables.Cf("Bolt_Sure_Para", 1f)); if (e.Paralyzed) SureParas++; }
+                    Fx.Sparks(e.Pos, Art.Hex("#ffe98a"), 3, 5f, 0.9f);
+                }
+                if (!mini && src.Has("copper")) Copper(bottom);
+                if (chase > 0) { chasePending = true; chaseT = Tables.Cf("Chase_Delay", 0.35f); }
+            }
+            float k = Mathf.Clamp01(t / Mathf.Max(0.05f, dur));
+            sr.flipX = ((int)(t * 30)) % 2 == 0;
+            sr.sprite = Art.Fx(((int)(t * 30)) / 2 % 2 == 0 ? "bolt" : "bolt2");
+            var s = go.transform.localScale; s.x = baseSX * (1.5f - 0.9f * k); go.transform.localScale = s;
+            var c = sr.color; c.a = 1f - k * k; sr.color = c;
+            if (chasePending && (chaseT -= dt) <= 0)
+            {
+                chasePending = false;
+                var tg = chaseE != null && !chaseE.dead ? chaseE : Battle.I.RandomEnemy();
+                if (tg != null) { Chases++; Battle.I.Add(new Strike(src, tg.Pos.x, width * 0.85f, dur, 1f, rate * chase) { single = true }); }
+            }
+            if (t >= dur && !chasePending) Kill();
+        }
+
+        /// <summary>구리선 전도: 낙뢰 자리에서 가장 가까운 아군 타워를 충전 (다음 공격 피해 x1.2)</summary>
+        void Copper(float bottom)
+        {
+            var b = Battle.I; TurretUnit best = null; float bd = 1e9f; var at = new Vector2(x, bottom);
+            foreach (var u in b.units)
+            {
+                if (u == null || u.t == src) continue;
+                float d = Mathf.Abs(u.transform.position.x - x) + Mathf.Abs(u.transform.position.y - bottom) * 0.5f;
+                if (d < bd) { bd = d; best = u; }
+            }
+            if (best == null) return;
+            best.t.copperCharged = true; best.t.copperMul = 1 + src.S("copper") / 100.0; Coppers++;
+            b.Add(new Zap(at, best.Head));
+            Fx.Glow(best.Head, 0.5f, new Color(1f, 0.85f, 0.4f, 0.8f), 0.3f);
+        }
     }
 
     /// <summary>벌집의 꼬마 벌: 적을 쫓아가 hits 번 쏨. 펄스 · 사라질 때 펄스 · 메아리 벌</summary>
@@ -377,30 +500,55 @@ namespace EarthDef
         double rate; float cool, life = 14f;
         Enemy target;
 
-        public Bee(TurretInst tr, Vector2 p, int hits, double rate, bool echo = false, float scale = 1f)
+        // ---------- 11-29 벌집 강화 카드 ----------
+        readonly bool wasp; float markT;
+        public static int WaspBlasts, Pheromones;   // 시험용
+
+        public Bee(TurretInst tr, Vector2 p, int hits, double rate, bool echo = false, float scale = 1f, bool wasp = false, bool angry = false)
         {
-            src = tr; pos = p; this.hits = hits; this.rate = rate; this.echo = echo;
+            src = tr; pos = p; this.hits = wasp ? 1 : hits; this.rate = rate; this.echo = echo; this.wasp = wasp;
             vel = new Vector2(UnityEngine.Random.Range(-2f, 2f), 3f);
             MakeSprite("bee", Art.Fx("bee"), p, 32);   // 그림에 금빛 번짐 들어 있음 (11-16)
             if (echo) { sr.color = new Color(1, 0.9f, 0.6f); go.transform.localScale = Vector3.one * 0.8f; }
             if (scale != 1f) go.transform.localScale = Vector3.one * scale;   // 11-22 밀집 군집 작은 벌
+            if (wasp) { sr.color = Art.Hex("#ffb07a"); go.transform.localScale = Vector3.one * 1.25f * scale; }   // 11-29 자폭 말벌: 크고 주황
+            if (angry) sr.color = Art.Hex("#ff8a8a");                                                            // 11-29 긴급 출격 벌: 붉게
         }
 
         public override void Step(float dt)
         {
             if (dead) return;
             life -= dt; cool -= dt;
+            if (src.Has("pheromone") && (markT -= dt) <= 0)
+            {   // 11-29 페로몬 표식된 적이 있으면 모두 그 적에게
+                markT = 0.25f;
+                Enemy m = null; float md = 1e9f;
+                foreach (var e in Battle.I.enemies) if (!e.dead && e.pheromone && World.OnField(e.Pos)) { float d = (e.Pos - pos).sqrMagnitude; if (d < md) { md = d; m = e; } }
+                if (m != null) target = m;
+            }
             if (target == null || target.dead) target = Battle.I.Nearest(pos, 14f);
-            float spd = src.row.speed > 0 ? src.row.speed : 7f;
+            float spd = (src.row.speed > 0 ? src.row.speed : 7f) * (target != null && target.pheromone ? Tables.Cf("Pheromone_Speed", 2f) : 1f);
             if (target != null && cool <= 0)
             {
                 var want = (target.Pos - pos).normalized * spd;
                 vel = Vector2.Lerp(vel, want, 6f * dt);
                 if (Vector2.Distance(pos, target.Pos) < target.radius + 0.25f)
                 {
+                    if (wasp)
+                    {   // 자폭 말벌: 한 방 + 둘레 폭발 후 사라짐
+                        var at = target.Pos;
+                        Combat.Hit(src, target, rate);
+                        Combat.Explode(src, at, 0.75f, rate * Tables.C("Wasp_Blast", 0.4), Art.Hex("#ffb07a"));
+                        WaspBlasts++; Kill(); return;
+                    }
                     int shots = 1 + (int)src.S("shots_free");
                     for (int i = 0; i < shots && !target.dead; i++) Combat.Hit(src, target, rate);
                     Fx.Hit(target.Pos, 0.7f);
+                    if (src.Has("pheromone") && !target.dead && ++target.beeHits >= Tables.Ci("Pheromone_Hits", 10) && !target.pheromone)
+                    {
+                        target.pheromone = true; Pheromones++;
+                        Fx.Ring(target.Pos, Mathf.Max(0.5f, target.radius * 1.4f), Art.Hex("#ffa8d8"));
+                    }
                     if (firstHit && src.Has("pulse") && !echo) Pulse();
                     firstHit = false;
                     hits--; cool = 0.35f;

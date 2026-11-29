@@ -112,6 +112,17 @@ namespace EarthDef
                 case "laser": for (int i = -1; i <= 1; i++) b.Add(new Beam(t, Head, ang + i * 25f, 1.5f, 0.2f, 0.4f, rate, 40f)); break;
                 case "drone":
                 {
+                    if (Tables.Ci("Drone_Slime", 1) == 1)
+                    {   // 11-29: 큰 원형 점액 3개
+                        float r0 = Tables.Cf("Drone_Slime_R", 1.5f) * t.Area * 1.6f;
+                        var used = new System.Collections.Generic.List<Vector2>();
+                        for (int i = 0; i < 3; i++)
+                        {
+                            var p = SlimeClamp(b.CrowdPoint(used, r0 * 1.3f) ?? World.FieldCenter + new Vector2((i - 1) * 2.6f, 0), r0);
+                            used.Add(p); b.Add(new SlimePool(t, Head, p, r0, 4f, 0.4f, rate, false, 0.35f + i * 0.1f));
+                        }
+                        break;
+                    }
                     if (World.FieldVert)
                     {   // 8차: 세로 띠 3개 (적 무리 x 와 양옆)
                         float hw = 0.9f * t.Area, x = Mathf.Clamp(b.CrowdX(), World.FieldX0 + hw + 2.4f, World.HalfW - hw - 2.4f);
@@ -326,8 +337,20 @@ namespace EarthDef
         public void Step(float dt)
         {
             if (!IsGuardian && kick > 0) { kick -= dt; transform.position = new Vector3(transform.position.x, baseY - 0.06f * kick / 0.1f, 0); }
-            if (IsGuardian) { if (Tables.Ci("Guardian_Fixed", 1) != 1) Move(dt); AimStep(dt); }   // 11-18: 대장 카피는 사령실 가운데 고정
+            if (IsGuardian)
+            {
+                if (Tables.Ci("Guardian_Fixed", 1) != 1) Move(dt); else stillT += dt;   // 11-18: 대장 카피는 사령실 가운데 고정
+                AimStep(dt);
+                if (t.Has("stand_crit"))
+                {   // 11-29 거점 사격 태세: 켜지는 순간 발밑에 금빛 고리
+                    bool on = stillT >= Tables.Cf("Stand_Time", 2f);
+                    if (on && !standOn) { Fx.Ring((Vector2)transform.position + Vector2.up * 0.2f, 0.9f, Art.Hex("#ffd45e")); StandOns++; }
+                    standOn = on;
+                }
+            }
             else HeadStep(dt);
+            if (t.row.kind == "hive" && t.Has("alarm")) AlarmStep(dt);
+            if (t.row.kind == "laser" && t.Has("mirror")) MirrorKeep();
             if (IsGuardian && Battle.I.lab != null && !Battle.I.lab.guardianFire) return;   // 시험장: 대장 카피 쏘기 끔
             PendStep(dt);       // 11-22 한 발 더 · 다시 치기
             if (Charging) { ChargeStep(dt); return; }
@@ -336,6 +359,8 @@ namespace EarthDef
             var b = Battle.I;
             var target = b.Nearest(IsGuardian ? HandPos : Head, t.Range);
             if (target == null) { cd = 0.1f; return; }
+            if (FocusMissile) { if (lockT != null && !lockT.dead && World.OnField(lockT.Pos)) target = lockT; else lockT = target; }   // 11-29 단일 집중 유도탄
+            if (t.copperCharged) { t.copperCharged = false; t.copperUntil = b.time + Tables.Cf("Copper_Window", 1.5f); CopperFires++; Fx.Glow(Head, 0.45f, new Color(1f, 0.85f, 0.4f, 0.8f), 0.25f); }   // 11-29 구리선 전도
             cd = t.Cooldown * (IsGuardian ? b.BurnCdMul : 1f);      // 11-21 버닝 = 공격 속도 x Burn_Rate_Mul
             if (idle) { idle.OnFire(); if (idle.HasHead) { headDeg = headWant = AngleTo(target.Pos); idle.SetAim(headDeg); } }   // 쏠 때는 머리가 적을 봄
             Fire(target);
@@ -355,6 +380,7 @@ namespace EarthDef
             var p = transform.position;
             p.x = Mathf.SmoothDamp(p.x, Mathf.Clamp(targetX, -max, max), ref moveVel, Tables.Cf("Guardian_Smooth", 0.22f), Tables.Cf("Guardian_Move", 14f), dt);
             float sp = Mathf.Abs(moveVel);
+            if (sp < 0.15f) stillT += dt; else stillT = 0f;     // 11-29 거점 사격 태세
             if (sp > 0.25f) walkPh += sp * dt * 2.2f; else walkPh = Mathf.MoveTowards(walkPh, Mathf.Round(walkPh / Mathf.PI) * Mathf.PI, dt * 4f);
             p.y = baseY + Mathf.Abs(Mathf.Sin(walkPh)) * Mathf.Min(0.06f, sp * 0.02f);          // 뒤뚱
             transform.position = p;
@@ -382,10 +408,12 @@ namespace EarthDef
                         var d = Rot((target.Pos - Head).normalized, (i - (t.Shots - 1) / 2f) * 6f);
                         var pr = new Projectile(t, "shell", Head, d, t.row.speed, R, t.Pierce, sc) { hitR = 0.22f };
                         if (i == 0) Fx.Muzzle(Head, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, Projectile.ShotColor("shell"), 0.9f * sc);
-                        bool first = true;
+                        bool first = true, skewed = false; int nHit = 0;
                         pr.onHit = (p, e) =>
                         {
-                            Combat.Hit(t, e, p.rate);
+                            Combat.Hit(t, e, p.rate * (1 + t.S("pierce_ramp") / 100.0 * nHit));   // 11-29 관통 가속탄: 꿰뚫을 때마다 +20%
+                            nHit++;
+                            if (!skewed && t.Has("skewer") && nHit >= Tables.Ci("Skewer_Count", 4)) { skewed = true; Skewer(t.S("skewer")); }   // 11-29 꼬치구이
                             if (first && t.Has("split")) Split(p.pos, p.dir, (int)t.S("split"));
                             first = false;
                         };
@@ -395,15 +423,27 @@ namespace EarthDef
                 case "laser":
                 {
                     float ang = Mathf.Atan2(target.Pos.y - Head.y, target.Pos.x - Head.x) * Mathf.Rad2Deg;
-                    float w = t.row.radius * t.Area, sweep = t.Has("sweep") ? 22f : 0f;
-                    b.Add(new Beam(t, Head, ang, t.Duration, t.row.tick, w, R, sweep));
+                    float w = t.row.radius * t.Area * (t.Has("lens") ? Tables.Cf("Lens_Width", 0.5f) : 1f);   // 11-29 수렴 렌즈
+                    // 11-29 휘두르기 레이저: 왼쪽 칸 = 왼쪽에서 오른쪽으로 한 번 · 오른쪽 칸 = 반대 (사령탑 배치 = 목표 둘레 ±50도)
+                    float sf = float.NaN, st = 0f;
+                    if (t.Has("sweep"))
+                    {
+                        if (World.V) { sf = Tables.Cf("Sweep_From", 160f); st = Tables.Cf("Sweep_To", 20f); if (transform.position.x > 0.05f) (sf, st) = (st, sf); }
+                        else { sf = ang + 50f; st = ang - 50f; }
+                    }
+                    double fin = Tables.C("Laser_Finish_Rate", 150) * t.S("laser_finish") * mul;          // 11-29 오버차지 피니시
+                    b.Add(new Beam(t, Head, ang, t.Duration, t.row.tick, w, R) { sweepFrom = sf, sweepTo = st, finishRate = fin, canMirror = true });
                     int extra = (int)t.S("beam_split");
                     for (int i = 0; i < extra; i++)
-                        b.Add(new Beam(t, Head, ang + ((i % 2 == 0) ? 1 : -1) * 14f * (i / 2 + 1), t.Duration, t.row.tick, w * 0.7f, R * 0.6, sweep));
+                    {
+                        float off = ((i % 2 == 0) ? 1 : -1) * 14f * (i / 2 + 1);
+                        b.Add(new Beam(t, Head, ang + off, t.Duration, t.row.tick, w * 0.7f, R * Tables.C("Laser_Split_Mul", 0.5)) { sweepFrom = sf, sweepTo = st, sweepOff = off, finishRate = fin * 0.5, canMirror = true });
+                    }
                     break;
                 }
                 case "field":
                 {
+                    if (Tables.Ci("Drone_Slime", 1) == 1) { DropSlime(R, mul); break; }   // 11-29 기본 개편: 원형 점액질
                     // 11-22 개편: 드론이 가로지르며 감속선 (기본 피해 Drone_Line_Base_Dmg · 장판 공격 카드 line_dmg) · 장판 증폭 = 확률로 1개 더
                     float half = t.row.radius * t.Area;
                     int n = 1 + (int)t.S("count_free");
@@ -430,9 +470,11 @@ namespace EarthDef
                 case "hive":
                 {
                     int hits = t.row.hits + (int)t.S("hits");
-                    for (int i = 0; i < t.Shots; i++) b.Add(new Bee(t, Head + new Vector2(Random.Range(-0.4f, 0.4f), 0.1f * i), hits, R));
-                    // 11-22 밀집 군집: 작은 벌 (메인 벌의 80%)
-                    double sm = t.S("sub_bee") > 0 && t.S("sub_mul") > 0 ? t.S("sub_mul") / t.S("sub_bee") : 0.8;
+                    bool wasp = t.Has("wasp");   // 11-29 자폭 말벌: 7번 쏘는 대신 강한 한 방
+                    double wr = R * (wasp ? Tables.C("Wasp_Mul", 8) : 1);
+                    for (int i = 0; i < t.Shots; i++) b.Add(new Bee(t, Head + new Vector2(Random.Range(-0.4f, 0.4f), 0.1f * i), hits, wr, false, 1f, wasp));
+                    // 11-29 작은 벌: 말벌이어도 기본 벌 기준 60% (Hive_Sub_Mul) x 작은 벌 강화
+                    double sm = Tables.C("Hive_Sub_Mul", 0.6) * (1 + t.S("sub_dmg") / 100.0);
                     for (int i = 0; i < (int)t.S("sub_bee"); i++) b.Add(new Bee(t, Head + new Vector2(Random.Range(-0.4f, 0.4f), 0.2f), hits, R * sm, false, 0.7f));
                     break;
                 }
@@ -440,10 +482,13 @@ namespace EarthDef
                     for (int i = 0; i < t.Shots; i++)
                     {
                         var d = Rot(HeadDir, (i - (t.Shots - 1) / 2f) * 25f);   // 11-18: 머리(45°) 쪽으로 나감
-                        var m = new Projectile(t, mul < 0.999 ? "mini_missile" : "missile", Head, d, t.row.speed, R, 0, 1f) { target = target, turn = 4.5f, life = 5f, hitR = 0.25f };
+                        bool arc = t.Has("arc");   // 11-29 고공 선회 가속: 바깥으로 크게 꺾여 나가 천천히 돌아옴
+                        if (arc) d = Rot(d, ((fired + i) % 2 == 0 ? 1 : -1) * Tables.Cf("Missile_Arc_Deg", 75f));
+                        var m = new Projectile(t, mul < 0.999 ? "mini_missile" : "missile", Head, d, t.row.speed, R, 0, 1f)
+                            { target = target, turn = arc ? 1.2f : 4.5f, turnUp = arc ? 3f : 0f, life = arc ? 7f : 5f, hitR = 0.25f, lockOnly = FocusMissile };
                         Fx.Sparks(Head, Projectile.ShotColor("missile"), 4, 2.5f, 0.9f, 80f, -90f + Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
                         double k = mul;
-                        m.onHit = (p, e) => MissileHit(p.pos, e, k);
+                        m.onHit = (p, e) => MissileHit(p.pos, e, k, 1 + t.S("arc") / 100.0 * Mathf.Clamp01(p.age / Tables.Cf("Missile_Arc_Time", 1.6f)));
                         b.Add(m);
                     }
                     break;
@@ -451,9 +496,11 @@ namespace EarthDef
                     for (int i = 0; i < t.Shots; i++)
                     {
                         var d = Rot((target.Pos - Head).normalized, (i - (t.Shots - 1) / 2f) * 9f);
-                        // 11-16 저녁 사용자 "발사체 크기 2배"
-                        var pr = new Projectile(t, "cannonball", Head, d, t.row.speed, R, t.Pierce, 2f * sc) { hitR = 0.42f, life = 2.5f };
-                        if (i == 0) Fx.Muzzle(Head, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, Projectile.ShotColor("cannonball"), 1.2f * sc);
+                        // 11-16 저녁 사용자 "발사체 크기 2배" · 11-29 철갑 적색 포탄 = 작고 빨갛고 빠름
+                        bool ap = t.Has("ap_shell");
+                        var pr = new Projectile(t, "cannonball", Head, d, t.row.speed * (ap ? 1.3f : 1f), R, t.Pierce, (ap ? 1.15f : 2f) * sc) { hitR = ap ? 0.3f : 0.42f, life = 2.5f };
+                        if (ap) pr.Tint(Art.Hex("#ff6a5a"));
+                        if (i == 0) Fx.Muzzle(Head, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, ap ? Art.Hex("#ff6a5a") : Projectile.ShotColor("cannonball"), 1.2f * sc);
                         bool first = true; double k = mul;
                         pr.onHit = (p, e) => { CannonHit(p.pos, p.dir, e, first, k); first = false; };
                         b.Add(pr);
@@ -480,6 +527,17 @@ namespace EarthDef
                         var d = Rot((target.Pos - Head).normalized, (i - (t.Shots - 1) / 2f) * 18f + (mul < 0.999 ? 14f : 0f));
                         b.Add(new Vortex(t, Head + d * 0.3f, d, spd, t.Duration, t.row.radius * t.Area * sc, R, pull));
                     }
+                    if (t.Has("mini_vortex") && mul >= 0.999 && Combat.R < t.S("mini_vortex"))
+                    {   // 11-29 소형 소용돌이 2개
+                        MiniVortexes++;
+                        var d0 = (target.Pos - Head).normalized;
+                        float mr = t.row.radius * t.Area * Tables.Cf("Mini_Vortex_R", 0.6f) * (1 + (float)t.S("mini_area") / 100f);
+                        for (int s2 = -1; s2 <= 1; s2 += 2)
+                        {
+                            var dm = Rot(d0, s2 * 25f);
+                            b.Add(new Vortex(t, Head + dm * 0.3f, dm, spd * 1.1f, t.Duration * 0.8f, mr, R * Tables.C("Mini_Vortex_Mul", 0.5), pull * 0.7f, false, true));
+                        }
+                    }
                     Fx.Glow(Head, 0.6f, new Color(0.8f, 0.7f, 1f, 0.7f), 0.2f);
                     break;
                 }
@@ -500,17 +558,25 @@ namespace EarthDef
                     bool oc = t.Has("overcharge");
                     float charge = t.row.dur + (oc ? 0.5f : 0f);
                     float rad = t.row.radius * t.Area * (oc ? 1.4f : 1f);
-                    int bounces = t.row.hits + (int)t.S("bounce") + (int)t.S("bounce_free");
+                    int bs = (int)t.S("bounce_step");   // 11-29 전기 체인 확장: 1장 +2 · 2장 +3
+                    int bounces = t.row.hits + (int)t.S("bounce") + (int)t.S("bounce_free") + (bs <= 0 ? 0 : bs + 1);
                     int n = 1 + (int)t.S("shots_free");
                     for (int i = 0; i < n; i++)
                     {
                         var tg = i == 0 ? target : (b.RandomEnemy() ?? target);
                         b.Add(new TeslaBolt(t, tg, Head, charge + i * 0.12f, bounces, R, rad));
                     }
+                    if (t.Has("mini_bolt") && mul >= 0.999 && Combat.R < t.S("mini_bolt"))
+                    {   // 11-29 보조 번개 방출 (60% 피해)
+                        MiniBolts++;
+                        var tg2 = b.RandomEnemyNear(target.Pos, 8f, target) ?? b.RandomEnemy() ?? target;
+                        b.Add(new TeslaBolt(t, tg2, Head, charge * 0.6f + 0.1f, t.row.hits, R * Tables.C("Tesla_Mini_Mul", 0.6) * (1 + t.S("mini_dmg") / 100.0), rad * 0.7f));
+                    }
                     break;
                 }
                 case "bolt":
                 {
+                    if (Tables.Ci("Bolt_Single", 1) == 1) { BoltSingle(target, R, sc); break; }   // 11-29 기본 개편: 단발 강타
                     float w = t.row.radius * 2 * t.Area * sc;
                     float x0 = target.Pos.x;
                     for (int i = 0; i < t.Shots; i++)
@@ -567,8 +633,60 @@ namespace EarthDef
                 if (pendT[i] > 0) continue;
                 double m = pendMul[i]; pendT.RemoveAt(i); pendMul.RemoveAt(i);
                 var tg = Battle.I.Nearest(Head, t.Range);
+                if (FocusMissile && lockT != null && !lockT.dead) tg = lockT;
                 if (tg != null) Fire(tg, m);
             }
+        }
+
+        // ---------- 11-29 강화 카드 6축 ----------
+        float stillT, alarmCd, alarmScan; bool standOn; Enemy lockT;
+        /// <summary>대장 카피가 멈춰 있던 시간 (거점 사격 태세)</summary>
+        public float StillSec => stillT;
+        /// <summary>대장 카피가 좌우로 움직이는 중 (이동 충전)</summary>
+        public bool Moving => Mathf.Abs(moveVel) > 0.3f;
+        bool FocusMissile => t.row.kind == "missile" && t.Has("focus_missile");
+        public static int StandOns, Skewers, Alarms, Doubles, ExtraBolts, ArcParas, Dominoes, CloseHits, ApHits, MiniVortexes, MiniBolts, CopperFires, Shotguns, MeltCools;   // 시험용
+        /// <summary>쿨타임 더하기 (집중 빔 과열)</summary>
+        public void AddCd(float sec) { cd = Mathf.Max(cd, 0f) + sec; }
+
+        /// <summary>관통포 꼬치구이 보너스: 장전 쿨타임 k 만큼 돌려받음 + 타워에 전용 효과</summary>
+        void Skewer(double k)
+        {
+            Skewers++;
+            cd = Mathf.Max(0f, cd - t.Cooldown * (float)k);
+            var c = Art.Hex("#ffa860");
+            Fx.Ring((Vector2)transform.position + Vector2.up * 0.7f, 1.4f, c);
+            Fx.Glow((Vector2)transform.position + Vector2.up * 0.7f, 1.0f, new Color(c.r, c.g, c.b, 0.85f), 0.35f);
+            Fx.Sparks((Vector2)transform.position + Vector2.up * 0.7f, Color.Lerp(c, Color.white, 0.4f), 10, 4.5f, 1f);
+            Fx.Word(Head + Vector2.up * 0.5f, "꼬치구이!", Color.Lerp(c, Color.white, 0.3f));
+            Audio.Play(Audio.Sfx.Upgrade, 0.6f);
+        }
+
+        /// <summary>벌집 긴급 개방: 적이 기지 가까이(Pos_Near_Y 아래) 오면 쿨타임 무시하고 붉은 벌 출격 (Hive_Alarm_Cd 마다)</summary>
+        void AlarmStep(float dt)
+        {
+            if ((alarmCd -= dt) > 0) return;
+            if ((alarmScan -= dt) > 0) return;
+            alarmScan = 0.25f;
+            bool danger = false; float nearY = Tables.Cf("Pos_Near_Y");
+            foreach (var e in Battle.I.enemies) if (!e.dead && World.OnField(e.Pos) && e.VY < nearY) { danger = true; break; }
+            if (!danger) return;
+            alarmCd = Tables.Cf("Hive_Alarm_Cd", 120f); Alarms++;
+            bool wasp = t.Has("wasp");
+            double rate = t.row.rate * (wasp ? Tables.C("Wasp_Mul", 8) : 1);
+            int n = Tables.Ci("Hive_Alarm_Bees", 5), hits = t.row.hits + (int)t.S("hits");
+            for (int i = 0; i < n; i++) Battle.I.Add(new Bee(t, Head + new Vector2(Random.Range(-0.5f, 0.5f), 0.1f * i), hits, rate, false, 1f, wasp, true));
+            Fx.Word(Head + Vector2.up * 0.6f, "비상 출격!", Art.Hex("#ff8a8a"));
+            Fx.Ring(Head, 1.2f, Art.Hex("#ff8a8a"));
+            Audio.Play(Audio.Sfx.Bee);
+        }
+
+        /// <summary>레이저 광자 거울: 카드 장수만큼 거울을 띄워 둠</summary>
+        void MirrorKeep()
+        {
+            int want = (int)t.S("mirror"), have = 0;
+            foreach (var m in MirrorDrone.Live) if (m.src == t && !m.dead) have++;
+            for (int i = have; i < want; i++) Battle.I.Add(new MirrorDrone(t, i));
         }
         /// <summary>군집 지휘: 남은 쿨다운 k 만큼 줄임</summary>
         public void CutCd(double k) { if (cd > 0) cd *= (float)(1 - k); }
@@ -615,19 +733,23 @@ namespace EarthDef
             muzzle = 1 - muzzle;
             recoil = 0.07f; PoseGun();
             int shots = 1 + (int)t.S("shots") + (int)t.S("shots_free");
-            if (chargeShot) shots = Mathf.CeilToInt(shots * (1 + (float)t.S("charge_shots") / 100f));
+            bool sg = t.Has("shotgun") && !chargeShot;      // 11-29 근접 샷건: 부채꼴 산탄 10발
+            if (sg) { shots += Tables.Ci("Shotgun_Pellets", 10) - 1; Shotguns++; }
+            if (chargeShot) shots = Mathf.CeilToInt(shots * (1 + (float)t.S("charge_shots") / 100f)) + (int)t.S("charge_add");   // 11-29 충전탄 추가
+            float gap = sg ? Tables.Cf("Shotgun_Spread", 70f) / Mathf.Max(1, shots - 1) : 5f;
             var from = Head;
             var dir = (target.Pos - from).normalized;
             if (chargeShot) Audio.Play(Audio.Sfx.Gun, 0.8f);
             Fx.Muzzle(from, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg, Projectile.ShotColor(chargeShot ? "bullet_charge" : "bullet"), chargeShot ? 1.3f : 0.9f);
             for (int i = 0; i < shots; i++)
             {
-                var d = Rot(dir, (i - (shots - 1) / 2f) * 5f);
+                var d = Rot(dir, (i - (shots - 1) / 2f) * gap);
                 var pr = new Projectile(t, chargeShot ? "bullet_charge" : "bullet", from, d, t.row.speed, rate * mul, t.Pierce + (chargeShot ? 3 : 0), 1f);
+                if (sg) pr.life = t.Range / Mathf.Max(1f, t.row.speed) * 1.15f;   // 가까이에서만
                 pr.onHit = (p, e) =>
                 {
                     Combat.Hit(t, e, p.rate);
-                    if (t.Has("charge") && !Charging) charge += Tables.C("Charge_Per_Hit", 1) * (1 + t.S("charge_speed") / 100.0);
+                    if (t.Has("charge") && !Charging) charge += Tables.C("Charge_Per_Hit", 1) * (1 + t.S("charge_speed") / 100.0 + (Moving ? t.S("charge_move") / 100.0 : 0));   // 11-29 이동 충전
                 };
                 b.Add(pr);
             }
@@ -651,17 +773,23 @@ namespace EarthDef
             for (int i = 0; i < n; i++)
             {
                 var d = Rot(dir, (i - (n - 1) / 2f) * 28f);
-                var pr = new Projectile(t, "shell", at + d * 0.3f, d, t.row.speed * 0.8f, rate, 0, 0.55f) { life = 1.2f };
+                var pr = new Projectile(t, "shell", at + d * 0.3f, d, t.row.speed * 0.8f, rate, (int)t.S("split_pierce"), 0.55f) { life = 1.2f };   // 11-29 분열 숙련 관통 +2
                 pr.onHit = (p, e) => Combat.Hit(t, e, p.rate, false);
                 Battle.I.Add(pr);
             }
         }
 
-        void MissileHit(Vector2 at, Enemy e, double mul)
+        void MissileHit(Vector2 at, Enemy e, double mul, double extra = 1)
         {
-            Combat.Hit(t, e, t.row.rate * mul);
+            if (FocusMissile)
+            {   // 11-29 단일 집중 유도탄: 폭발 대신 직격 한 방
+                Combat.Hit(t, e, (t.row.rate + t.row.rate2) * Tables.C("Missile_Focus_Mul", 1.3) * mul * extra);
+                Fx.Burst(at, 0.5f, Elem.Color("fire"));
+                return;
+            }
+            Combat.Hit(t, e, t.row.rate * mul * extra);
             float r = t.row.radius * t.Area * (float)(mul < 1 ? 0.6 : 1);
-            Combat.Explode(t, at, r, t.row.rate2 * mul, Elem.Color("fire"));
+            Combat.Explode(t, at, r, t.row.rate2 * mul * extra, Elem.Color("fire"));
             if (mul >= 1 && t.Has("split"))
             {
                 int n = (int)t.S("split");
@@ -683,11 +811,28 @@ namespace EarthDef
         /// <summary>포탄이 맞으면: 충격 피해 + 둥근 폭발(Rate2) + 폭발 안 적을 위로 밀어냄 · 첫 적중에 산탄 · 기뢰</summary>
         void CannonHit(Vector2 at, Vector2 dir, Enemy e, bool first, double mul = 1)
         {
-            Combat.Hit(t, e, t.row.rate * mul);
-            float r = t.row.radius * t.Area * (mul < 0.999 ? 0.8f : 1f);
-            Combat.Explode(t, at, r, t.row.rate2 * mul, Art.Hex("#ffcf6b"));
-            float kn = Tables.Cf("Knock_Base", 0.6f) * t.row.knock * (1 + (float)t.S("knock") / 100f);
-            foreach (var en in Battle.I.enemies) if (!en.dead && Vector2.Distance(en.Pos, at) <= r + en.radius) en.Knock(kn);
+            float close = 1f;   // 11-29 초근접 영거리 포격: 사거리 절반 안에서 가까울수록 최대 +close_bonus%
+            if (t.Has("close_bonus"))
+            {
+                float dd = Vector2.Distance(transform.position, at), half = t.Range * 0.5f;
+                close = 1f + (float)t.S("close_bonus") / 100f * Mathf.Clamp01(1f - dd / Mathf.Max(0.1f, half));
+                if (close > 1.001f) CloseHits++;
+            }
+            if (t.Has("ap_shell"))
+            {   // 11-29 철갑 적색 포탄: 폭발 · 밀어내기 없이 직격 3배
+                Combat.Hit(t, e, t.row.rate * Tables.C("Cannon_AP_Mul", 3) * mul * close);
+                Fx.Burst(at, 0.45f, Art.Hex("#ff6a5a")); ApHits++;
+            }
+            else
+            {
+                Combat.Hit(t, e, t.row.rate * mul * close);
+                float r = t.row.radius * t.Area * (mul < 0.999 ? 0.8f : 1f);
+                Combat.Explode(t, at, r, t.row.rate2 * mul * close, Art.Hex("#ffcf6b"));
+                float kn = Tables.Cf("Knock_Base", 0.6f) * t.row.knock * (1 + (float)t.S("knock") / 100f) * close;
+                knocked.Clear();
+                foreach (var en in Battle.I.enemies) if (!en.dead && Vector2.Distance(en.Pos, at) <= r + en.radius) { en.Knock(kn); knocked.Add(en); }
+                if (t.Has("bowling")) Bowl(kn, mul);
+            }
             if (!first || mul < 0.999) return;
             int sc = (int)t.S("scatter");
             if (sc > 0)
@@ -706,6 +851,115 @@ namespace EarthDef
             {
                 float a = (i / (float)mines) * Mathf.PI * 2 + Random.Range(0f, 0.6f);
                 Battle.I.Add(new Mine(t, at, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 2.2f, Tables.C("Mine_Rate", 120) * (1 + t.S("mine_dmg") / 100.0), t.Has("mine_knock")));
+            }
+        }
+
+        // ---------- 11-29 볼링 포탄 · 원형 점액 · 단발 낙뢰 ----------
+        static readonly System.Collections.Generic.List<Enemy> knocked = new(), bowlNext = new(), bowlWave = new();
+        static readonly System.Collections.Generic.HashSet<Enemy> bowlSet = new();
+        /// <summary>볼링 포탄: 밀려난 적이 뒤의 적과 부딪히면 그 적도 밀리고 피해 (Bowl_Depth 단계까지)</summary>
+        void Bowl(float kn, double mul)
+        {
+            bowlSet.Clear(); bowlWave.Clear();
+            foreach (var k in knocked) { bowlSet.Add(k); bowlWave.Add(k); }
+            double br = Tables.C("Bowl_Rate", 60) * t.S("bowling") * mul;
+            int depth = Tables.Ci("Bowl_Depth", 2);
+            float push = kn;
+            var list = Battle.I.enemies;
+            for (int dpt = 0; dpt < depth && bowlWave.Count > 0; dpt++)
+            {
+                push *= 0.7f; bowlNext.Clear();
+                foreach (var k in bowlWave)
+                {
+                    if (k.dead) continue;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var o = list[i];
+                        if (o.dead || bowlSet.Contains(o)) continue;
+                        float rr = o.radius + k.radius + 0.35f;
+                        if ((o.Pos - k.Pos).sqrMagnitude > rr * rr) continue;
+                        bowlSet.Add(o); bowlNext.Add(o); Dominoes++;
+                        o.Knock(push);
+                        Combat.Hit(t, o, br, false, true);
+                        Fx.Hit(o.Pos, 0.6f);
+                    }
+                }
+                bowlWave.Clear(); bowlWave.AddRange(bowlNext);
+            }
+        }
+
+        /// <summary>끈끈이 드론 원형 점액: 적이 가장 몰린 곳에 본 점액 + 보조 점액 (서로 겹치지 않게)</summary>
+        void DropSlime(double R, double mul)
+        {
+            var b = Battle.I;
+            float r0 = Tables.Cf("Drone_Slime_R", 1.5f) * t.Area;
+            float rs = r0 * Tables.Cf("Drone_Sub_R_Mul", 0.75f) * (1 + (float)t.S("sub_area") / 100f);
+            int nMain = 1 + (int)t.S("count_free"), nSub = (int)t.S("sub_slime");
+            double rate = R * Tables.C("Drone_Slime_Base_Dmg", 1) + t.S("slime_dmg") * mul;
+            var used = new System.Collections.Generic.List<Vector2>();
+            float fly = Tables.Cf("Drone_Fly_Slime", 0.45f);
+            for (int i = 0; i < nMain + nSub; i++)
+            {
+                bool sub = i >= nMain; float rr = sub ? rs : r0;
+                var p = b.CrowdPoint(used, rr * 1.4f) ?? b.RandomEnemy()?.Pos ?? World.FieldCenter + Random.insideUnitCircle * 2f;
+                p = SlimeClamp(p, rr);
+                used.Add(p);
+                b.Add(new SlimePool(t, Head, p, rr, t.Duration, t.Tick, rate, sub, fly + i * 0.08f));
+            }
+        }
+
+        static Vector2 SlimeClamp(Vector2 p, float r)
+        {
+            float x0 = Mathf.Max(World.FieldX0, -World.HalfW) + r * 0.6f, x1 = World.HalfW - r * 0.6f;
+            float y0 = World.FieldLo + r * 0.5f, y1 = World.FadeTop - 0.6f;
+            return new Vector2(Mathf.Clamp(p.x, x0, Mathf.Max(x0, x1)), Mathf.Clamp(p.y, y0, Mathf.Max(y0, y1)));
+        }
+
+        /// <summary>벼락탑 단발 강타: 목표 줄에 쾅 + 이중 낙뢰 · 추가 낙뢰(다른 적 줄) · 쌍둥이 아크(두 줄 사이 마비)</summary>
+        void BoltSingle(Enemy target, double R, float sc)
+        {
+            var b = Battle.I;
+            float w = t.row.radius * 2 * t.Area * sc;
+            var xs = new System.Collections.Generic.List<float> { target.Pos.x };
+            for (int i = 1; i < t.Shots; i++) xs.Add(OtherX(xs, w));
+            if (t.Has("double_bolt") && Combat.R < t.S("double_bolt")) { xs.Add(OtherX(xs, w)); Doubles++; }
+            if (t.Has("extra_bolt") && Combat.R < t.S("extra_bolt")) { xs.Add(OtherX(xs, w)); ExtraBolts++; }
+            double rate = R * Tables.C("Bolt_Strike_Mul", 5);
+            float flash = Tables.Cf("Bolt_Flash", 0.3f);
+            foreach (var x in xs) b.Add(new Strike(t, x, w, flash, 1f, rate) { single = true, chase = t.S("chase_bolt") });
+            if (xs.Count >= 2 && t.Has("bolt_arc")) BoltArc(xs, (float)t.S("bolt_arc"));
+        }
+
+        float OtherX(System.Collections.Generic.List<float> xs, float w)
+        {
+            var b = Battle.I;
+            for (int k = 0; k < 8; k++)
+            {
+                var e = b.RandomEnemy(); if (e == null) break;
+                bool ok = true; foreach (var x in xs) if (Mathf.Abs(e.Pos.x - x) < w * 1.2f) { ok = false; break; }
+                if (ok) return e.Pos.x;
+            }
+            float x2 = xs[0] + (xs.Count % 2 == 1 ? 1 : -1) * 1.6f * ((xs.Count + 1) / 2);
+            if (Mathf.Abs(x2) > World.HalfW - 0.4f) x2 = xs[0] - (x2 - xs[0]);
+            return Mathf.Clamp(x2, -World.HalfW + 0.4f, World.HalfW - 0.4f);
+        }
+
+        /// <summary>쌍둥이 아크 방전: 낙뢰 두 줄 사이 적을 마비 (보스는 마비 규칙대로 안 걸림) + 가로 번개</summary>
+        void BoltArc(System.Collections.Generic.List<float> xs, float para)
+        {
+            var b = Battle.I;
+            xs.Sort();
+            float top = World.FadeTop - 0.4f, lo = World.FieldLo + 0.6f;
+            for (int i = 0; i + 1 < xs.Count; i++)
+            {
+                float a = xs[i], c = xs[i + 1];
+                if (c - a < 0.3f) continue;
+                foreach (var e in b.enemies)
+                {
+                    if (e.dead || e.Pos.x <= a || e.Pos.x >= c || e.Pos.y > top) continue;
+                    e.Paralyze(para); ArcParas++;
+                }
+                for (int k = 0; k < 3; k++) { float y = Mathf.Lerp(lo, top, (k + 0.5f) / 3f); b.Add(new Zap(new Vector2(a, y), new Vector2(c, y))); }
             }
         }
 

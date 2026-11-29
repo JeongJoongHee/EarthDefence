@@ -12,6 +12,7 @@ namespace EarthDef
     {
         static System.Random rnd = new(7);
         public static void Seed(int s) => rnd = new System.Random(s);
+        public static int Explodes;   // 시험용: 폭발 카드로 터진 수
         public static double R => rnd.NextDouble();
 
         /// <summary>공격력 = 기지 레벨 + 장비 · 칩 (판이 시작할 때 Battle 이 계산해 둠)</summary>
@@ -42,6 +43,7 @@ namespace EarthDef
             if (e.Paralyzed) ordinary += t.S("dmg_vs_para") / 100.0;
             if (t.Has("dmg_by_slow")) ordinary += t.S("dmg_by_slow") / 100.0 * Mathf.Clamp01(e.slow / Mathf.Max(0.01f, Tables.Cf("Slow_Max", 0.5f)));
             if (t.Has("dmg_vs_slow") && (e.slow > 0.001f || e.Paralyzed)) ordinary += t.S("dmg_vs_slow") / 100.0;   // 11-22 서리 · 빙결 공명 · 열기 융해 · 중력 고정 날
+            if (t.Has("boss_dmg") && (e.row.IsBoss || e.row.IsElite)) ordinary += t.S("boss_dmg") / 100.0;          // 11-29 수렴 렌즈
             var bb = Battle.I;
             if (bb != null && bb.Buffing)
             {   // 11-22 별빛 증폭탑: 아군 모두 일반 브래킷 + (대장 카피는 대장 집중 증폭) · 보스 · 엘리트 특공
@@ -57,7 +59,9 @@ namespace EarthDef
             double weak = e.row.weak == t.row.elem || stageWeak ? Tables.C("Weak_Mul", 1.5) : e.row.resist == t.row.elem ? Tables.C("Resist_Mul", 0.6) : 1;
             float y = e.VY;   // 11-18 사령탑: 기지 근처 · 먼 적 = 방어선까지 남은 거리로 (예전 세로 높이와 같은 기준)
             double pos = y < Tables.Cf("Pos_Near_Y") ? Tables.C("Pos_Near", 1.1) : y > Tables.Cf("Pos_Far_Y") ? Tables.C("Pos_Far", 0.9) : 1;
-            double d = Atk * ratePct / 100.0 * (1 + ordinary) * (1 + late) * critMul * weak * pos * t.Penalty * (1 + e.vuln) * (1 - e.row.armor * (1 - t.ArmorPen));   // 11-22 장갑 무시 (톱날 · 플라즈마 · 관통 부메랑)
+            double d = Atk * ratePct / 100.0 * (1 + ordinary) * (1 + late) * critMul * weak * pos * t.Penalty * (1 + e.vuln) * (1 + e.shred) * (1 - e.Armor * (1 - t.ArmorPen));   // 11-29 방어력 감소 · 장갑 분쇄
+            if (t.Has("hp_hi_dmg") && e.hp >= e.maxHp * 0.8) d *= 1 + t.S("hp_hi_dmg") / 100.0;                // 11-29 고전압 처형 낙뢰 (체력 80% 이상 2배)
+            if (bb != null && t.copperUntil > bb.time) d *= t.copperMul;                                      // 11-29 구리선 전도 (다음 공격 1.2배)   // 11-22 장갑 무시 (톱날 · 플라즈마 · 관통 부메랑)
             // 칩 "치명 때 적 최대 체력 N% 더" (상한 = 원래 피해 x Crit_Hp_Cap)
             if (t.row.id == "guardian" && Battle.I != null) d *= Battle.I.BurnDmgMul;   // 11-21 대장 카피 버닝
             double ch = Battle.I?.lo?.B("crit_hp") ?? 0;
@@ -73,7 +77,7 @@ namespace EarthDef
             if (procs && t.Has("fire_add")) d *= 1 + t.S("fire_add") / 100.0;
             Vector2 at = e.Pos;
             bool killed = Raw(e, d, crit, t, number);
-            if (procs) OnHit(t, e, at, killed);
+            if (procs) OnHit(t, e, at, killed, ratePct);
             if (killed && procs) OnKill(t, e, at);
             return killed;
         }
@@ -90,10 +94,14 @@ namespace EarthDef
             return killed;
         }
 
-        static void OnHit(TurretInst t, Enemy e, Vector2 at, bool killed)
+        static void OnHit(TurretInst t, Enemy e, Vector2 at, bool killed, double ratePct = 0)
         {
             if (!killed)
             {
+                // 11-29 강화 카드 6축: 방어력 감소 · 장갑 분쇄 · 벌집 추격 추가 피해
+                if (t.Has("shred")) e.Shred(t.S("shred") / 100.0, Tables.Cf("Shred_Time", 3f) + (float)t.S("shred_time"));
+                if (t.Has("armor_strip")) e.StripArmor();
+                if (t.Has("sting") && t.row.kind == "hive") e.Vulnerable(t.S("sting") / 100.0, Tables.Cf("Sting_Time", 3f) + (float)t.S("sting_time"));
                 if (t.Has("slow")) e.AddSlow((float)t.S("slow") / 100f, 2f, Tables.Cf("Slow_Max", 0.5f));
                 if (t.Has("paralyze") && t.row.kind != "field" && R < t.S("paralyze"))
                     e.Paralyze(Tables.Cf("Para_Time", 1f) * (1 + (float)t.S("para_time") / 100f));
@@ -102,7 +110,11 @@ namespace EarthDef
                 if (t.Has("freeze") && R < t.S("freeze")) Freeze(e);      // 11-22 서리 빙결 (보스는 안 얼음)
             }
             if (t.Has("explode") && R < t.S("explode"))
-                Explode(t, at, Tables.Cf("Explode_Radius", 0.9f) * (1 + (float)t.S("explode_area") / 100f), Tables.C("Explode_Rate", 60) * (1 + t.S("explode_dmg") / 100.0));
+            {   // 11-29 대장 카피 폭발탄 = 총알 피해 x explode_mul (1.5배) · 관통포 = 고정 Explode_Rate
+                double er = t.Has("explode_mul") && ratePct > 0 ? ratePct * t.S("explode_mul") : Tables.C("Explode_Rate", 60);
+                Explode(t, at, Tables.Cf("Explode_Radius", 0.9f) * (1 + (float)t.S("explode_area") / 100f), er * (1 + t.S("explode_dmg") / 100.0));
+                Explodes++;
+            }
             if (t.Has("hit_laser") && R < t.S("hit_laser"))
             {
                 // 11-16: 맞은 자리에서 아무 방향으로 나가던 작은 레이저 → 레이저 포에서 그 적을 향해 (사용자 "타워에서 나갈 수 있도록")

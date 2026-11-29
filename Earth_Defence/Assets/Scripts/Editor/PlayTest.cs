@@ -60,6 +60,8 @@ namespace EarthDef.EditorTools
         public static void RunR12() => Start("r12");
         /// <summary>11-29 탈것 이동 효과 — 오픈 9종 (Editor/PlayTestMountFx.cs)</summary>
         public static void RunMountFx() => Start("mountfx");
+        /// <summary>11-29 터렛 강화 카드 6축 선정안 — 오픈 12종 144장 (Editor/PlayTestCard6.cs)</summary>
+        public static void RunCard6() => Start("card6");
         /// <summary>11-21 스토어 스크린샷 촬영 (Editor/PlayTestStore.cs → tools/store_graphics.py)</summary>
         public static void RunStore() => Start("store");
 
@@ -105,7 +107,7 @@ namespace EarthDef.EditorTools
             float timeout = Time.realtimeSinceStartup + (mode == "bal" ? 7000f : 420f);
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
-            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
+            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
             while (running && Time.realtimeSinceStartup < timeout) yield return null;
             if (running) { errors++; Log("FAIL 시간 초과"); StopCoroutine(main); }
             Log($"DONE errors={errors}");
@@ -744,7 +746,7 @@ namespace EarthDef.EditorTools
             // 전투 장면: 스테이지 8 · 터렛 4칸(관통포 · 레이저 · 벌집 · 쾅쾅 대포) · 30초 / 보스 장면: 보스 2초 전부터 20초
             S.best = 30;
             Game.StartStage(8, 808); yield return null;
-            foreach (var id in new[] { "new_rail", "new_laser", "new_hive", "new_cannon", "g_shot", "r_bA" }) Force(id);
+            foreach (var id in new[] { "new_rail", "new_laser", "new_hive", "new_cannon", "g_rate", "r_bA" }) Force(id);
             Audio.Record = new List<(float, Audio.Sfx, float, float)>();
             float t0 = B.time; FF(30f);
             SaveEvents($"{dir}/events_battle.json", Audio.Record, t0);
@@ -982,7 +984,7 @@ namespace EarthDef.EditorTools
             Check(rail.stars == 1 && rail.tier == 1, "새 터렛 = 별 1");
             Force("r_dmg"); Force("r_dmg"); Force("r_dmg");
             Check(rail.stars == 4, $"강화 3번 → 별 {rail.stars}");
-            Check(!B.run.Eligible(Tables.CardById["r_cd"]) && B.run.Eligible(Tables.CardById["r_bA"]), "별이 다 차면 강화 카드 대신 돌파 카드");
+            Check(!B.run.Eligible(Tables.CardById["r_skewer"]) && B.run.Eligible(Tables.CardById["r_bA"]), "별이 다 차면 강화 카드 대신 돌파 카드");
             Check(!B.run.Eligible(Tables.CardById["r_cA1"]), "돌파 전엔 연계 카드 안 나옴");
             Force("r_bA");
             Check(rail.tier == 2 && rail.stars == 0 && rail.Has("explode"), "돌파 → 2단계 · 별 0 · 폭발탄");
@@ -1040,9 +1042,10 @@ namespace EarthDef.EditorTools
             // 9) 마지막 보스 → 승리
             // 11-21: 보상 전 골드는 보스가 나오기 전에 잼 — 예전엔 FF(4f) 뒤에 재서, 그사이 터렛이 보스를 잡으면(치명 운) 보상이 이미 들어간 뒤라 "골드 0" 으로 가끔 실패했음
             double gold0 = S.gold;
-            B.time = Tables.Cf("Boss_Time") - 0.1f; FF(3f);
+            // 11-29: 나온 직후에 봄 — 3초 뒤에 보면 강해진 터렛(벼락탑 고전압 초강타 등)이 그 사이 잡아 가끔 실패
+            B.time = Tables.Cf("Boss_Time") - 0.1f; FF(0.5f);
             Check(B.boss != null && !B.boss.dead, $"3분 30초: 보스 {B.boss?.row.name}");
-            FF(4f);
+            FF(6.5f);
             yield return Wait(0.3f);
             Capture("07_boss");
             if (B.boss != null && !B.boss.dead) Combat.Raw(B.boss, B.boss.hp + 1, false, g); B.Tick(Battle.StepSec);
@@ -1201,11 +1204,11 @@ namespace EarthDef.EditorTools
             Game.ToLobby(); yield return null; Popup.CloseAll();
 
             // --- 2차 터렛 5종이 실제로 쏨
-            Enemy.Knocks = 0; FireWheel.LastBounces = 0; Vortex.LastPulled = 0; TeslaBolt.LastJumps = 0; FocusBeam.LastRefract = 0;
+            Enemy.Knocks = 0; FireWheel.LastBounces = 0; Vortex.LastPulled = 0; TeslaBolt.LastJumps = 0; FocusBeam.LastRefract = 0; FocusBeam.AoeHits = 0;
             Game.StartStage(12, 4321); yield return null;
             foreach (var id in new[] { "new_cannon", "new_focus", "new_vortex", "new_wheel" }) Force(id);
-            foreach (var id in new[] { "c_dmg", "c_dmg", "c_cd", "c_bB", "f_dmg", "f_cd", "f_dur", "f_bA", "v_dmg", "v_area", "v_cd", "v_bA", "w_dmg", "w_size", "w_cd", "w_bA" }) Force(id);
-            Check(B.run.Get("cannon").tier == 2 && B.run.Get("focus").Has("focus_ramp") && B.run.Get("vortex").Has("blackhole") && B.run.Get("wheel").Has("wheel_trail"), "2차 터렛 4종 돌파");
+            foreach (var id in new[] { "c_dmg", "c_dmg", "c_cd", "c_bA", "f_dmg", "f_cd", "f_rope", "f_bA", "v_dmg", "v_area", "v_cd", "v_bA", "w_dmg", "w_size", "w_cd", "w_bA" }) Force(id);
+            Check(B.run.Get("cannon").tier == 2 && B.run.Get("focus").Has("focus_ramp") && B.run.Get("vortex").Has("mini_vortex") && B.run.Get("wheel").Has("wheel_trail"), "2차 터렛 4종 돌파");
             // 쾅쾅 대포 · 소용돌이포는 사거리가 짧아(9 · 8칸) 장비를 낀 대장 카피가 멀리서 다 잡으면 못 쏨 → 사거리 안에 단단한 적 무리를 둠
             for (int i = 0; i < 12; i++) { var bt2 = B.Spawn("beetle", new Vector2(-4f + (i % 6) * 1.6f, -1.5f + (i / 6) * 1.2f)); bt2.hp = bt2.maxHp = bt2.maxHp * 400; }
             FF(30f);
@@ -1234,11 +1237,11 @@ namespace EarthDef.EditorTools
             Capture("12b_turrets2");
             Game.ToLobby(); yield return null; Popup.CloseAll();
             Game.StartStage(25, 99); yield return null;
-            foreach (var id in new[] { "new_tesla", "t_dmg", "t_dmg", "t_bounce", "t_bA", "new_focus", "f_dmg", "f_dmg", "f_cd", "f_bB" }) Force(id);
+            foreach (var id in new[] { "new_tesla", "t_dmg", "t_dmg", "t_bounce", "t_bA", "new_focus", "f_dmg", "f_dmg", "f_link", "f_bB" }) Force(id);
             for (int i = 0; i < 12; i++) { var bt3 = B.Spawn("beetle", new Vector2(-4f + (i % 6) * 1.6f, -0.5f + (i / 6) * 1.2f)); bt3.hp = bt3.maxHp = bt3.maxHp * 400; }   // 굴절 · 튐을 운에 안 기대게
             FF(25f);
             Check(B.run.Get("tesla").unit.fired > 0 && TeslaBolt.LastJumps >= 3, $"찌릿 코일 번개가 튐 (최대 {TeslaBolt.LastJumps}번)");
-            Check(FocusBeam.LastRefract > 0, $"굴절 빔 ({FocusBeam.LastRefract}줄)");
+            Check(FocusBeam.LastRefract > 0 && FocusBeam.AoeHits > 0, $"보조 연결 빔 ({FocusBeam.LastRefract}줄) · 원형 빔 공간 ({FocusBeam.AoeHits}번)");
             yield return Wait(0.3f);
             Capture("12c_tesla");
 
@@ -1339,6 +1342,12 @@ namespace EarthDef.EditorTools
             "burn_dmg", "burn_dur", "lava_pool", "burn_vuln", "kill_mini", "tick_dmg", "saw_track", "saw_split", "giant_meteor", "crater_burn",
             "meteor_extra", "shrapnel", "hit_bolt", "buff_dmg", "buff_crit", "buff_crit_dmg", "aura_vuln", "aura_slow", "mark_pop", "buff_cd", "guardian_bonus",
             "buff_boss", "buff_cdr_burst",
+            // 11-29 강화 카드 6축 (오픈 12종)
+            "shotgun", "stand_crit", "explode_mul", "charge_move", "charge_add", "skewer", "pierce_ramp", "split_pierce", "laser_finish", "mirror", "lens",
+            "boss_dmg", "sub_slime", "slime_dmg", "slime_slow", "slime_vuln", "slime_pop", "sub_area", "wasp", "alarm", "pheromone", "sting", "sting_time",
+            "sub_dmg", "arc", "focus_missile", "bolt_arc", "double_bolt", "hp_hi_dmg", "copper", "extra_bolt", "chase_bolt", "para_sure", "bowling",
+            "close_bonus", "ap_shell", "rope", "meltdown", "link_beam", "beam_aoe", "aoe_area", "aoe_dmg", "crush", "teleport", "mini_vortex", "mini_area",
+            "bounce_speed", "tire", "shred", "shred_time", "bounce_step", "armor_strip", "mini_bolt",
         };
         /// <summary>칩 board · card · cond 키 (Loadout · Combat · Battle 이 읽음)</summary>
         static readonly HashSet<string> BoardStats = new()

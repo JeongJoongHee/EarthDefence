@@ -51,7 +51,7 @@ tc_missile_star,미사일 별,유도 미사일을(를) 놓으면 별 +{0},turret
 tc_missile_sp,미사일 특수,유도 미사일 폭발 범위 +{0}%,turret,missile,area,40,"suit,shield",3,,
 tc_bolt_dmg,벼락탑 피해,벼락탑 피해 +{0}%,turret,bolt,dmg,42,all,4,,
 tc_bolt_star,벼락탑 별,벼락탑을(를) 놓으면 별 +{0},turret,bolt,start_stars,2,"suit,boots",3,,
-tc_bolt_sp,벼락탑 특수,벼락탑 틱마다 마비 확률 +{0},turret,bolt,paralyze,0.15,weapon,3,,
+tc_bolt_sp,벼락탑 특수,벼락탑 낙뢰 마비 확률 +{0},turret,bolt,paralyze,0.15,weapon,3,,
 tc_cannon_dmg,대포 피해,쾅쾅 대포 피해 +{0}%,turret,cannon,dmg,42,all,4,,
 tc_cannon_star,대포 별,쾅쾅 대포을(를) 놓으면 별 +{0},turret,cannon,start_stars,2,"suit,boots",3,,
 tc_cannon_sp,대포 특수,쾅쾅 대포 밀어내기 +{0}%,turret,cannon,knock,80,weapon,3,,
