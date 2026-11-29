@@ -37,6 +37,49 @@ namespace EarthDef
             t.Recalc();
         }
 
+        /// <summary>11-29 강화 고르기 창: 카드 한 장 넣고 빼기 (일반 = delta 만큼 0~최대 · 돌파 · 연계 · 콤보 = 켜고 끄기).
+        /// 돌파를 빼면 그 줄 연계도 빠짐 · 연계는 그 줄 돌파가 있어야 · 단계 = 1 + 고른 돌파 수 (시험장이라 별 · 짝 터렛은 안 따짐)</summary>
+        public static void Toggle(TurretInst t, CardRow c, int delta = 0)
+        {
+            int have = t.Picked(c.id);
+            switch (c.kind)
+            {
+                case "normal":
+                {
+                    int n = Mathf.Clamp(have + delta, 0, c.max);
+                    if (n > 0) t.picks[c.id] = n; else t.picks.Remove(c.id);
+                    break;
+                }
+                case "break":
+                    if (have > 0)
+                    {
+                        t.picks.Remove(c.id);
+                        foreach (var ch in Tables.Cards) if (ch.kind == "chain" && ch.req == c.id) t.picks.Remove(ch.id);
+                    }
+                    else t.picks[c.id] = 1;
+                    break;
+                case "chain":
+                    if (have > 0) t.picks.Remove(c.id);
+                    else if (t.Picked(c.req) > 0) t.picks[c.id] = 1;
+                    break;
+                case "combo":
+                    if (have > 0) t.picks.Remove(c.id); else t.picks[c.id] = 1;
+                    break;
+            }
+            Retier(t);
+        }
+
+        /// <summary>단계를 고른 돌파 수로 다시 · 수치 다시 · 그림 단계 다시</summary>
+        public static void Retier(TurretInst t)
+        {
+            int br = 0;
+            foreach (var id in t.picks.Keys) if (Tables.CardById.TryGetValue(id, out var c) && c.kind == "break") br++;
+            t.tier = Mathf.Min(Tables.Ci("Tier_Max", 3), 1 + br);
+            t.stars = t.tier > 1 ? 0 : 1;
+            t.Recalc();
+            if (t.unit) t.unit.RefreshTier();
+        }
+
         public void SetMode(Battle b, string m)
         {
             mode = m;

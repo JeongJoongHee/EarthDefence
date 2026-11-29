@@ -8,7 +8,8 @@ namespace EarthDef
 {
     /// <summary>
     /// 터렛 시험장 화면: 위 = 속도 · 적 · 카드 상태 · 대장 카피 쏘기 · 모두 빼기 / 그 아래 터렛 11종 (끌어서 아래 칸에 놓기 · 누르면 빈 칸에)
-    /// / 놓인 터렛 위 = 이름 · 카드 상태 · 초당 피해(최근 5초) — 누르면 빼기.
+    /// / 놓인 터렛 위 = 이름 · 카드 상태 · 초당 피해(최근 5초).
+    /// 11-29: 놓인 터렛(또는 이름표)을 누르면 강화 고르기 창(LabCards) · [메뉴 접기] = 위 판 · 터렛 판을 접고 얇은 띠만 (적이 화면 위쪽부터 나옴, Config Lab_Hud_H_Fold)
     /// </summary>
     public class LabUI : MonoBehaviour
     {
@@ -22,13 +23,18 @@ namespace EarthDef
         readonly Dictionary<int, (RectTransform box, Text name, Text dps)> labels = new();
         readonly Dictionary<TurretInst, Queue<(float t, double d)>> hist = new();
         public static readonly string[] Modes = { "swarm", "dummy", "boss", "none" };
+        RectTransform topRt, palRt, foldBar;
+        Button foldSpeed, foldMode;
+        public bool Folded { get; private set; }
+        float unfoldHud = 830f;
 
         public void Build(Battle battle)
         {
             b = battle;
             var root = (RectTransform)transform;
-            var top = UIKit.Panel(root, "card", "Top"); top.rectTransform.TL(14, 10, 1052, 460);
+            var top = UIKit.Panel(root, "card", "Top"); top.rectTransform.TL(14, 10, 1052, 460); topRt = top.rectTransform;
             UIKit.Label(top.transform, L.T("lab_title"), 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(30, 14, 400, 60);
+            UIKit.Btn(top.transform, "btn_purple", L.T("lab_fold"), 28, () => Fold(true), "Fold").GetComponent<RectTransform>().TL(772, 12, 252, 64);
             Row(top.transform, 80, L.T("lab_speed"), 5, i => $"x{Speeds[i]}", i => SetSpeed(Speeds[i]), speedBtns, i => Speeds[i]);
             Row(top.transform, 172, L.T("lab_enemy"), 4, i => L.T("lab_m_" + Modes[i]), i => SetMode(Modes[i]), modeBtns, i => Modes[i]);
             Row(top.transform, 264, L.T("lab_card"), 4, i => L.T("lab_p_" + Lab.Presets[i]), i => SetPreset(Lab.Presets[i]), presetBtns, i => Lab.Presets[i]);
@@ -37,7 +43,7 @@ namespace EarthDef
             UIKit.Btn(top.transform, "btn_red", L.T("lab_clear"), 30, () => { for (int s = 1; s <= 4; s++) b.LabRemove(s); }, "Clear").GetComponent<RectTransform>().TL(530, 360, 240, 84);
             UIKit.Btn(top.transform, "btn_orange", L.T("lab_reset_dmg"), 28, () => hist.Clear(), "ResetDps").GetComponent<RectTransform>().TL(784, 360, 240, 84);
 
-            var pal = UIKit.Panel(root, "card_white", "Palette"); pal.rectTransform.TL(14, 478, 1052, 340);
+            var pal = UIKit.Panel(root, "card_white", "Palette"); pal.rectTransform.TL(14, 478, 1052, 340); palRt = pal.rectTransform;
             int n = 0;
             foreach (var t in Tables.Turrets)
             {
@@ -49,10 +55,55 @@ namespace EarthDef
                 UIKit.Label(pal.transform, t.name, 22, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.TL(x - 20, y + 122, 160, 32);
                 n++;
             }
+            // 11-29: 터렛 17종 = 3줄 → 판 높이를 줄 수에 맞추고, 안내 글은 마지막 터렛 다음 빈 칸에 (빈 칸이 없으면 새 줄)
+            int rows = (n + 1 + 5) / 6;
+            float palH = 14 + rows * 164 + 6;
+            pal.rectTransform.TL(14, 478, 1052, palH);
             var hint = UIKit.Label(pal.transform, L.T("lab_hint"), 20, Art.Soft, TextAnchor.MiddleLeft, false);
-            hint.horizontalOverflow = HorizontalWrapMode.Wrap; hint.rectTransform.TL(866, 180, 172, 150);   // 둘째 줄 빈 칸 (터렛 11개 = 6 + 5)
+            hint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            int hc = n % 6; hint.rectTransform.TL(22 + hc * 170 - 6, 14 + n / 6 * 164, 1052 - (22 + hc * 170) - 10, 150);
+            unfoldHud = Mathf.Max(Tables.Cf("Lab_Hud_H", 830f), 478 + palH + 14);
+            Tables.SetC("Hud_H", unfoldHud);
+            if (World.I) World.I.RefreshTop();
             for (int s = 0; s <= 4; s++) Label(s);
+            // 접었을 때 띠: 이름 · 속도(누를 때마다 다음) · 적(누를 때마다 다음) · 메뉴 펴기
+            var bar = UIKit.Panel(root, "card", "FoldBar"); foldBar = bar.rectTransform; foldBar.TL(14, 10, 1052, 112);
+            UIKit.Label(bar.transform, L.T("lab_title"), 30, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(26, 18, 260, 76);
+            foldSpeed = UIKit.Btn(bar.transform, "btn_orange", "", 28, () => SetSpeed(Speeds[(System.Array.IndexOf(Speeds, b.speed) + 1) % Speeds.Length]), "FoldSpeed");
+            ((RectTransform)foldSpeed.transform).TL(290, 16, 200, 80);
+            foldMode = UIKit.Btn(bar.transform, "btn_orange", "", 28, () => SetMode(Modes[(System.Array.IndexOf(Modes, b.lab.mode) + 1) % Modes.Length]), "FoldMode");
+            ((RectTransform)foldMode.transform).TL(504, 16, 250, 80);
+            UIKit.Btn(bar.transform, "btn_purple", L.T("lab_unfold"), 28, () => Fold(false), "Unfold").GetComponent<RectTransform>().TL(772, 16, 252, 80);
+            foldBar.gameObject.SetActive(false);
             SetMode("dummy"); SetSpeed(1f);
+        }
+
+        /// <summary>위 메뉴 접기 · 펴기: 접으면 적이 나오는 높이(Hud_H)도 위로</summary>
+        public void Fold(bool on)
+        {
+            Folded = on;
+            topRt.gameObject.SetActive(!on); palRt.gameObject.SetActive(!on); foldBar.gameObject.SetActive(on);
+            Tables.SetC("Hud_H", on ? Tables.Cf("Lab_Hud_H_Fold", 140f) : unfoldHud);
+            if (World.I) World.I.RefreshTop();
+            Refresh();
+        }
+
+        public void ResetDps(TurretInst t) { if (t != null) hist.Remove(t); }
+
+        /// <summary>전장 한 점(월드)에서 가장 가까운 놓인 터렛을 찾아 강화 고르기 창 (대장 카피 포함) — 없으면 false</summary>
+        public bool TryOpenAt(Vector2 w)
+        {
+            TurretInst best = null; float bd = 1.3f;
+            foreach (var t in b.run.turrets)
+            {
+                if (t.unit == null) continue;
+                Vector2 c = t.slot == 0 ? (Vector2)t.unit.transform.position + Vector2.up * 0.6f : World.SlotPos(t.slot) + Vector2.up * 0.7f;
+                float d = Vector2.Distance(c, w);
+                if (d < bd) { bd = d; best = t; }
+            }
+            if (best == null) return false;
+            LabCards.Open(this, best);
+            return true;
         }
 
         void Row<T>(Transform p, float y, string title, int count, Func<int, string> label, Action<int> act, List<(Image, T)> list, Func<int, T> key)
@@ -74,7 +125,7 @@ namespace EarthDef
             box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             var nm = UIKit.Label(box.transform, "", 24, Art.Ink, TextAnchor.UpperCenter, false); nm.rectTransform.Fill(6, 40, 6, 10);
             var dps = UIKit.Label(box.transform, "", 24, Art.Brown, TextAnchor.LowerCenter, false); dps.rectTransform.Fill(6, 14, 6, 44);
-            if (slot > 0) { int s = slot; UIKit.Clickable(box, () => b.LabRemove(s)); }
+            { int s = slot; UIKit.Clickable(box, () => { var t = b.run.turrets.Find(x => x.slot == s); if (t != null) LabCards.Open(this, t); }); }   // 11-29: 누르면 강화 고르기 (빼기는 창 안에)
             labels[slot] = (box.rectTransform, nm, dps);
         }
 
@@ -104,6 +155,8 @@ namespace EarthDef
             foreach (var (bg, p) in presetBtns) bg.sprite = Art.UI(p == preset ? "btn_purple" : "btn_cream");
             UIKit.SetKind(gunB, b.lab.guardianFire ? "btn_green" : "btn_gray");
             UIKit.LabelOf(gunB).text = L.T(b.lab.guardianFire ? "lab_gun_on" : "lab_gun_off");
+            if (foldSpeed) UIKit.LabelOf(foldSpeed).text = $"{L.T("lab_speed")} x{b.speed}";
+            if (foldMode) UIKit.LabelOf(foldMode).text = $"{L.T("lab_enemy")} {L.T("lab_m_" + b.lab.mode)}";
         }
 
         /// <summary>최근 5초 초당 피해</summary>
@@ -119,6 +172,9 @@ namespace EarthDef
         void Update()
         {
             if (b == null) return;
+            // 11-29: 전장의 터렛을 누르면 강화 고르기 (UI 위 · 창이 떠 있으면 무시)
+            if (Input.GetMouseButtonDown(0) && Popup.Open == null && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) && World.I)
+                TryOpenAt(World.I.ScreenToWorld(Input.mousePosition));
             if ((sample -= Time.deltaTime) <= 0)
             {
                 sample = 0.25f;

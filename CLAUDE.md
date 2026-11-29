@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-11-29 밤 2 — 터렛 시험장: 강화 고르기 · 메뉴 접기)
+- 요청 = "테스트씬에서 타워 배치 후 클릭해서 강화 선택 + 상단 메뉴를 접어 적을 넓게". 씬 `Assets/Scenes/TurretLab.unity` (메뉴 지구 방위대 › 터렛 시험장 열기).
+- 놓인 터렛(대장 카피 포함)이나 이름표를 누르면 **강화 고르기 창** `UI/LabCards.cs` — 일반 [-][+] · 돌파 A/B · 연계(그 줄 돌파가 있어야) · 콤보(짝 없이도) · 카드 없음 · 모두 최대 · 빼기. 규칙 = `Lab.Toggle / Lab.Retier` (돌파를 빼면 그 줄 연계도 빠짐, 단계 = 1 + 돌파 수). 예전 "이름표 누르면 빼기"는 창 안 [빼기]로 옮김.
+- **[메뉴 접기]** = 위 판 · 터렛 판을 숨기고 얇은 띠(속도 · 적 · 메뉴 펴기, 누를 때마다 다음)만 · Hud_H = Config `Lab_Hud_H_Fold` 140 → 적이 화면 위(약 10.6)부터 나옴 · `World.RefreshTop()`.
+- 함께 고친 것: 터렛 17종이라 터렛 판 셋째 줄이 판 밖으로 넘치고 안내 글이 겹치던 것 → 판 높이를 줄 수에 맞춤 (펼친 Hud_H 도 그만큼). 광자 거울은 카드를 빼면 개수가 줄어듦.
+- 글자 · Config = `tools/lab_tables.py`. 시험 RunLab 13 → 21줄 오류 0 (시험이 TurretLab.unity 를 다시 저장 → 되돌림).
+
 ## ▶ 재개 메모 [Claude] (2026-11-29 밤 — 터렛 강화 카드 6축 · 오픈 12종 144장)
 - 요청 = "터렛 강화카드_6축_선정안 보고 정식 오픈 12종 일반 강화 · 돌파 · 연계 적용" (Antigravity 확정안 `터렛_강화카드_6축_선정안.html`, 키 earthdef-card-6axis-1128). 보고 = **`강화카드_6축_반영_결과.html`** (키 earthdef-card6-1129, 캡처 `캡쳐본 모음/강화카드_6축/`) — 확인 칸 7개(c6-play · c6-drone · c6-bolt · c6-interp · c6-art · c6-balance · c6-reserve).
 - 표 = `tools/card6_tables.py` (CARDS 144 · CONFIG 61 · 옛 카드 32장 지움 · 콤보 cb_* 는 그대로) → Unity `TableConverter.RunBatch`. 보고서 = `tools/report_card6.py "<시험 한 줄>"` (표 도구를 그대로 읽음).

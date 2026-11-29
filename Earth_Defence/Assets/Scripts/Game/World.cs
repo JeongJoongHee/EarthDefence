@@ -210,6 +210,9 @@ namespace EarthDef
 
         /// <summary>달: 7차 = 사령탑 위 왼쪽 위 → 8차 "달토끼는 우측 상단 (어느 정도 운석을 가려도 괜찮음)" = 오른쪽 위 (Moon_X 4.3) — 위 UI(Lv 게이지) 아래.
         /// 운석 · 탄보다 뒤에 그림(하늘 그림 바로 앞) → 운석이 달 앞을 지나감</summary>
+        /// <summary>11-29 시험장 메뉴 접기: 위 UI 높이(Hud_H)가 바뀌면 적 나오는 높이 · 달 자리 다시</summary>
+        public void RefreshTop() { Invalidate(); if (moon) PlaceMoon(); }
+
         void PlaceMoon()
         {
             float mx = Tables.Cf("Moon_X", 4.3f);

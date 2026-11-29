@@ -712,6 +712,45 @@ namespace EarthDef.EditorTools
             Check(b.enemies.Exists(e => !e.dead && !e.hold), "무리 모드: 적이 내려옴");
             yield return Wait(1.5f);
             Capture("23b_lab_swarm");
+
+            // ---- 11-29 메뉴 접기 · 강화 고르기 창
+            {
+                float sy0 = World.SpawnY;
+                ui.Fold(true);
+                Check(ui.Folded && GameObject.Find("Top") == null && GameObject.Find("FoldBar") != null && World.SpawnY > sy0 + 2f,
+                      $"메뉴 접기: 위 판 숨김 · 적 나오는 높이 {sy0:0.0} → {World.SpawnY:0.0}");
+                for (int i = 0; i < 60 * 4; i++) b.Tick(Battle.StepSec);
+                float hiY = -99; foreach (var e in b.enemies) if (!e.dead) hiY = Mathf.Max(hiY, e.Pos.y);
+                Check(hiY > sy0 + 1f, $"접으면 적이 더 위에서 보임 (가장 높은 적 {hiY:0.0})");
+                yield return Wait(1f);
+                Capture("23c_lab_fold");
+                ui.SetMode("dummy"); ui.SetPreset("base");
+                for (int i = 0; i < 30; i++) b.Tick(Battle.StepSec);
+                Check(ui.TryOpenAt(World.SlotPos(1) + new Vector2(0, 0.7f)) && LabCards.Cur != null && LabCards.CurT?.slot == 1, "칸 1 터렛을 누르면 강화 고르기 창");
+                var cn = LabCards.CurT;
+                LabCards.Press("c_dmg"); LabCards.Press("c_dmg"); LabCards.Press("c_bA"); LabCards.Press("c_cA1"); LabCards.Press("c_cB1");
+                Check(cn.Picked("c_dmg") == 2 && cn.tier == 2 && cn.Has("scatter") && cn.Picked("c_cA1") == 1 && cn.Picked("c_cB1") == 0,
+                      $"일반 +2 · 돌파 A → 2단계 · 연계 A 열림 · 연계 B 잠김 (단계 {cn.tier})");
+                yield return Wait(0.5f);
+                Capture("23d_lab_cards");
+                LabCards.Press("c_dmg", -1); LabCards.Press("c_bA");
+                Check(cn.Picked("c_dmg") == 1 && cn.tier == 1 && cn.Picked("c_cA1") == 0 && !cn.Has("scatter"), "빼기: 돌파를 빼면 그 줄 연계도 빠지고 1단계");
+                Popup.CloseAll();
+                var gpos = (Vector2)b.Guardian.transform.position + new Vector2(0, 0.6f);
+                Check(ui.TryOpenAt(gpos) && LabCards.CurT?.slot == 0, "대장 카피를 눌러도 강화 고르기");
+                Popup.CloseAll();
+                ui.Place(2, "laser"); b.Tick(Battle.StepSec);
+                ui.TryOpenAt(World.SlotPos(2) + new Vector2(0, 0.7f));
+                LabCards.Press("l_mirror"); LabCards.Press("l_mirror");
+                for (int i = 0; i < 5; i++) b.Tick(Battle.StepSec);
+                int m2 = MirrorDrone.Live.Count;
+                LabCards.Press("l_mirror", -1); LabCards.Press("l_mirror", -1);
+                for (int i = 0; i < 5; i++) b.Tick(Battle.StepSec);
+                Check(m2 == 2 && MirrorDrone.Live.Count == 0, $"카드를 넣고 빼면 바로 반영 (광자 거울 {m2} → {MirrorDrone.Live.Count})");
+                Popup.CloseAll();
+                ui.Fold(false);
+                Check(!ui.Folded && GameObject.Find("Top") != null && Mathf.Abs(World.SpawnY - sy0) < 0.01f, "메뉴 펴기: 원래대로");
+            }
             running = false;
         }
 

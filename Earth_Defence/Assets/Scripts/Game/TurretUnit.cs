@@ -350,7 +350,7 @@ namespace EarthDef
             }
             else HeadStep(dt);
             if (t.row.kind == "hive" && t.Has("alarm")) AlarmStep(dt);
-            if (t.row.kind == "laser" && t.Has("mirror")) MirrorKeep();
+            if (t.row.kind == "laser" && (t.Has("mirror") || MirrorDrone.Live.Count > 0)) MirrorKeep();
             if (IsGuardian && Battle.I.lab != null && !Battle.I.lab.guardianFire) return;   // 시험장: 대장 카피 쏘기 끔
             PendStep(dt);       // 11-22 한 발 더 · 다시 치기
             if (Charging) { ChargeStep(dt); return; }
@@ -687,6 +687,7 @@ namespace EarthDef
             int want = (int)t.S("mirror"), have = 0;
             foreach (var m in MirrorDrone.Live) if (m.src == t && !m.dead) have++;
             for (int i = have; i < want; i++) Battle.I.Add(new MirrorDrone(t, i));
+            if (have > want) for (int i = MirrorDrone.Live.Count - 1; i >= 0 && have > want; i--) if (MirrorDrone.Live[i].src == t) { MirrorDrone.Live[i].Kill(); have--; }   // 시험장에서 카드를 뺐을 때
         }
         /// <summary>군집 지휘: 남은 쿨다운 k 만큼 줄임</summary>
         public void CutCd(double k) { if (cd > 0) cd *= (float)(1 - k); }
