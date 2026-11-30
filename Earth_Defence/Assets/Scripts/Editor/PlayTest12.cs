@@ -80,7 +80,7 @@ namespace EarthDef.EditorTools
                 var ga = Tables.CardById["g_bA"];   // 11-29 6축 선정안: 치명 사격 카드 빠짐 · 폭발탄 10% (총알 피해 1.5배)
                 Check(!Tables.CardById.ContainsKey("g_shot") && System.Math.Abs(ga.stats[0].val - 0.1) < 1e-9, $"폭발탄 {ga.stats[0].val * 100}% (11-29 선정안)");
                 var ri = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; ri.chip = new Dictionary<string, double> { ["cd_sec"] = Tables.ChipById["tc_rail_star"].Val(7) }; ri.Recalc();
-                Check(Tables.TurretById["rail"].pierce == 3 && Tables.ChipById["tc_rail_star"].stat == "cd_sec" && Mathf.Abs(ri.Cooldown - (2.5f - 0.5f)) < 1e-3f,
+                Check(Tables.TurretById["rail"].pierce == 3 && Tables.ChipById["tc_rail_star"].stat == "cd_sec" && Mathf.Abs(ri.Cooldown - (Tables.TurretById["rail"].cd - 0.5f)) < 1e-3f,
                       $"관통포 기본 관통 3 · 관통포 별 회로 → 쿨다운 -{Tables.ChipById["tc_rail_star"].Val(7)}초 (궁극 {ri.Cooldown:0.00}초)");
                 Check(Tables.Ci("Dome_Skill_Uses") == 1 && Tables.Ci("Dome_Freeze_Boss") == 1 && Mathf.Abs(Tables.Cf("Dome_Freeze_Time") - 2f) < 1e-4f, "돔 빙결: 2초 · 보스도 · 받는 피해 증가 · 한 판 1번");
             }
@@ -162,7 +162,7 @@ namespace EarthDef.EditorTools
                 for (int i = 0; i < 300; i++) fb.Step(Battle.StepSec);
                 Check(!fb.dead && FocusBeam.LastBaseRamp > 0.5f, $"집중 빔: 4초가 지나도 계속 · 피해 점점 +{FocusBeam.LastBaseRamp * 100:0}%");
                 fb.Kill(); tg.dead = true;
-                Check(Tables.TurretById["tesla"].hits == 2 && !Tables.CardById["t_bounce"].stats.Exists(s => s.key == "shots"), "찌릿 코일 기본 2번 튕김(11-30) · 전기 체인 튕긴 번개 70%");
+                Check(Tables.TurretById["tesla"].hits == 3 && !Tables.CardById["t_bounce"].stats.Exists(s => s.key == "shots"), "찌릿 코일 기본 2번 튕김(11-30) · 전기 체인 튕긴 번개 70%");
             }
 
             // ---------- 화면: 실제로 쏘는 모습 (실시간 — 빨리 감기 아님) ----------

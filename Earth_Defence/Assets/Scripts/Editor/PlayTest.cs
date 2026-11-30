@@ -1057,9 +1057,10 @@ namespace EarthDef.EditorTools
             string sw0 = B.stage.weak; B.stage.weak = "";      // 밸런스 2차: 적 자기 약점만 볼 때는 스테이지 약점을 잠깐 비움
             double weak = MinCalc(g, "pebble"), neutral = MinCalc(g, "moth"), resist = MinCalc(B.run.Get("drone"), "jelly");
             double neutralL = MinCalc(B.run.Get("drone"), "moth");
-            Check(System.Math.Abs(weak / neutral - Tables.C("Weak_Mul")) < 0.02, $"약점 배율 {weak / neutral:0.00} (Config {Tables.C("Weak_Mul")})");
+            double gMax = System.Math.Min(Tables.C("Weak_Mul"), Tables.C("Guardian_Max_Aff", 1.35));   // 12-01 3차 보정: 대장 카피는 상한
+            Check(System.Math.Abs(weak / neutral - gMax) < 0.02, $"약점 배율 {weak / neutral:0.00} (대장 카피 상한 {gMax})");
             B.stage.weak = g.row.elem; double stageWeak = MinCalc(g, "moth"); B.stage.weak = sw0;
-            Check(System.Math.Abs(stageWeak / neutral - Tables.C("Weak_Mul")) < 0.02, $"스테이지 약점: 약점이 다른 적도 x{stageWeak / neutral:0.00}");
+            Check(System.Math.Abs(stageWeak / neutral - gMax) < 0.02, $"스테이지 약점: 약점이 다른 적도 x{stageWeak / neutral:0.00}");
             Check(System.Math.Abs(resist / neutralL - Tables.C("Resist_Mul", 0.6)) < 0.02, $"저항 배율 {resist / neutralL:0.00} (표 {Tables.C("Resist_Mul")})");
 
             // 7) 40초 진행 → 모든 터렛이 쏨

@@ -33,11 +33,15 @@ namespace EarthDef
             return hasWeak && b.lab == null ? Tables.C("Non_Weak_Mul", 1) : 1;
         }
 
-        /// <summary>터렛 기준 상성 — 2차 보정(11-30): 대장 카피는 저항 · 비약점이어도 Guardian_Min_Aff 아래로 안 내려감 (0 = 하한 없음)</summary>
+        /// <summary>터렛 기준 상성 — 대장 카피는 Guardian_Min_Aff(2차 보정) ~ Guardian_Max_Aff(3차 보정) 사이 (각각 0 = 끔)</summary>
         public static double Affinity(TurretInst t, Enemy e)
         {
             double k = Affinity(t.row.elem, e);
-            return t.row.id == "guardian" ? System.Math.Max(k, Tables.C("Guardian_Min_Aff", 0.65)) : k;
+            if (t.row.id != "guardian") return k;
+            double lo = Tables.C("Guardian_Min_Aff", 0.65), hi = Tables.C("Guardian_Max_Aff", 1.35);
+            if (lo > 0) k = System.Math.Max(k, lo);
+            if (hi > 0) k = System.Math.Min(k, hi);
+            return k;
         }
 
         /// <summary>기믹 카운터 보너스: 재생 군체 = 화상 중 · 초고속 쇄도 = 크게 느려진 적</summary>

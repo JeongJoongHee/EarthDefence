@@ -76,10 +76,17 @@ namespace EarthDef
             double d = Calc(t, e, ratePct, out bool crit);
             if (procs && t.Has("fire_add")) d *= 1 + t.S("fire_add") / 100.0;
             Vector2 at = e.Pos;
-            // 11-30 2차 보정: 번개 속성이 맞으면 보호막이 바로 깨지고 그 피해가 그대로 들어감 (Bolt_Break_Shield 0 = 끔)
-            if (t.row.elem == "bolt" && e.eShield > 0 && Tables.Ci("Bolt_Break_Shield", 1) == 1) e.BreakShield();
+            // 11-30 2차 보정: 번개 속성이 맞으면 보호막이 바로 깨지고 그 피해가 그대로 들어감 (Bolt_Break_Shield 0 = 끔) · 3차: 그 한 방 피해 + Bolt_Shield_Bonus
+            if (t.row.elem == "bolt" && e.eShield > 0 && Tables.Ci("Bolt_Break_Shield", 1) == 1)
+            {
+                e.BreakShield();
+                d *= 1 + Tables.C("Bolt_Shield_Bonus", 0.35);
+            }
             bool killed = Raw(e, d, crit, t, number);
             if (!killed && t.row.id == "tesla") e.WeakenArmor(Tables.Cf("Armor_Weaken_Sec", 4f));   // 11-30 2차 보정: 찌릿 코일 기본 장갑 약화 (0 = 끔)
+            // 2차 보정: 불 속성 터렛은 카드 없이도 약한 화상 · 3차: 폭발(곁가지 공격)에도 (더 센 화상이 있으면 센 쪽 유지 · Fire_Base_Burn_Sec 0 = 끔)
+            if (!killed && t.row.elem == "fire" && Tables.Cf("Fire_Base_Burn_Sec", 2.5f) > 0)
+                e.Burn(Atk * Tables.C("Fire_Base_Burn_Rate", 12) / 100.0, Tables.Cf("Fire_Base_Burn_Sec", 2.5f), t);
             if (procs) OnHit(t, e, at, killed, ratePct);
             if (killed && procs) OnKill(t, e, at);
             return killed;
@@ -108,9 +115,6 @@ namespace EarthDef
                 if (t.Has("slow")) e.AddSlow((float)t.S("slow") / 100f, 2f, Tables.Cf("Slow_Max", 0.5f));
                 if (t.Has("paralyze") && t.row.kind != "field" && R < t.S("paralyze"))
                     e.Paralyze(Tables.Cf("Para_Time", 1f) * (1 + (float)t.S("para_time") / 100f));
-                // 11-30 2차 보정: 불 속성 터렛은 카드 없이도 약한 화상 (더 센 화상이 있으면 센 쪽 유지 · Fire_Base_Burn_Sec 0 = 끔)
-                if (t.row.elem == "fire" && Tables.Cf("Fire_Base_Burn_Sec", 2.5f) > 0)
-                    e.Burn(Atk * Tables.C("Fire_Base_Burn_Rate", 12) / 100.0, Tables.Cf("Fire_Base_Burn_Sec", 2.5f), t);
                 if (t.Has("burn")) e.Burn(Atk * Tables.C("Burn_Rate", 40) / 100.0 * t.MetaMul * (1 + t.Ordinary) * (1 + t.S("burn_amp") / 100.0), Tables.Cf("Burn_Time", 3f), t);
                 if (t.Has("vuln")) e.Vulnerable(t.S("vuln") / 100.0, Tables.Cf("Vuln_Time", 4f));
                 if (t.Has("freeze") && R < t.S("freeze")) Freeze(e);      // 11-22 서리 빙결 (보스는 안 얼음)

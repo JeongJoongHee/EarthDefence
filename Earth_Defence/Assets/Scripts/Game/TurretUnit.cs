@@ -783,9 +783,11 @@ namespace EarthDef
         void MissileHit(Vector2 at, Enemy e, double mul, double extra = 1)
         {
             if (FocusMissile)
-            {   // 11-29 단일 집중 유도탄: 폭발 대신 직격 한 방
-                Combat.Hit(t, e, (t.row.rate + t.row.rate2) * Tables.C("Missile_Focus_Mul", 1.3) * mul * extra);
-                Fx.Burst(at, 0.5f, Elem.Color("fire"));
+            {   // 11-29 단일 집중 유도탄: 폭발 대신 직격 한 방 (3차: + 작은 충격파)
+                Combat.Hit(t, e, (t.row.rate + t.row.rate2) * Tables.C("Missile_Focus_Mul", 1.8) * mul * extra);
+                // 12-01 3차 보정: 직격 + 작은 충격파 (반지름 0.65배 · Rate2 의 65%)
+                float fr = t.row.radius * t.Area * 0.65f * (float)(mul < 1 ? 0.6 : 1);
+                Combat.Explode(t, at, fr, t.row.rate2 * 0.65 * mul * extra, Elem.Color("fire"));
                 return;
             }
             Combat.Hit(t, e, t.row.rate * mul * extra);
