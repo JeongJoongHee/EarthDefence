@@ -17,11 +17,11 @@ namespace EarthDef.EditorTools
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
         const string RwTurret = "guardian:18:0:0.3 rail:230:0:2.45 laser:58:0:5.5 drone:21:0:9.5 hive:80:0:11 missile:375:420:2.2 bolt:175:0:4.5 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
         const string RwConfig = "Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:3.9 " +
-            "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.38 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
+            "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.34 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
             "Exp_Base:5 Guardian_Min_Aff:0.55 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
-            "Gim_Shield_Gap:12 Gim_Shield_Pct:15 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.12 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.28 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.5 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:1.68 Bolt_Shield_Bonus:0.8 Gim_Split_Slow_Amp:65 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Gim_Shield_Gap:9 Gim_Shield_Pct:18 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.18 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.5 Wheel_Trail_Rate:8 " +
+            "Guardian_Max_Aff:1.72 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:0.8 Gim_Split_Slow_Amp:65 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
@@ -171,8 +171,8 @@ namespace EarthDef.EditorTools
             {   // 5차: 둔화 카운터
                 var e = RwSpawn("moth", new Vector2(0, 3)); var t = B.run.turrets[0]; e.hp = e.maxHp = 1e9;
                 double Calc() { double b = double.MaxValue; for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e, 100, out bool cr); if (!cr) b = System.Math.Min(b, d); } return b; }
-                double a0 = Calc(); e.HoldSlow(0.3f, 5f); double a1 = Calc(); e.dead = true;
-                Check(System.Math.Abs(a1 / a0 - 1 - Tables.C("Gim_Split_Slow_Amp") / 100) < 0.01, $"분열 증식: 둔화 적 받는 피해 x{a1 / a0:0.00}");
+                double a0 = Calc(); e.HoldSlow(0.2f, 5f); double a2 = Calc(); e.HoldSlow(0.3f, 5f); double a1 = Calc(); e.dead = true;
+                Check(System.Math.Abs(a1 / a0 - 1 - Tables.C("Gim_Split_Slow_Amp") / 100) < 0.01 && System.Math.Abs(a2 / a0 - 1) < 0.01, $"분열 증식: 둔화 30% 적 받는 피해 x{a1 / a0:0.00} · 20% 는 x{a2 / a0:0.00}");
                 int Mini() { foreach (var x in B.enemies) x.dead = true; B.Tick(Battle.StepSec); var q = RwSpawn("split", new Vector2(0, 3)); q.HoldSlow(0.3f, 5f); Combat.Raw(q, q.hp + 1, false, t); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec); return B.enemies.FindAll(x => !x.dead && x.row.id == "jelly_mini").Count; }
                 int mSlow = Mini(); double am = Tables.C("Gim_Split_Slow_Amp"); Tables.SetC("Gim_Split_Slow_Amp", 0); int m0s = Mini(); Tables.SetC("Gim_Split_Slow_Amp", am);
                 Check(mSlow == 2 && m0s == 3, $"분열 증식: 둔화 중 분열 {mSlow}마리 (끄면 {m0s}마리)");
@@ -222,7 +222,7 @@ namespace EarthDef.EditorTools
                 e2.StripArmor(); Combat.Hit(Inst("tesla"), e2, 1); Ticks(5.5f);
                 Check(Mathf.Abs(a1 - a0 * 0.3f) < 1e-4f && a2 == a1 && a3 == a0 && only && e2.Armor == 0, $"찌릿 코일 장갑 약화: {a0:0.00} → {a1:0.000} (5초) → {a3:0.00} · 벼락탑은 없음 · 장갑 분쇄는 끝까지 0");
             }
-            Check(Tables.Enemies["jelly_king"].T("regen") == 0 && string.IsNullOrEmpty(Tables.Enemies["jelly_king"].resist) && Tables.Enemies["heal_jelly"].T("regen") == 2f && Tables.Enemies["frost_emperor"].T("regen") == 1f && Mathf.Abs(Tables.Enemies["mecha_crab"].armor - 0.1f) < 1e-4f && Mathf.Abs(Tables.Enemies["jelly_mini"].speed - 1.15f) < 1e-4f && Tables.Stage(5).enemies.Length == 3 && Tables.Stage(5).enemies[2] == "sdrone" && Tables.Stage(15).enemies[2] == "lava_slime", "젤리 황제 재생 · 저항 없음 · 회복 젤리 2% · 빙하 황제 1% · 집게 요새 게 장갑 0.10 · 꼬마 젤리 속도 1.15 · 스테이지 5 정찰 드론(15 는 용암 젤리)");
+            Check(Tables.Enemies["jelly_king"].T("regen") == 0 && string.IsNullOrEmpty(Tables.Enemies["jelly_king"].resist) && Tables.Enemies["heal_jelly"].T("regen") == 2f && Tables.Enemies["frost_emperor"].T("regen") == 1f && Mathf.Abs(Tables.Enemies["mecha_crab"].armor - 0.14f) < 1e-4f && Mathf.Abs(Tables.Enemies["jelly_mini"].speed - 1.15f) < 1e-4f && Tables.Stage(5).enemies.Length == 3 && Tables.Stage(5).enemies[2] == "sdrone" && Tables.Stage(15).enemies[2] == "lava_slime", "젤리 황제 재생 · 저항 없음 · 회복 젤리 2% · 빙하 황제 1% · 집게 요새 게 장갑 0.14 · 꼬마 젤리 속도 1.15 · 스테이지 5 정찰 드론(15 는 용암 젤리)");
             { B.skillCdG = 0; bool used = B.UseBurn(); Ticks(7.6f); bool on = B.Burning; Ticks(0.6f); Check(used && on && !B.Burning, "버닝 8초 (Guardian_Burn_Time) · 적 화상 3초 (Burn_Time) 나뉨"); }
             yield return RwField("titan_boss");
             {

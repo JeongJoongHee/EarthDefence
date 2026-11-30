@@ -54,8 +54,8 @@ namespace EarthDef
             if (SplitSlowed(e)) k *= 1 + Tables.C("Gim_Split_Slow_Amp", 65) / 100.0;
             return k;
         }
-        /// <summary>분열 증식: 둔화 20% 이상 = 받는 피해 + · 추가 분열 억제 (Gim_Split_Slow_Amp 0 = 끔)</summary>
-        bool SplitSlowed(Enemy e) => e.slow >= 0.2f - 0.001f && Gim("split_flood") && Tables.C("Gim_Split_Slow_Amp", 65) > 0;
+        /// <summary>분열 증식: 둔화 Gim_Split_Slow(6차 보정 30%) 이상 = 받는 피해 + · 추가 분열 억제 (Gim_Split_Slow_Amp 0 = 끔)</summary>
+        bool SplitSlowed(Enemy e) => e.slow >= Tables.Cf("Gim_Split_Slow", 0.3f) - 0.001f && Gim("split_flood") && Tables.C("Gim_Split_Slow_Amp", 65) > 0;
 
         /// <summary>중간 보스가 나오는 시각들 (거대 괴수 강림 = 3번)</summary>
         public float[] EliteTimes => Gim("titan_boss")

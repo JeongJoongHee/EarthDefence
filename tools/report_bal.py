@@ -43,7 +43,7 @@ new = merge(*[J(f'rework_v{N}_{q}') for q in SEEDS])
 old = merge(*[J(f'rework_v{P0}_{q}') for q in SEEDS])
 st = list(csv.DictReader(open(os.path.join(ROOT, 'Earth_Defence/Assets/Resources/Tables/Stage.csv'), encoding='utf-8-sig')))
 CRIT = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20]
-HP1 = (.2, .55) if N < 5 else (.25, .80)      # St.1 이긴 판 남은 체력 기준 (5차 명세에서 20~55% → 25~80%)
+HP1 = (.2, .55) if N < 5 else (.25, .80) if N < 6 else (.25, .90)      # St.1 이긴 판 남은 체력 기준 (5차 명세 25~80% · 6차 명세 25~90%)
 HPT = f'{HP1[0]:.0%}~{HP1[1]:.0%}'.replace('%~', '~')
 LIM = .2223       # 명세 0~22% (18판에서 4판 = 22.2%)
 
