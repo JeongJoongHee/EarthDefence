@@ -15,16 +15,16 @@ namespace EarthDef.EditorTools
     public partial class PlayTestRunner
     {
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
-        const string RwTurret = "guardian:18:0:0.3 rail:230:0:2.7 laser:58:0:5.5 drone:18:0:9.5 hive:80:0:11 missile:340:380:2.4 bolt:155:0:4.5 cannon:360:320:2.8 focus:36:0:10 vortex:95:0:5 wheel:38:0:9.5 tesla:300:0:4.4";
+        const string RwTurret = "guardian:18:0:0.3 rail:230:0:2.45 laser:58:0:5.5 drone:21:0:9.5 hive:80:0:11 missile:375:420:2.2 bolt:175:0:4.5 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
         const string RwConfig = "Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:3.9 " +
-            "Ten_Stage_HP_Mul:1.15 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.65 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
+            "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.42 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
-            "Exp_Base:5 Guardian_Min_Aff:0.65 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
-            "Gim_Shield_Gap:12 Gim_Shield_Pct:15 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.15 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.4 Gim_Rush_Crash:1.75 Gim_Rush_Swarm:1.8 Wheel_Trail_Rate:11 " +
-            "Guardian_Max_Aff:1.35 Bolt_Shield_Bonus:0.35 Drone_Slime_R:1.3 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Exp_Base:5 Guardian_Min_Aff:0.55 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
+            "Gim_Shield_Gap:12 Gim_Shield_Pct:15 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.12 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.28 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.55 Wheel_Trail_Rate:8 " +
+            "Guardian_Max_Aff:1.6 Bolt_Shield_Bonus:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
-        const string RwCard = "b_cd:cd=20 l_cB2:dmg=50,dur=25 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
-            "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=10 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
+        const string RwCard = "b_cd:cd=20 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
+            "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
 
         static double Inv(string s) => double.Parse(s, CultureInfo.InvariantCulture);
 
@@ -88,9 +88,10 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    if (System.Math.Abs(hp / (kv.Value * 62 / 210) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
+                    double ten = kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1;     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
+                    if (System.Math.Abs(hp / (kv.Value * Tables.C("Mon_HP_Base") / 210 * ten) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x 62/210 (2차 보정, 8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 (8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------
@@ -105,13 +106,13 @@ namespace EarthDef.EditorTools
                 double non0 = MinCalc(t, "moth");
                 B.stage.weak = "bolt"; double non = MinCalc(t, "moth"); B.stage.weak = "phys"; double wk = MinCalc(t, "moth"); B.stage.weak = "bolt"; B.stage.resist = "phys"; double rs = MinCalc(t, "moth");
                 B.stage.weak = ""; B.stage.resist = "";
-                Check(System.Math.Abs(wk / non0 - 1.35) < 0.02 && System.Math.Abs(non / non0 - 0.65) < 0.02 && System.Math.Abs(rs / non0 - 0.65) < 0.02, $"대장 카피 상성: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00} (하한 0.65 · 상한 1.35)");
-                Tables.SetC("Guardian_Min_Aff", 0); B.stage.resist = "phys"; B.stage.weak = "bolt"; double rs0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Min_Aff", 0.65); B.stage.weak = B.stage.resist = "";
+                Check(System.Math.Abs(wk / non0 - Tables.C("Guardian_Max_Aff")) < 0.02 && System.Math.Abs(non / non0 - System.Math.Max(Tables.C("Non_Weak_Mul"), Tables.C("Guardian_Min_Aff"))) < 0.02 && System.Math.Abs(rs / non0 - Tables.C("Guardian_Min_Aff")) < 0.02, $"대장 카피 상성: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00} (하한 {Tables.C("Guardian_Min_Aff")} · 상한 {Tables.C("Guardian_Max_Aff")})");
+                double gLo = Tables.C("Guardian_Min_Aff"), gHi = Tables.C("Guardian_Max_Aff"); Tables.SetC("Guardian_Min_Aff", 0); B.stage.resist = "phys"; B.stage.weak = "bolt"; double rs0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Min_Aff", gLo); B.stage.weak = B.stage.resist = "";
                 var rl0 = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; rl0.Recalc();
-                double rn = MinCalc(rl0, "moth"); B.stage.weak = "bolt"; B.stage.resist = "phys"; double rr = MinCalc(rl0, "moth"); B.stage.resist = ""; B.stage.weak = "phys"; double rw = MinCalc(rl0, "moth");
-                Tables.SetC("Guardian_Max_Aff", 0); double wk0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Max_Aff", 1.35); B.stage.weak = B.stage.resist = "";
+                double rn = MinCalc(rl0, "moth"); B.stage.weak = "bolt"; double rnw = MinCalc(rl0, "moth"); B.stage.resist = "phys"; double rr = MinCalc(rl0, "moth"); B.stage.resist = ""; B.stage.weak = "phys"; double rw = MinCalc(rl0, "moth");
+                Tables.SetC("Guardian_Max_Aff", 0); double wk0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Max_Aff", gHi); B.stage.weak = B.stage.resist = "";
                 Check(System.Math.Abs(rw / rn - 2.2) < 0.02 && System.Math.Abs(wk0 / non0 - 2.2) < 0.02, $"상한도 대장 카피만: 관통포 약점 x{rw / rn:0.00} · 상한 끄면 대장 카피도 x{wk0 / non0:0.00}");
-                Check(System.Math.Abs(rs0 / non0 - 0.35) < 0.02 && System.Math.Abs(rr / rn - 0.35) < 0.02, $"하한은 대장 카피만: 관통포 저항 x{rr / rn:0.00} · 하한 끄면 대장 카피도 x{rs0 / non0:0.00}");
+                Check(System.Math.Abs(rs0 / non0 - 0.35) < 0.02 && System.Math.Abs(rr / rn - 0.35) < 0.02 && System.Math.Abs(rnw / rn - Tables.C("Non_Weak_Mul")) < 0.02, $"하한은 대장 카피만: 관통포 비약점 x{rnw / rn:0.00} · 저항 x{rr / rn:0.00} · 하한 끄면 대장 카피도 x{rs0 / non0:0.00}");
             }
 
             // ---------- ③ 기믹 ----------
@@ -122,11 +123,11 @@ namespace EarthDef.EditorTools
             float Drop(string id, float sec) { var e = B.Spawn(id, new Vector2(0, 7)); B.Tick(Battle.StepSec); float y = e.Pos.y; Ticks(sec); float d = y - e.Pos.y; e.dead = true; B.Tick(Battle.StepSec); return d; }
             yield return RwField(); float d0 = Drop("pebble", 1f), m0 = Drop("spider", 1f);
             yield return RwField("meteor_rush"); float d1 = Drop("pebble", 1f);
-            Check(Mathf.Abs(d1 / d0 - 1.4f) < 0.03f, $"유성 폭격: 운석 속도 x{d1 / d0:0.00}");
+            Check(Mathf.Abs(d1 / d0 - Tables.Cf("Gim_Rush_Speed", 1)) < 0.03f, $"유성 폭격: 운석 속도 x{d1 / d0:0.00}");
             {
                 double Crash(string id) { B.baseHp = B.baseMax = 1e7; B.shield = 0; B.immune = 0; var e = B.Spawn(id, new Vector2(0, World.ShieldY + 1.2f)); double a = e.atk, h0 = B.baseHp; for (int i = 0; i < 400 && !e.dead; i++) B.Tick(Battle.StepSec); return (h0 - B.baseHp) / a / B.lo.ReduceMul; }
                 double c1 = Crash("pebble"), c2 = Crash("bomb_rock");
-                Check(System.Math.Abs(c1 - 7) < 0.07 && System.Math.Abs(c2 - 9.1) < 0.1, $"유성 폭격: 충돌 x{c1:0.00} · 화산 폭탄 운석 x{c2:0.00}");
+                Check(System.Math.Abs(c1 - Tables.C("Crash_Mul") * Tables.C("Gim_Rush_Crash")) < 0.1 && System.Math.Abs(c2 - Tables.C("Crash_Mul") * Tables.C("Gim_Rush_Crash") * 1.3) < 0.13 && L.T("gimd_meteor_rush").Contains($"피해 {System.Math.Round(Tables.C("Crash_Mul") * Tables.C("Gim_Rush_Crash"), 1)}배"), $"유성 폭격: 충돌 x{c1:0.00} (안내 글과 같음) · 화산 폭탄 운석 x{c2:0.00}");
             }
             yield return RwField("hyper_rush"); float m1 = Drop("spider", 0.8f) / 0.8f;
             Check(Mathf.Abs(m1 / m0 - 1.55f) < 0.05f, $"초고속 쇄도: 속도 x{m1 / m0:0.00}");
@@ -144,18 +145,18 @@ namespace EarthDef.EditorTools
                 for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e, 100, out bool cr); if (!cr) b1 = System.Math.Min(b1, d); }
                 var e2 = RwSpawn("moth", new Vector2(1.5f, 3)); e2.hp = e2.maxHp;
                 for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e2, 100, out bool cr); if (!cr) b2 = System.Math.Min(b2, d); }
-                Check(System.Math.Abs(up - 4) < 0.3 && up2 <= 0.001 && System.Math.Abs(b1 / b2 - 1.35) < 0.02, $"재생 군체: 2초에 +{up:0.0}% · 화상 중 +{up2:0.00}% · 화상 받는 피해 x{b1 / b2:0.00}");
+                Check(System.Math.Abs(up - 2 * Tables.C("Gim_Regen")) < 0.3 && up2 <= 0.001 && System.Math.Abs(b1 / b2 - 1 - Tables.C("Gim_Regen_Burn") / 100) < 0.02, $"재생 군체: 2초에 +{up:0.0}% · 화상 중 +{up2:0.00}% · 화상 받는 피해 x{b1 / b2:0.00}");
                 var bo = RwSpawn("queen", new Vector2(0, 5)); bo.hp = bo.maxHp * 0.8; double bh = bo.hp; Ticks(1f);
-                Check(System.Math.Abs((bo.hp - bh) / bo.maxHp * 100 - 1.0) < 0.1, $"재생 군체: 보스 1초 +{(bo.hp - bh) / bo.maxHp * 100:0.0}%");
+                Check(System.Math.Abs((bo.hp - bh) / bo.maxHp * 100 - Tables.C("Gim_Regen_Big")) < 0.1, $"재생 군체: 보스 1초 +{(bo.hp - bh) / bo.maxHp * 100:0.0}%");
             }
             yield return RwField("shield_wall");
             {
                 Enemy.ShieldsMade = 0; Enemy.ShieldsBroken = 0;
-                var bo = RwSpawn("queen", new Vector2(0, 5)); var mo = RwSpawn("moth", new Vector2(3, 5)); Ticks(12.2f);
+                var bo = RwSpawn("queen", new Vector2(0, 5)); var mo = RwSpawn("moth", new Vector2(3, 5)); Ticks(Tables.Cf("Gim_Shield_Gap", 12) + 0.2f);
                 double sh = bo.eShield / bo.maxHp * 100, hp0 = bo.hp; bo.Damage(bo.maxHp * 0.1); bool absorbed = System.Math.Abs(bo.hp - hp0) < 1e-6;
                 bo.Paralyze(1f); bool broke = bo.eShield == 0 && bo.ShieldStopped && !bo.Paralyzed;
-                Check(System.Math.Abs(sh - 15) < 0.1 && absorbed && broke && mo.eShield == 0, $"에너지 방벽: 보스 보호막 {sh:0}% · 피해 먼저 받음 · 마비에 깨짐 + 7초 정지 · 일반 적은 없음");
-                var sb = RwSpawn("shield_bot", new Vector2(-2, 3)); var near = RwSpawn("pebble", new Vector2(-1.2f, 3)); near.hold = true; Ticks(12.2f);
+                Check(System.Math.Abs(sh - Tables.C("Gim_Shield_Pct")) < 0.1 && absorbed && broke && mo.eShield == 0, $"에너지 방벽: 보스 보호막 {sh:0}% · 피해 먼저 받음 · 마비에 깨짐 + 7초 정지 · 일반 적은 없음");
+                var sb = RwSpawn("shield_bot", new Vector2(-2, 3)); var near = RwSpawn("pebble", new Vector2(-1.2f, 3)); near.hold = true; Ticks(Tables.Cf("Gim_Shield_Gap", 12) + 0.2f);
                 Check(sb.eShield > 0 && near.eShield > 0, $"보호막 위성: 자신 {sb.eShield / sb.maxHp * 100:0}% + 둘레 적 {near.eShield / near.maxHp * 100:0}%");
                 yield return Wait(0.2f); Capture("rw_1_shield");
             }
@@ -164,12 +165,12 @@ namespace EarthDef.EditorTools
                 int n0 = B.enemies.Count; var e = RwSpawn("split", new Vector2(0, 3)); Combat.Raw(e, e.hp + 1, false, B.run.turrets[0]); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec);
                 int mini = B.enemies.FindAll(x => !x.dead && x.row.id == "jelly_mini").Count;
                 Battle.GimSplits = 0; for (int i = 0; i < 200; i++) { var m = B.Spawn("moth", new Vector2(0, 5)); B.Tick(Battle.StepSec); Combat.Raw(m, m.hp + 1, false, B.run.turrets[0]); foreach (var x in B.enemies) if (x.row.id == "jelly_mini") x.dead = true; B.Tick(Battle.StepSec); }
-                Check(mini == 3 && Battle.GimSplits > 12 && Battle.GimSplits < 55, $"분열 증식: 분열 젤리 {mini}마리로 · 일반 적 200 처치에 꼬마 {Battle.GimSplits} (15%)");
+                Check(mini == 3 && Battle.GimSplits > 200 * Tables.C("Gim_Split_Chance") * 0.4 - 1 && Battle.GimSplits < 200 * Tables.C("Gim_Split_Chance") * 1.8 + 3, $"분열 증식: 분열 젤리 {mini}마리로 · 일반 적 200 처치에 꼬마 {Battle.GimSplits} ({Tables.C("Gim_Split_Chance") * 100:0}%)");
             }
             yield return RwField("heavy_armor");
             {
                 var e = RwSpawn("moth", new Vector2(0, 3)); var b2 = RwSpawn("beetle_steel", new Vector2(2, 5)); float a0 = e.Armor, a1 = b2.Armor; b2.StripArmor();
-                Check(Mathf.Abs(a0 - 0.25f) < 1e-3f && Mathf.Abs(a1 - 0.6f) < 1e-3f && b2.Armor == 0, $"중장갑 요새: 장갑 +{a0:0.00} · 상한 {a1:0.00} · 장갑 분쇄 뒤 {b2.Armor:0}");
+                Check(Mathf.Abs(a0 - Tables.Cf("Gim_Armor_Add", 0)) < 1e-3f && Mathf.Abs(a1 - Mathf.Min(Tables.Cf("Gim_Armor_Max", 0.6f), b2.row.armor + Tables.Cf("Gim_Armor_Add", 0))) < 1e-3f && b2.Armor == 0, $"중장갑 요새: 장갑 +{a0:0.00} · 상한 {a1:0.00} · 장갑 분쇄 뒤 {b2.Armor:0}");
             }
             // ---------- 2차 보정 (11-30 밤): 기본 카운터 3종 · 화상/버닝 시간 ----------
             TurretInst Inst(string id) { var q = new TurretInst { row = Tables.TurretById[id], metaLv = 1 }; q.Recalc(); return q; }
@@ -200,7 +201,7 @@ namespace EarthDef.EditorTools
                 Combat.Hit(Inst("rail"), bo, 1); bool keep = bo.eShield > 0;
                 double h0 = bo.hp; Combat.Seed(11); Combat.Hit(Inst("bolt"), bo, 100, false); double dBreak = h0 - bo.hp; bool broke = bo.eShield == 0 && bo.hp < h0 && bo.ShieldStopped;
                 double h1b = bo.hp; Combat.Seed(11); Combat.Hit(Inst("bolt"), bo, 100, false); double dPlain = h1b - bo.hp;
-                Check(System.Math.Abs(dBreak / dPlain - 1.35) < 0.005, $"번개 보호막 파쇄 보너스: 보호막이 있을 때 x{dBreak / dPlain:0.000}");
+                Check(System.Math.Abs(dBreak / dPlain - 1 - Tables.C("Bolt_Shield_Bonus")) < 0.005, $"번개 보호막 파쇄 보너스: 보호막이 있을 때 x{dBreak / dPlain:0.000}");
                 Ticks(7.2f); bool again = !bo.ShieldStopped; bo.GiveShield(); Combat.Hit(Inst("tesla"), bo, 1); bool ts0 = bo.eShield == 0;
                 Check(s0v > 0 && keep && broke && again && ts0, "에너지 방벽: 벼락탑 · 찌릿 코일은 카드 없이 보호막을 바로 깸 (피해도 그대로) · 관통포는 못 깸 · 7초 뒤 다시");
             }
@@ -330,7 +331,8 @@ namespace EarthDef.EditorTools
                     foreach (var (k, _) in c.stats) if (k is "dmg" or "cd") s += 3;
                     if (c.kind == "combo" && c.stats.Exists(x => x.key == "burn") && System.Array.IndexOf(st.gimmicks, "regen_swarm") >= 0) s += 40;
                 }
-                if (policy == "avoid" && key && c.turret != "guardian") s -= 500;
+                if (policy == "avoid" && key) s -= 500;      // 12-01 4차: 물리 약점이면 대장 카피 카드도 피함
+                if (policy == "avoidold" && key && c.turret != "guardian") s -= 500;      // 3차까지의 "안 고름" (대장 카피 카드는 고름) — 비교용
                 s += r.NextDouble() * 0.01;
                 if (s > best) { best = s; bi = i; }
             }

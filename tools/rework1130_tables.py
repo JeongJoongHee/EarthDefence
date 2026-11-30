@@ -2,7 +2,7 @@
 """11-30 「밸런스_검증_및_리밸런싱_기획명세.html」(Antigravity, 키 earthdef-bal-rework-1130) 게임 반영 — 표 쪽
  사용자 결정: 방안 B(첫 레벨업 약점 보장 + 무료 새로고침 1) · 곱연산 분리 추천대로 · 스테이지 1 제안대로 · 타워/카드 채택 · 상성/기믹 채택
  11-30 밤 2차 보정 값(요청 사항/밸런스_2차_보정_적용명세.md)을 같은 표에 합침 — 바뀐 Config 는 R2 · 터렛 6종 · 카드 3장 · 적 2종
- 12-01 3차 보정 값(요청 사항/밸런스_3차_보정_적용명세.md) — 바뀐 Config 는 R3 · 터렛 9종 · 카드 15장 · 적 11종
+ 12-01 4차 보정 값(요청 사항/밸런스_4차_보정_적용명세.md) — 바뀐 Config 는 R4 (3차는 R3) · 터렛 9종 · 카드 15장 · 적 11종
  문서에 숫자 · 배치가 없는 것은 처음 값 (주석 "처음 값" — Gemini 검토용, 보고서에 적음)
 사용: PYTHONUTF8=1 python tools/rework1130_tables.py   (다시 돌려도 같은 값 — Id 기준으로 덮어씀) → 표 변환 TableConverter.RunBatch
 주의: 이 뒤로 balance2_apply.py(Hp_Mul) · expansion_tables.py · balance2_tables.py · card6_tables.py 를 다시 돌리면 이 값이 되돌아감"""
@@ -17,15 +17,15 @@ BAD = set('…·—×→∞◀▶')
 # ------------------------------------------------------------------ Turret (2.1절)
 TURRET = [
     dict(Id='guardian', Rate=18),
-    dict(Id='rail', Rate=230, Cooldown=2.7),
+    dict(Id='rail', Rate=230, Cooldown=2.45),
     dict(Id='laser', Rate=58, Cooldown=5.5, Radius=0.35),
-    dict(Id='drone', Rate=18, Cooldown=9.5, Duration=6.5),
+    dict(Id='drone', Rate=21, Cooldown=9.5, Duration=7),
     dict(Id='hive', Rate=80, Cooldown=11, Speed=7.5),
-    dict(Id='missile', Rate=340, Rate2=380, Cooldown=2.4, Radius=1.55, Speed=13),
-    dict(Id='bolt', Rate=155, Cooldown=4.5, Radius=0.62),
+    dict(Id='missile', Rate=375, Rate2=420, Cooldown=2.2, Radius=1.55, Speed=13),
+    dict(Id='bolt', Rate=175, Cooldown=4.5, Radius=0.62),
     dict(Id='cannon', Rate=360, Rate2=320, Cooldown=2.8, Range=9.5, Radius=1.45, Speed=16, Knock=1.1),
     dict(Id='focus', Rate=36),
-    dict(Id='vortex', Rate=95, Cooldown=5, Duration=2.8, Range=8.5, Radius=1.25),
+    dict(Id='vortex', Rate=82, Cooldown=5.3, Duration=2.8, Range=8.5, Radius=1.25),
     dict(Id='wheel', Rate=38, Cooldown=9.5, Hits=45, Duration=11, Speed=4.8, Info='벽과 방어막에 튕기며 굴러다니는 불바퀴를 굴려요. 적을 45번 맞히면 사라져요.'),
     dict(Id='tesla', Rate=300, Cooldown=4.4, Hits=3, Duration=0.8, Radius=1.1, Desc='충전한 번개가 세 번 튕기며 폭발',
          Info='충전한 번개를 쏴요. 번개는 다른 적에게 세 번 튀고, 맞은 자리마다 폭발해요. 보스 혼자 있으면 한 번 더 내리쳐요.'),
@@ -51,7 +51,7 @@ def ce(id, name=None, desc=None, mx=None, *stats):
 CARD = [
     # A. 버그 · 중복 10건
     ce('b_cd', None, None, 2, ('cd', 20)),
-    ce('l_cB2', None, '레이저 피해 +50%, 쏘는 시간 +25%', None, ('dmg', 50), ('dur', 25)),
+    ce('l_cB2', None, '레이저 피해 +75%, 쏘는 시간 +35%', None, ('dmg', 75), ('dur', 35)),
     ce('h_cA1', None, '추가 피해 +25% (총 50%), 벌에 맞은 적 둔화 20%', None, ('sting', 25), ('slow', 20)),
     ce('c_cB1', None, '사거리 +35%, 적 장갑 35% 무시', None, ('range', 35), ('armor_pen', 35)),
     ce('c_cB2', None, '치명 확률 +30%, 치명 피해 +50%', None, ('crit', 30), ('crit_dmg', 50)),
@@ -61,7 +61,7 @@ CARD = [
     ce('d_sub', '점액 확산', '원형 점액 크기 +25%', 2, ('area', 25)),
     ce('d_bB', None, '출격마다 보조 원형 점액 2개 더', None, ('sub_slime', 2)),
     # B. 수치 조정
-    ce('d_acid', None, '점액 안 적에게 틱마다 공격력 10% 피해', None, ('slime_dmg', 10)),
+    ce('d_acid', None, '점액 안 적에게 틱마다 공격력 12% 피해', None, ('slime_dmg', 12)),
     ce('r_skewer', None, '한 발로 4마리 이상 꿰뚫으면 장전 쿨타임 40% 돌려받음', None, ('skewer', 0.4)),
     ce('r_accel', None, '적을 1마리 꿰뚫을 때마다 포탄 피해 +15%', None, ('pierce_ramp', 15)),
     ce('f_bA', None, '한 적에 오래 붙을수록 빔 피해 최대 +120%', None, ('focus_ramp', 120)),
@@ -78,7 +78,7 @@ CARD = [
     ce('b_cA1', None, '추가 낙뢰 확률 +35% (총 70%)', None, ('extra_bolt', 0.35)),
     ce('v_bA', None, '쏠 때 50% 확률로 작은 소용돌이 2개 더', None, ('mini_vortex', 0.5)),
     ce('v_cA1', None, '작은 소용돌이 확률 +30% (총 80%)', None, ('mini_vortex', 0.3)),
-    ce('w_bB', None, '불바퀴에 맞은 적 3초 동안 방어력 35% 감소', None, ('shred', 35)),
+    ce('w_bB', None, '불바퀴 피해 +30%, 맞은 적 3초 동안 방어력 35% 감소', None, ('shred', 35), ('dmg', 30)),
     ce('w_cB1', None, '방어력 감소 55%로', None, ('shred', 20)),
     ce('t_bA', None, '35% 확률로 작은 번개 1개 더 (60% 피해)', None, ('mini_bolt', 0.35)),
     ce('t_cB2', None, '번개에 맞은 적 방어력 40% 감소', None, ('shred', 40)),
@@ -91,6 +91,7 @@ CARD = [
 R = '11-30 리밸런싱: '
 R2 = '11-30 2차 보정: '
 R3 = '12-01 3차 보정: '
+R4 = '12-01 4차 보정: '
 CONFIG = [
     ('Early_Stage_N', 0, R + '10 → 0 (초저난이도 구간 폐지)'),
     ('Early_HP_Mul', 1, R + '0.03 → 1'),
@@ -103,10 +104,10 @@ CONFIG = [
     ('Boss_HP_Mul', 235, R3 + '250 → 235 · ' + R2 + '100 → 250'),
     ('Boss_Atk_Mul', 4.5, R + '4 → 4.5'),
     ('Run_HP_Ramp', 3.9, R3 + '4 → 3.9 · ' + R2 + '2.5 → 4'),
-    ('Ten_Stage_HP_Mul', 1.15, R + '0.8 → 1.15 (10의 배수 = 관문)'),
+    ('Ten_Stage_HP_Mul', 1.08, R4 + '1.15 → 1.08 · ' + R + '0.8 → 1.15 (10의 배수 = 관문)'),
     ('Chapter_Step_Atk', 1.15, R + '1.2 → 1.15'),
     ('Weak_Mul', 2.2, R + '2 → 2.2 (상성 3단계)'),
-    ('Non_Weak_Mul', 0.65, R + '새 값 — 스테이지 약점이 있을 때 약점 · 저항이 아닌 속성 피해 x (1 = 예전)'),
+    ('Non_Weak_Mul', 0.42, R4 + '0.65 → 0.42 · ' + R + '새 값 — 스테이지 약점이 있을 때 약점 · 저항이 아닌 속성 피해 x (1 = 예전)'),
     ('Resist_Mul', 0.35, R + '0.5 → 0.35'),
     ('Spawn_Rate_Start', 1.05, R2 + '1.35 → 1.05'),
     ('Spawn_Rate_End', 3.5, R + '3.2 → 3.5'),
@@ -125,7 +126,7 @@ CONFIG = [
     ('Tesla_Overload', 0.7, R + '찌릿 코일: 보스 혼자면 한 번 더 내리치는 과부하 낙뢰 배율 (0 = 끔)'),
     # 2차 보정 (요청 사항/밸런스_2차_보정_적용명세.md) 새 값 · 나머지
     ('Exp_Base', 5, R2 + '8 → 5 (Lv1 → 2 필요 경험치, 첫 레벨업 빠르게)'),
-    ('Guardian_Min_Aff', 0.65, R2 + '대장 카피 상성 최소 배율 (0 = 하한 없음)'),
+    ('Guardian_Min_Aff', 0.55, R4 + '0.65 → 0.55 · ' + R2 + '대장 카피 상성 최소 배율 (0 = 하한 없음)'),
     ('Burn_Time', 3, R2 + '8 → 3 (적 화상 시간, 버닝은 Guardian_Burn_Time)'),
     ('Guardian_Burn_Time', 8, R2 + '대장 카피 버닝 지속 시간(초) — Burn_Time 에서 나눔'),
     ('Fire_Base_Burn_Sec', 2.5, R2 + '불 속성 터렛 기본 화상 시간(초, 0 = 끔)'),
@@ -133,11 +134,11 @@ CONFIG = [
     ('Armor_Weaken_Sec', 5, R3 + '4 → 5 · ' + R2 + '찌릿 코일 기본 장갑 약화 시간(초, 0 = 끔)'),
     ('Armor_Weaken_Mul', 0.3, R3 + '0.5 → 0.3 · ' + R2 + '찌릿 코일 장갑 약화 중 적 장갑 x'),
     ('Bolt_Break_Shield', 1, R2 + '1 = 번개 속성 터렛이 맞으면 에너지 보호막이 바로 깨짐 · 0 = 끔'),
-    ('Wheel_Trail_Rate', 11, R3 + '16 → 11 · ' + R2 + '25 → 16 (불바퀴 자국 틱 %ATK)'),
+    ('Wheel_Trail_Rate', 8, R4 + '11 → 8 · ' + R3 + '16 → 11 · ' + R2 + '25 → 16 (불바퀴 자국 틱 %ATK)'),
     # 3차 보정 (요청 사항/밸런스_3차_보정_적용명세.md) 새 값 · 예전 작업의 키
-    ('Guardian_Max_Aff', 1.35, R3 + '대장 카피 상성 최대 배율 (0 = 상한 없음)'),
-    ('Bolt_Shield_Bonus', 0.35, R3 + '번개 속성이 보호막을 깬 그 한 방의 피해 + (0.35 = 35%, 0 = 끔)'),
-    ('Drone_Slime_R', 1.3, R3 + '1.5 → 1.3 (끈끈이 드론 원형 점액 반지름)'),
+    ('Guardian_Max_Aff', 1.6, R4 + '1.35 → 1.6 · ' + R3 + '대장 카피 상성 최대 배율 (0 = 상한 없음)'),
+    ('Bolt_Shield_Bonus', 0.6, R4 + '0.35 → 0.6 · ' + R3 + '번개 속성이 보호막을 깬 그 한 방의 피해 + (0.6 = 60%, 0 = 끔)'),
+    ('Drone_Slime_R', 1.35, R4 + '1.3 → 1.35 · ' + R3 + '1.5 → 1.3 (끈끈이 드론 원형 점액 반지름)'),
     ('Missile_Focus_Mul', 1.8, R3 + '1.3 → 1.8 (단일 집중 유도탄 직격 = (Rate + Rate2) x 이 값)'),
     ('Focus_Aoe_Mul', 0.35, R3 + '0.2 → 0.35 (집중 빔 B 원형 빔 공간 피해 배율)'),
     ('Mini_Vortex_Mul', 0.7, R3 + '0.5 → 0.7 (소용돌이포 A 작은 소용돌이 피해 배율)'),
@@ -146,9 +147,9 @@ CONFIG = [
     ('First_Weak_Card', 1, R + '방안 B: 1 = 첫 레벨업 카드 중 1장은 추천 카운터/약점 터렛 확정 · 0 = 끔'),
     # 기믹 (4.1절)
     ('Gimmick_On', 1, R + '1 = 던전 기믹 켬 · 0 = 끔 (Stage 표 Gimmick)'),
-    ('Gim_Rush_Speed', 1.4, R3 + '1.25 → 1.4 · ' + R + '유성 폭격: 운석 속도 x'),
-    ('Gim_Rush_Crash', 1.75, R3 + '1.25 → 1.75 · ' + R + '유성 폭격: 운석 충돌 피해 x (Crash_Mul 4 x 1.25 = 5배)'),
-    ('Gim_Rush_Swarm', 1.8, R3 + '1.45 → 1.8 · ' + R2 + '1.25 → 1.45 · ' + '유성 폭격: 웨이브 무리 수 x'),
+    ('Gim_Rush_Speed', 1.28, R4 + '1.4 → 1.28 · ' + R3 + '1.25 → 1.4 · ' + R + '유성 폭격: 운석 속도 x'),
+    ('Gim_Rush_Crash', 1.5, R4 + '1.75 → 1.5 · ' + R3 + '1.25 → 1.75 · ' + R + '유성 폭격: 운석 충돌 피해 x (Crash_Mul 4 x 1.5 = 6배)'),
+    ('Gim_Rush_Swarm', 1.55, R4 + '1.8 → 1.55 · ' + R3 + '1.45 → 1.8 · ' + R2 + '1.25 → 1.45 · ' + '유성 폭격: 웨이브 무리 수 x'),
     ('Gim_Regen', 2, R3 + '2.5 → 2 · ' + R2 + '3.5 → 2.5 · ' + '재생 군체: 일반 적 1초 회복 (최대 체력 %)'),
     ('Gim_Regen_Big', 1, R3 + '1.2 → 1 · ' + R2 + '1.8 → 1.2 · ' + '재생 군체: 엘리트 · 보스 1초 회복 (최대 체력 %)'),
     ('Gim_Regen_Burn', 35, R3 + '30 → 35 · ' + R2 + '20 → 30 · ' + '재생 군체: 화상 중인 적이 받는 피해 +% (화상 중엔 회복 없음)'),
@@ -161,7 +162,7 @@ CONFIG = [
     ('Gim_Shield_Stop', 7, R3 + '6 → 7 · ' + R2 + '5 → 6 · ' + '에너지 방벽: 마비 · 빙결 · 번개에 깨지면 다시 안 생기는 시간(초)'),
     ('Gim_Shield_Aura', 1.4, R3 + '1.8 → 1.4 · ' + R + '보호막 위성이 둘레에 보호막을 주는 거리(칸) — 처음 값'),
     ('Gim_Split_Add', 1, R + '분열 증식: 분열하는 적의 분열 수 +'),
-    ('Gim_Split_Chance', 0.15, R3 + '0.2 → 0.15 · ' + R2 + '0.25 → 0.2 · ' + '분열 증식: 일반 적을 잡으면 꼬마 젤리가 나올 확률'),
+    ('Gim_Split_Chance', 0.12, R4 + '0.15 → 0.12 · ' + R3 + '0.2 → 0.15 · ' + R2 + '0.25 → 0.2 · ' + '분열 증식: 일반 적을 잡으면 꼬마 젤리가 나올 확률'),
     ('Gim_Armor_Add', 0.25, R3 + '0.35 → 0.25 · ' + R2 + '0.45 → 0.35 · ' + '중장갑 요새: 모든 적 장갑 +'),
     ('Gim_Armor_Max', 0.6, R3 + '0.7 → 0.6 · ' + R2 + '0.8 → 0.7 · ' + '장갑 상한'),
     ('Gim_Titan_Spawn', 0.65, R + '거대 괴수: 일반 적 나오는 속도 x'),
@@ -185,7 +186,7 @@ ENEMY = [
     dict(Id='shield_bot', Resist='phys', Armor=0.1, Trait='shield,aura'),
     dict(Id='blink_bug', Resist='phys', Trait='blink,dodge:0.3,phase'),
     dict(Id='mirror_cube', Resist='light', Armor=0.1, Trait='dodge:0.4,phase'),
-    dict(Id='bomb_rock', Resist='fire', Hp_Mul=0.85, Trait='crash:1.3'),
+    dict(Id='bomb_rock', Resist='fire', Hp_Mul=0.72, Trait='crash:1.3'),
     dict(Id='frost_mite', Resist='light', Speed=1.55, Trait='chill'),
     dict(Id='shooter_ufo', Resist='grav', Trait='ranged:0.55'),
     dict(Id='lava_slime', Resist='fire', Armor=0.1, Split='lava_mini', Split_N=2),
@@ -194,15 +195,16 @@ ENEMY = [
     dict(Id='frost_emperor', Resist='light', Armor=0.15, Trait='regen:1'),
     dict(Id='mecha_crab', Resist='phys', Armor=0.2, Summon='shield_bot', Trait='shield'),
     dict(Id='ring_wyrm', Resist='bolt', Armor=0.15, Summon='bomb_rock', Trait='dash'),
-    dict(Id='jelly_king', Resist=None, Armor=0.1, Hp_Mul=0.9, Trait=None),
+    dict(Id='jelly_king', Resist=None, Armor=0.1, Hp_Mul=0.8, Trait=None),
     # 12-01 3차 보정
-    dict(Id='pebble', Hp_Mul=0.75),
-    dict(Id='planet', Hp_Mul=1.1),
+    dict(Id='pebble', Hp_Mul=0.6),
+    dict(Id='planet', Hp_Mul=1),
     dict(Id='beetle', Hp_Mul=1.65, Armor=0.25),
     dict(Id='iron', Armor=0.2),
     dict(Id='beetle_steel', Armor=0.35),
     dict(Id='ufo', Trait='phase'),
     dict(Id='sdrone', Trait='phase'),
+    dict(Id='jelly', Resist=None),   # 12-01 4차 보정
     # 용암 젤리가 나뉘는 "소형 불똥" — 꼬마 젤리와 같은 수치 (처음 값), 그림은 용암 젤리를 작게
     dict(Id='lava_mini', Name='꼬마 불똥', Rank='normal', Family='jelly', Art='lava_slime', Move='fast', Speed=1.3, Hp_Mul=0.35, Atk_Mul=0.5, Exp=1,
          Size=0.45, Pivot_Y=0.5, Weak='light', Resist='fire', Armor=0, Crash=0, Split=None, Split_N=0, Summon=None, Trait=None),
@@ -279,7 +281,7 @@ def stage_rows(old):
 
 
 STRINGS = [
-    ('gim_meteor_rush', '유성 폭격'), ('gimd_meteor_rush', '운석이 빠르게 떨어지며 충돌 피해 7배! 물리 관통, 넉백 추천'),
+    ('gim_meteor_rush', '유성 폭격'), ('gimd_meteor_rush', '운석이 빠르게 떨어지며 충돌 피해 6배! 물리 관통, 넉백 추천'),
     ('gim_regen_swarm', '재생 군체'), ('gimd_regen_swarm', '적이 매초 체력을 회복! 불 속성, 화상으로 회복을 막으세요'),
     ('gim_hyper_rush', '초고속 쇄도'), ('gimd_hyper_rush', '적이 매우 빠르게 돌진! 중력 감속, 점액으로 막으세요'),
     ('gim_shield_wall', '에너지 방벽'), ('gimd_shield_wall', '적이 주기적으로 보호막 생성! 번개 마비, 빙결로 깨세요'),
