@@ -65,22 +65,22 @@ namespace EarthDef.EditorTools
                 Check(badCh.Count == 0, $"새 글자가 모두 글꼴에 있음 {string.Join("", badCh)}");
                 // 멀티샷 개편: 남은 발당 감소 카드 없음
                 var pen = Tables.Cards.FindAll(c => c.stats.Exists(s => s.key == "shots" || s.key == "count"));
-                Check(pen.Count == 0 && Tables.CardById["r_shot"].stats.Exists(s => s.key == "followup") && Tables.CardById["h_count"].stats.Exists(s => s.key == "sub_bee"),
+                Check(pen.Count == 0 && Tables.CardById["r_shot"].stats.Exists(s => s.key == "followup") && Tables.CardById["h_bB"].stats.Exists(s => s.key == "sub_bee"),
                       $"멀티샷 → 한 발 더 (남은 발당 감소 카드 {pen.Count})");
             }
 
             // ---------- ② 의견 6개 ----------
             {
                 var g = Tables.TurretById["guardian"];
-                Check(System.Math.Abs(Tables.C("Resist_Mul") - 0.5) < 1e-9 && System.Math.Abs(Tables.C("Multi_Penalty") - 0.3) < 1e-9, "저항 0.5배 · 멀티샷 발당 70%");
+                Check(System.Math.Abs(Tables.C("Resist_Mul") - 0.35) < 1e-9 && System.Math.Abs(Tables.C("Multi_Penalty") - 0.3) < 1e-9, "저항 0.35배(11-30) · 멀티샷 발당 70%");
                 var gi = new TurretInst { row = g, metaLv = 1 }; gi.Recalc(); float c1 = gi.Cooldown;
                 gi.metaLv = 45; float c45 = gi.Cooldown;
-                Check(Mathf.Abs(g.rate - 10f) < 1e-4f && Mathf.Abs(c1 - 0.3f) < 1e-3f && Mathf.Abs(c45 - 0.15f) < 0.006f && Mathf.Abs(g.speed - 20f) < 1e-4f,
+                Check(Mathf.Abs(g.rate - 21f) < 1e-4f && Mathf.Abs(c1 - 0.3f) < 1e-3f && Mathf.Abs(c45 - 0.21f) < 0.006f && Mathf.Abs(g.speed - 20f) < 1e-4f,
                       $"대장 카피 피해 {g.rate}% · 쿨다운 {c1:0.000} → Lv45 {c45:0.000}초 · 탄속 {g.speed}");
                 var ga = Tables.CardById["g_bA"];   // 11-29 6축 선정안: 치명 사격 카드 빠짐 · 폭발탄 10% (총알 피해 1.5배)
                 Check(!Tables.CardById.ContainsKey("g_shot") && System.Math.Abs(ga.stats[0].val - 0.1) < 1e-9, $"폭발탄 {ga.stats[0].val * 100}% (11-29 선정안)");
                 var ri = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; ri.chip = new Dictionary<string, double> { ["cd_sec"] = Tables.ChipById["tc_rail_star"].Val(7) }; ri.Recalc();
-                Check(Tables.TurretById["rail"].pierce == 3 && Tables.ChipById["tc_rail_star"].stat == "cd_sec" && Mathf.Abs(ri.Cooldown - (2.6f - 0.5f)) < 1e-3f,
+                Check(Tables.TurretById["rail"].pierce == 3 && Tables.ChipById["tc_rail_star"].stat == "cd_sec" && Mathf.Abs(ri.Cooldown - (2.5f - 0.5f)) < 1e-3f,
                       $"관통포 기본 관통 3 · 관통포 별 회로 → 쿨다운 -{Tables.ChipById["tc_rail_star"].Val(7)}초 (궁극 {ri.Cooldown:0.00}초)");
                 Check(Tables.Ci("Dome_Skill_Uses") == 1 && Tables.Ci("Dome_Freeze_Boss") == 1 && Mathf.Abs(Tables.Cf("Dome_Freeze_Time") - 2f) < 1e-4f, "돔 빙결: 2초 · 보스도 · 받는 피해 증가 · 한 판 1번");
             }
@@ -162,7 +162,7 @@ namespace EarthDef.EditorTools
                 for (int i = 0; i < 300; i++) fb.Step(Battle.StepSec);
                 Check(!fb.dead && FocusBeam.LastBaseRamp > 0.5f, $"집중 빔: 4초가 지나도 계속 · 피해 점점 +{FocusBeam.LastBaseRamp * 100:0}%");
                 fb.Kill(); tg.dead = true;
-                Check(Tables.TurretById["tesla"].hits == 1 && !Tables.CardById["t_bounce"].stats.Exists(s => s.key == "shots"), "찌릿 코일 기본 1번 튕김 · 전기 체인 튕긴 번개 70%");
+                Check(Tables.TurretById["tesla"].hits == 2 && !Tables.CardById["t_bounce"].stats.Exists(s => s.key == "shots"), "찌릿 코일 기본 2번 튕김(11-30) · 전기 체인 튕긴 번개 70%");
             }
 
             // ---------- 화면: 실제로 쏘는 모습 (실시간 — 빨리 감기 아님) ----------

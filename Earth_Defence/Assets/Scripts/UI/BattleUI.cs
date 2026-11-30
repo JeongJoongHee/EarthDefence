@@ -54,6 +54,12 @@ namespace EarthDef
             expFill = UIKit.Bar(root, Art.Sky, "Exp"); expFill.transform.parent.GetComponent<RectTransform>().TL(150, 212, 780, 44);
             var lvB = UIKit.Panel(root, "pill", "LvBadge"); lvB.color = Art.Purple; lvB.rectTransform.TL(34, 180, 108, 108);
             lvT = UIKit.Label(lvB.transform, "", 34); lvT.rectTransform.Fill(0, 6, 0, 0);
+            // 11-30 던전 기믹 1줄 (경험치 막대 아래) — 복합이면 이름만, 자세한 글은 일시정지 창
+            if (b.mode == "stage" && b.lab == null && stRow != null && stRow.gimmicks != null && stRow.gimmicks.Length > 0)
+            {
+                var gl = UIKit.Label(root, "", 24, Art.Hex("#ffd9a8"), TextAnchor.MiddleCenter); gl.name = "Gimmick"; gl.rectTransform.TL(160, 254, 760, 40);
+                UIKit.Fit(gl, stRow.gimmicks.Length > 1 ? stRow.GimmickName : L.T("gim_" + stRow.gimmicks[0]) + " - " + stRow.GimmickText(0), 24);
+            }
             var sp = UIKit.Btn(root, "btn_cream", null, 34, ToggleSpeed, "Speed"); ((RectTransform)sp.transform).TL(948, 192, 104, 84);
             speedT = UIKit.Label(sp.transform, SpeedText(b.speed), 30, Art.Ink, TextAnchor.MiddleCenter, false); speedT.rectTransform.Fill(0, 8, 0, 0);
             if (Battle.SkillOn && b.lab == null)
@@ -105,8 +111,11 @@ namespace EarthDef
                     var dot = UIKit.Img(mid, Art.Fx("dot"), "Wave"); dot.raycastTarget = false; dot.color = Art.Cream;
                     dot.rectTransform.Place(0, 1, new Vector2(routeX0 + routeW * w / end, -y), new Vector2(22, 22), new Vector2(0.5f, 0.5f));
                 }
-                var cr = UIKit.Img(mid, Art.Icon("crown"), "EliteMark"); cr.raycastTarget = false;
-                cr.rectTransform.Place(0, 1, new Vector2(routeX0 + routeW * Tables.Cf("Mid_Boss_Time", 120) / end, -y), new Vector2(40, 40), new Vector2(0.5f, 0.5f));
+                foreach (float et in b.EliteTimes)      // 11-30 거대 괴수 강림 = 왕관 3개
+                {
+                    var cr = UIKit.Img(mid, Art.Icon("crown"), "EliteMark"); cr.raycastTarget = false;
+                    cr.rectTransform.Place(0, 1, new Vector2(routeX0 + routeW * et / end, -y), new Vector2(40, 40), new Vector2(0.5f, 0.5f));
+                }
             }
             var pl = UIKit.Img(mid, Art.Fx("dot"), "BossPlanet"); pl.raycastTarget = false; pl.color = Art.Hex("#f6a2b6");
             pl.rectTransform.Place(0, 1, new Vector2(routeX0 + routeW + 34, -y), new Vector2(54, 54), new Vector2(0.5f, 0.5f));
@@ -306,10 +315,12 @@ namespace EarthDef
             var rb = p.Btn(b.CanRefresh ? "btn_orange" : "btn_gray", null, 0, 100, 420, () =>
             {
                 if (!b.CanRefresh) return;
+                if (b.run.refreshFree > 0) { b.Refresh(); return; }      // 11-30 방안 B: 무료 새로고침 먼저 (광고 없음)
                 Ads.Show(ok => { if (ok) b.Refresh(); });
             });
-            var ad = UIKit.Img(rb.transform, Art.Icon("ad"), "Ad"); ad.rectTransform.Place(0, 0.5f, new Vector2(30, 6), new Vector2(76, 76), new Vector2(0, 0.5f));
-            var rl = UIKit.Label(rb.transform, L.T("refresh"), 44); rl.rectTransform.Fill(90, 14, 10, 4);
+            bool freeR = b.run.refreshFree > 0;
+            var ad = UIKit.Img(rb.transform, Art.Icon("ad"), "Ad"); ad.enabled = !freeR; ad.rectTransform.Place(0, 0.5f, new Vector2(30, 6), new Vector2(76, 76), new Vector2(0, 0.5f));
+            var rl = UIKit.Label(rb.transform, L.T(freeR ? "refresh_free" : "refresh"), 44); rl.rectTransform.Fill(freeR ? 10 : 90, 14, 10, 4);
             int max = Tables.Ci("Refresh_Ad", 1) + Tables.Ci("Refresh_Free", 0);
             var note = UIKit.Label(w, L.F("refresh_ad", b.run.refreshAd + b.run.refreshFree, max) + (Ads.DraftNote ? "  " + L.T("refresh_draft") : ""), 26, Art.Soft, TextAnchor.MiddleCenter, false);
             note.rectTransform.Place(0.5f, 0, new Vector2(0, 50), new Vector2(940, 40), new Vector2(0.5f, 0.5f));
@@ -399,7 +410,14 @@ namespace EarthDef
         {
             if (b.st != Battle.St.Play) return;
             b.Pause(true);
-            var p = Popup.Make(L.T("pause"), 760, 520, () => b.Pause(false));
+            // 11-30 던전 기믹 글 (있으면 창을 조금 크게)
+            var gs = b.mode == "stage" && b.stage?.gimmicks != null ? b.stage.gimmicks : new string[0];
+            var p = Popup.Make(L.T("pause"), 860, 520 + gs.Length * 110, () => b.Pause(false));
+            for (int i = 0; i < gs.Length; i++)
+            {
+                p.Text(L.T("gim_" + gs[i]), 118 + i * 110, 34, Art.Hex("#b0432f"), 44);
+                var gt = p.Text("", 164 + i * 110, 26, Art.Ink, 44); UIKit.Fit(gt, b.stage.GimmickText(i), 26);
+            }
             p.Btn("btn_green", L.T("resume"), 0, 250, 460, () => p.Close());
             p.Btn("btn_red", L.T("give_up"), 0, 100, 460, () => { p.Close(false); b.End(false); });
         }

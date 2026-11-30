@@ -49,13 +49,12 @@ namespace EarthDef.EditorTools
                 for (int s = 1; s <= 100; s++)
                 {
                     var st = Tables.Stage(s); int ch = World.ChapterOf(s);
-                    if (ch == 1 && st.boss != "planet" && st.boss != "queen") bossOk = false;
+                    if (s > 10 && ch == 1 && st.boss != "planet" && st.boss != "queen") bossOk = false;      // 11-30 명세 4.2: 1~10 은 새 보스 · 새 적도 나옴
                     if (ch >= 2 && st.boss != chBoss[ch]) bossOk = false;
                     foreach (var e in st.enemies) { seen.Add(e); if (!Tables.Enemies.ContainsKey(e)) bossOk = false; }
                     seenEl.Add(st.elite);
-                    if (ch == 1) foreach (var e in st.enemies) if (System.Array.IndexOf(ExNormal, e) >= 0) bossOk = false;
                 }
-                Check(bossOk, "스테이지 1~20 = 예전 보스 · 21~40 서리 수정왕 · 41~60 집게 요새 게 · 61~80 토성 고리룡 · 81~100 대왕 젤리 황제 · 1~20 엔 새 적 없음");
+                Check(bossOk, "스테이지 11~20 = 예전 보스 · 21~40 서리 수정왕 · 41~60 집게 요새 게 · 61~80 토성 고리룡 · 81~100 대왕 젤리 황제");
                 bool allNormal = true; foreach (var id in ExNormal) if (!seen.Contains(id)) allNormal = false;
                 bool allElite = true; foreach (var id in ExElite) if (!seenEl.Contains(id)) allElite = false;
                 Check(allNormal && allElite, "새 일반 8종 · 엘리트 4종이 모두 어느 스테이지엔가 나옴");

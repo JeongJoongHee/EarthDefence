@@ -1,5 +1,15 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-11-30 밤 — 밸런스 리밸런싱 명세 반영 · 실측 불합격)
+- 요청 = "밸런스 검증 문서 올렸어 이거 참고해서 데이터 수정해줘" = `밸런스_검증_및_리밸런싱_기획명세.html` (Antigravity, 키 earthdef-bal-rework-1130, 결정: 방안 B · 추천대로 · 제안대로 · 채택 · 채택). 보고 = **`밸런스_리밸런싱_반영_결과.html`** (키 earthdef-rework2-1130, 캡처 `캡쳐본 모음/리밸런싱_1130/`) — 확인 칸 5개(rw-next · rw-story · rw-burn · rw-ui · rw-interp).
+- **명세 값 그대로 넣었고, 그대로는 스테이지 2~5 · 8~10 · 12~15 · 18~20 을 카운터로도 못 깸 (대부분 18~35초 패배)** — 원인: 판 시작은 대장 카피 혼자(초당 70% x 비약점 0.65)인데 일반 적 체력이 너무 큼. 값은 임의로 안 바꿈 → 사용자 결정(rw-next: ① Gemini 2차 명세 추천 ② 임시 가정 B ③ 되돌리기) 대기. **이 상태로 AAB 굽지 말 것.**
+- 표 = `tools/rework1130_tables.py` (Turret · Turret_Level · Card · Config · Enemy 새 칸 Trait · Stage 새 칸 Resist/Gimmick/Gimmick_Desc/Counter · String). 이 뒤로 balance2_apply · expansion_tables · balance2_tables · card6_tables 를 다시 돌리면 되돌아감. `fix9_tables.upsert` 가 빈 칸을 못 덮던 결함 고침(카드 숨은 수치의 원인).
+- 코드: 새 `Game/Gimmick.cs` (Battle.Gim · Affinity · GimAmp · EliteTimes · SplitKill · FirstWeak / Enemy partial 재생 · 보호막 · 점멸 · 회피 · 돌진 · 정찰선 · 서리) · Run.MetaMul(Dmg_Bracket) · Run.EnsureCounter · TeslaBolt 과부하 · Lobby.RefreshDungeon(스테이지 칸 +124/180) · BattleUI 기믹 1줄/일시정지/왕관 3 · 무료 새로고침. 끄기 스위치: Gimmick_On 0 · Dmg_Bracket 0 · First_Weak_Card 0 · Refresh_Free 0 · Non_Weak_Mul 1.
+- 측정: `mode=rework` (Editor/PlayTestRework.cs ReworkMeasure — args.txt probe=스테이지들 · probeN · set=Config 덮어쓰기, 20스테이지 6판씩 약 1~2분) → Logs/Bal/rework_<label>.json · 터렛 측정에 장면 one(허수아비 하나) 추가. 보고서 = `tools/report_rework.py "<시험 한 줄>"`.
+- 찾은 것(안 고침): Config Burn_Time 을 버닝(8초)과 적 화상이 같이 씀 · 스토리 46편이 옛 약점을 말함.
+- 시험: 새 `PlayTest.RunRework` 34 · 기본 · 카드 6축 · R12 · 시험장 · 발사체 · 확장 · 3차 · 9 · 10 · 11 · Open · Closed · MountFx 오류 0 (옛 값 검사 줄은 새 명세로).
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_리밸런싱_반영_결과.html` → rw-next 대로 ② 2차 명세가 오면 rework1130_tables.py 값을 고쳐 다시 돌림 + 표 변환(TableConverter.RunBatch) + mode=rework 다시 측정 ③ 아래 메모 순서.
+
 ## ▶ 재개 메모 [Claude] (2026-11-30 — 발사체 v2 16종 반영)
 - 요청 = 아래 [Antigravity] 메모 + `요청 사항/발사체_v2/README_ClaudeCode_적용명세.md` 대로 반영 · 시험 · 캡처. 보고 = **`발사체_v2_반영_결과.html`** (키 earthdef-proj2-1130, 전·뒤 캡처 `캡쳐본 모음/발사체_v2/`) — 확인 칸 5개(p2-look · p2-ap · p2-slime · p2-mirror · p2-vortex).
 - 반영: `Art/Fx/` 교체 13 + 새 3 (cannonball_ap · slime_pool · mirror_drone) · 코드 4곳 명세대로 (Art.ShotPivot · Attacks ShotColor/exhaust · TurretUnit 철갑 그림 · Attacks29 점액/거울 · Attacks2 소용돌이 덧칠 뺌).

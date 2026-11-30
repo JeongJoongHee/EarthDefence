@@ -46,8 +46,10 @@ namespace EarthDef
 
         // ---------- 수치 (카드 · 터렛 레벨 반영) ----------
         public TurretLvRow Lv => Tables.Lv(metaLv);
-        /// <summary>일반 브래킷: 터렛 레벨 피해 + 카드 피해%</summary>
-        public double Ordinary => Lv.dmgBonus + S("dmg") / 100.0;
+        /// <summary>일반 브래킷: 카드 피해% (11-30: 터렛 레벨 피해는 MetaMul 로 따로 곱함 — Dmg_Bracket 0 이면 예전처럼 여기에 더함)</summary>
+        public double Ordinary => (Tables.Ci("Dmg_Bracket", 1) == 1 ? 0 : Lv.dmgBonus) + S("dmg") / 100.0;
+        /// <summary>11-30 곱연산 분리: 터렛 레벨 피해 배율</summary>
+        public double MetaMul => Tables.Ci("Dmg_Bracket", 1) == 1 ? 1 + Lv.dmgBonus : 1;
         /// <summary>탄 +1 카드의 발당 감소 (곱)</summary>
         public double Penalty => Math.Pow(1 - Tables.C("Multi_Penalty"), shotsCards);
         /// <summary>쿨다운 = 표 x 터렛 레벨 / (1 + 공속%) - 회로 초 단축. 11-22: 대장 카피는 레벨 단축을 Guardian_Cd_Lv_Scale 배(0.3초 → 최대 0.15초)
@@ -211,6 +213,20 @@ namespace EarthDef
                 if (up != null) got[got.Count - 1] = up;
             }
             return got;
+        }
+
+        /// <summary>11-30 방안 B: 카드 중 1장을 추천 카운터(Stage 표 Counter 순서) · 없으면 약점 속성 새 터렛으로 — 이미 있으면 그대로</summary>
+        public bool EnsureCounter(List<CardRow> got, StageRow st)
+        {
+            if (got.Count == 0 || st == null) return false;
+            bool Fits(CardRow c) => c.kind == "new" && Tables.TurretById.TryGetValue(c.turret, out var r) && (r.elem == st.weak || (st.counter != null && Array.IndexOf(st.counter, c.turret) >= 0));
+            if (got.Exists(Fits)) return true;
+            CardRow pick = null;
+            if (st.counter != null) foreach (var id in st.counter) if (Tables.CardById.TryGetValue("new_" + id, out var c) && Eligible(c)) { pick = c; break; }
+            if (pick == null) foreach (var c in Tables.Cards) if (Fits(c) && Eligible(c)) { pick = c; break; }
+            if (pick == null) return false;
+            got[rnd.Next(got.Count)] = pick;
+            return true;
         }
 
         /// <summary>카드 고르기 → 터렛 추가 · 별 · 단계 · 수치</summary>

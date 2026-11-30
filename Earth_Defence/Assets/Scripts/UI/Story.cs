@@ -94,6 +94,8 @@ namespace EarthDef
                 UIKit.Label(card.transform, L.T("battle_weak"), 34, Art.Brown, TextAnchor.MiddleRight, false).rectTransform.TL(140, 206, 220, 70);
                 UIKit.ElemTag(card.transform, st.weak, 380, 206, 170, 70, 34);
             }
+            if (st.gimmicks != null && st.gimmicks.Length > 0)      // 11-30 던전 기믹 이름
+                UIKit.Label(card.transform, st.GimmickName, 30, Art.Hex("#b0432f"), TextAnchor.UpperCenter, false).rectTransform.TL(0, 168, 820, 40);
             if (!string.IsNullOrEmpty(st.boss) && Tables.Enemies.TryGetValue(st.boss, out var b))
             {
                 var bi = UIKit.Img(card.transform, Art.Enemy(b), "Boss"); bi.preserveAspect = true; bi.raycastTarget = false;

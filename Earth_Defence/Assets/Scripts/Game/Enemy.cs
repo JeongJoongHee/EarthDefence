@@ -9,7 +9,7 @@ namespace EarthDef
     /// 움직임(Move): fall 곧게 · zigzag 흔들며 · fast 빠르게 · walk 천천히 · hover 좌우로 크게 · boss 느리게 + 부하 부르기.
     /// 상태이상: 둔화 · 마비 · 화상 · 취약. 맞으면 흰 실루엣이 잠깐 번쩍.
     /// </summary>
-    public class Enemy : MonoBehaviour
+    public partial class Enemy : MonoBehaviour
     {
         public EnemyRow row;
         public double hp, maxHp, atk;
@@ -62,11 +62,11 @@ namespace EarthDef
         public double shred; float shredT;
         /// <summary>자기장 보호막 분쇄: 장갑을 없앰 (이 적은 끝까지)</summary>
         public bool armorOff;
-        public float Armor => armorOff ? 0f : row.armor;
+        public float Armor => armorOff ? 0f : ArmorNow;      // 11-30 중장갑 요새 + (Gimmick.cs)
         /// <summary>벌집 집중 마킹 페로몬: 벌에 맞은 횟수 · 표식</summary>
         public int beeHits; public bool pheromone;
         public void Shred(double amt, float time) { shred = System.Math.Max(shred, amt); shredT = Mathf.Max(shredT, time); }
-        public void StripArmor() { if (armorOff || row.armor <= 0) return; armorOff = true; ArmorStrips++; Fx.Ring(Pos, Mathf.Max(0.45f, radius * 1.3f), Art.Hex("#ffe27a")); }
+        public void StripArmor() { if (armorOff || Armor <= 0) return; armorOff = true; ArmorStrips++; Fx.Ring(Pos, Mathf.Max(0.45f, radius * 1.3f), Art.Hex("#ffe27a")); }
         public static int ArmorStrips;   // 시험용
         /// <summary>둔화를 쌓지 않고 이 값까지만 (점액 · 빛의 밧줄)</summary>
         public void HoldSlow(float amt, float time)
@@ -148,6 +148,8 @@ namespace EarthDef
             }
             if (flash > 0) { flash -= dt; white.color = new Color(1, 1, 1, Mathf.Clamp01(flash / 0.1f) * 0.85f); }
 
+            GimStep(dt);       // 11-30 던전 · 고유 기믹 (재생 · 보호막 · 점멸 · 돌진)
+
             // 밸런스 2차 보스 패턴: 체력이 Boss_Rage_At(50%) 아래로 처음 내려가면 화냄 — 부하를 한꺼번에 부르고 잠깐 돌진 (대장 카피를 옮겨 막는 순간)
             if (row.IsBoss && !raged && hp < maxHp * Tables.C("Boss_Rage_At", 0) && Battle.I)
             {
@@ -176,10 +178,11 @@ namespace EarthDef
                 return;
             }
             if (Paralyzed || hold) return;
+            if (RangedStep(dt)) return;      // 11-30 레이저 정찰선
 
             // 11-18: 사령탑까지 오는 길이 예전(화면 높이)보다 짧아 Enemy_Speed_Mul 로 맞춤 (밸런스 3차 측정에서 다시)
             // 9차 "하단에서 상단으로 공격하는 방식으로 복구": 세로 전장은 길이 예전 그대로 → Enemy_Speed_Mul_V (1 = 예전 빠르기)
-            float spd = row.speed * (World.V ? Tables.Cf("Enemy_Speed_Mul_V", 1f) : Tables.Cf("Enemy_Speed_Mul", 1f)) * (1 - slow) * (rageT > 0 ? Tables.Cf("Boss_Rage_Speed", 2.5f) : 1f);
+            float spd = row.speed * (World.V ? Tables.Cf("Enemy_Speed_Mul_V", 1f) : Tables.Cf("Enemy_Speed_Mul", 1f)) * (1 - slow) * (rageT > 0 ? Tables.Cf("Boss_Rage_Speed", 2.5f) : 1f) * GimSpeed;
             basePos += dir * spd * dt;
             switch (row.move)
             {
@@ -196,8 +199,8 @@ namespace EarthDef
             pos = p; transform.position = p;
             if (AtLine(p))
             {
-                if (row.crash) { Battle.I?.HurtBase(atk * Tables.C("Crash_Mul", 3), Pos, this); Fx.Burst(Pos, 0.6f * size); dead = true; return; }
-                atShield = true; hitT = 0.3f;
+                if (row.crash) { Battle.I?.HurtBase(atk * CrashK, Pos, this); Fx.Burst(Pos, 0.6f * size); dead = true; return; }
+                atShield = true; hitT = 0.3f; ChillStep();
             }
         }
 
@@ -215,6 +218,7 @@ namespace EarthDef
         public bool Damage(double d)
         {
             if (dead) return false;
+            d = Absorb(d);      // 11-30 에너지 보호막이 먼저
             hp -= d;
             flash = 0.1f;
             if (hp <= 0) { hp = 0; dead = true; return true; }
@@ -228,6 +232,7 @@ namespace EarthDef
         }
         public void Paralyze(float time, bool evenBoss = false)
         {
+            BreakShield();      // 11-30: 마비 · 빙결이면 보호막이 깨짐 (보스도)
             if (row.IsBoss && !evenBoss) return;      // 보스는 마비 안 됨 (기획서 6-2) — 11-22 돔 빙결(Dome_Freeze_Boss 1)만 보스도
             para = Mathf.Max(para, time);
         }
@@ -236,7 +241,7 @@ namespace EarthDef
         /// <summary>밀어내기 (쾅쾅 대포 · 기뢰 충격파 · 충격 미사일): 온 길로 d 칸 되돌림(11-18: 예전 = 위로). 보스는 안 밀림 · 중간 보스는 30%만</summary>
         public void Knock(float d)
         {
-            if (row.IsBoss || d <= 0 || dead) return;
+            if (row.IsBoss || d <= 0 || dead || CcImmune) return;
             if (row.IsElite) d *= 0.3f;
             Knocks++;
             var b = basePos - dir * d;
@@ -248,7 +253,7 @@ namespace EarthDef
         /// <summary>끌어당김 (장판 · 소용돌이)</summary>
         public void Pull(Vector2 to, float amt)
         {
-            if (row.IsBoss) return;
+            if (row.IsBoss || CcImmune) return;
             var np = Vector2.MoveTowards(pos, to, amt);
             basePos += np - pos; pos = np;
             transform.position = pos;

@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+"""11-30 「밸런스_검증_및_리밸런싱_기획명세.html」(Antigravity, 키 earthdef-bal-rework-1130) 게임 반영 — 표 쪽
+ 사용자 결정: 방안 B(첫 레벨업 약점 보장 + 무료 새로고침 1) · 곱연산 분리 추천대로 · 스테이지 1 제안대로 · 타워/카드 채택 · 상성/기믹 채택
+ 문서에 숫자 · 배치가 없는 것은 처음 값 (주석 "처음 값" — Gemini 검토용, 보고서에 적음)
+사용: PYTHONUTF8=1 python tools/rework1130_tables.py   (다시 돌려도 같은 값 — Id 기준으로 덮어씀) → 표 변환 TableConverter.RunBatch
+주의: 이 뒤로 balance2_apply.py(Hp_Mul) · expansion_tables.py · balance2_tables.py · card6_tables.py 를 다시 돌리면 이 값이 되돌아감"""
+import os, sys, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from phase2_tables import TB, ensure_col
+from fix9_tables import upsert
+from openpyxl import load_workbook
+
+BAD = set('…·—×→∞◀▶')
+
+# ------------------------------------------------------------------ Turret (2.1절)
+TURRET = [
+    dict(Id='guardian', Rate=21),
+    dict(Id='rail', Rate=300, Cooldown=2.5),
+    dict(Id='laser', Rate=58, Cooldown=5.5, Radius=0.35),
+    dict(Id='drone', Rate=26, Cooldown=9.5, Duration=9.5),
+    dict(Id='hive', Rate=72, Cooldown=11, Speed=7.5),
+    dict(Id='missile', Rate=300, Rate2=240, Cooldown=4.3, Radius=1.05, Speed=9.5),
+    dict(Id='bolt', Rate=180, Cooldown=7.8, Radius=0.42),
+    dict(Id='cannon', Rate=310, Rate2=230, Cooldown=4.1, Range=9.5, Radius=1.15, Knock=1.1),
+    dict(Id='focus', Rate=36),
+    dict(Id='vortex', Rate=62, Cooldown=6.2, Duration=2.2, Range=8.5, Radius=1.05),
+    dict(Id='wheel', Rate=52, Cooldown=9.5, Hits=65, Duration=14, Speed=4.8, Info='벽과 방어막에 튕기며 굴러다니는 불바퀴를 굴려요. 적을 65번 맞히면 사라져요.'),
+    dict(Id='tesla', Rate=260, Cooldown=5.2, Hits=2, Duration=0.8, Radius=0.9, Desc='충전한 번개가 두 번 튕기며 폭발',
+         Info='충전한 번개를 쏴요. 번개는 다른 적에게 두 번 튀고, 맞은 자리마다 폭발해요. 보스 혼자 있으면 한 번 더 내리쳐요.'),
+]
+
+
+def turret_lv(lv):
+    return round(0.06 * (lv - 1), 2), (1.0 if lv < 10 else 0.94 if lv < 20 else 0.88 if lv < 30 else 0.82 if lv < 40 else 0.76)
+
+
+# ------------------------------------------------------------------ Card (2.3절)
+def ce(id, name=None, desc=None, mx=None, *stats):
+    d = dict(Id=id)
+    if name: d['Name'] = name
+    if desc: d['Desc'] = desc
+    if mx: d['Max'] = mx
+    for i in range(3):
+        k, v = stats[i] if i < len(stats) else (None, None)
+        d['Stat%d' % (i + 1)] = k; d['Val%d' % (i + 1)] = v
+    return d
+
+
+CARD = [
+    # A. 버그 · 중복 10건
+    ce('b_cd', None, None, 2, ('cd', 20)),
+    ce('l_cB2', None, '레이저 피해 +50%, 쏘는 시간 +25%', None, ('dmg', 50), ('dur', 25)),
+    ce('h_cA1', None, '추가 피해 +25% (총 50%), 벌에 맞은 적 둔화 20%', None, ('sting', 25), ('slow', 20)),
+    ce('c_cB1', None, '사거리 +35%, 적 장갑 35% 무시', None, ('range', 35), ('armor_pen', 35)),
+    ce('c_cB2', None, '치명 확률 +30%, 치명 피해 +50%', None, ('crit', 30), ('crit_dmg', 50)),
+    ce('t_cA1', None, None, None, ('mini_bolt', 0.15)),
+    ce('h_count', '벌 군집 지속', '벌 공격 횟수 +2, 공격 속도 +10%', 2, ('hits', 2), ('cd', 10)),
+    ce('h_bB', None, '출격마다 작은 벌 2마리 더 (기본 벌의 60% 피해)', None, ('sub_bee', 2)),
+    ce('d_sub', '점액 확산', '원형 점액 크기 +25%', 2, ('area', 25)),
+    ce('d_bB', None, '출격마다 보조 원형 점액 2개 더', None, ('sub_slime', 2)),
+    # B. 수치 조정
+    ce('d_acid', None, '점액 안 적에게 틱마다 공격력 14% 피해', None, ('slime_dmg', 14)),
+    ce('r_skewer', None, '한 발로 4마리 이상 꿰뚫으면 장전 쿨타임 40% 돌려받음', None, ('skewer', 0.4)),
+    ce('r_accel', None, '적을 1마리 꿰뚫을 때마다 포탄 피해 +15%', None, ('pierce_ramp', 15)),
+    ce('f_bA', None, '한 적에 오래 붙을수록 빔 피해 최대 +120%', None, ('focus_ramp', 120)),
+    ce('f_cA2', None, '누적 최대 +130% 더 (최대 +250%)', None, ('focus_ramp', 130)),
+    ce('f_melt', None, '5초 넘게 붙으면 피해 1.75배, 처치하면 3초 과열', None, ('meltdown', 1)),
+    ce('v_crush', None, '소용돌이 안 적 1마리마다 안의 적 모두 피해 +10%', None, ('crush', 10)),
+    ce('g_shotgun', None, '사거리 0.45배, 쿨타임 3배 대신 부채꼴 산탄 9발', None, ('shotgun', 1)),
+    ce('c_bB', None, '느리게 쏘는 작은 빨간 포탄, 폭발 대신 직격 피해 2.4배', None, ('ap_shell', 1)),
+]
+
+# ------------------------------------------------------------------ Config (3.1절 · 5.1절 · 기믹)
+R = '11-30 리밸런싱: '
+CONFIG = [
+    ('Early_Stage_N', 0, R + '10 → 0 (초저난이도 구간 폐지)'),
+    ('Early_HP_Mul', 1, R + '0.03 → 1'),
+    ('Mon_HP_Base', 210, R + '1000 → 210 (스테이지 1 적 체력 기준, Early 구간 없앰)'),
+    ('Mon_HP_Growth', 1.085, R + '1.02 → 1.085'),
+    ('Mon_Atk_Base', 42, R + '30 → 42'),
+    ('Mon_Atk_Growth', 1.045, R + '1.035 → 1.045'),
+    ('Crash_Mul', 4, R + '3 → 4 (운석 자폭 공격력 x)'),
+    ('Elite_HP_Mul', 28, R + '30 → 28'),
+    ('Boss_HP_Mul', 100, R + '100 유지'),
+    ('Boss_Atk_Mul', 4.5, R + '4 → 4.5'),
+    ('Run_HP_Ramp', 2.5, R + '3 → 2.5'),
+    ('Ten_Stage_HP_Mul', 1.15, R + '0.8 → 1.15 (10의 배수 = 관문)'),
+    ('Chapter_Step_Atk', 1.15, R + '1.2 → 1.15'),
+    ('Weak_Mul', 2.2, R + '2 → 2.2 (상성 3단계)'),
+    ('Non_Weak_Mul', 0.65, R + '새 값 — 스테이지 약점이 있을 때 약점 · 저항이 아닌 속성 피해 x (1 = 예전)'),
+    ('Resist_Mul', 0.35, R + '0.5 → 0.35'),
+    ('Spawn_Rate_Start', 1.35, R + '1.2 → 1.35'),
+    ('Spawn_Rate_End', 3.5, R + '3.2 → 3.5'),
+    ('Focus_Hold_Max', 7, R + '8 → 7'),
+    ('Focus_Base_Ramp_Max', 1.2, R + '1.5 → 1.2'),
+    ('Guardian_Cd_Lv_Scale', 1.25, R + '1.6667 → 1.25 (Lv45 쿨 x0.70)'),
+    ('Cannon_AP_Mul', 2.4, R + '3 → 2.4'),
+    ('Cannon_AP_Cd', 1.35, R + '1.4 → 1.35'),
+    ('Wasp_Mul', 8.5, R + '8 → 8.5'),
+    ('Wasp_Blast', 0.5, R + '0.4 → 0.5'),
+    ('Shotgun_Pellets', 9, R + '10 → 9'),
+    ('Shotgun_Range_Mul', 0.45, R + '1/3 → 0.45'),
+    ('Charge_Mul', 3.2, R + '5 → 3.2'),
+    ('Melt_Mul', 1.75, R + '2 → 1.75'),
+    ('Dmg_Bracket', 1, R + '1 = 터렛 레벨 피해를 카드 피해와 따로 곱함 · 0 = 예전처럼 더함'),
+    ('Tesla_Overload', 0.7, R + '찌릿 코일: 보스 혼자면 한 번 더 내리치는 과부하 낙뢰 배율 (0 = 끔)'),
+    # 방안 B
+    ('Refresh_Free', 1, R + '0 → 1 (방안 B: 판마다 무료 새로고침)'),
+    ('First_Weak_Card', 1, R + '방안 B: 1 = 첫 레벨업 카드 중 1장은 추천 카운터/약점 터렛 확정 · 0 = 끔'),
+    # 기믹 (4.1절)
+    ('Gimmick_On', 1, R + '1 = 던전 기믹 켬 · 0 = 끔 (Stage 표 Gimmick)'),
+    ('Gim_Rush_Speed', 1.25, R + '유성 폭격: 운석 속도 x'),
+    ('Gim_Rush_Crash', 1.25, R + '유성 폭격: 운석 충돌 피해 x (Crash_Mul 4 x 1.25 = 5배)'),
+    ('Gim_Rush_Swarm', 1.25, R + '유성 폭격: 웨이브 무리 수 x'),
+    ('Gim_Regen', 3.5, R + '재생 군체: 일반 적 1초 회복 (최대 체력 %)'),
+    ('Gim_Regen_Big', 1.8, R + '재생 군체: 엘리트 · 보스 1초 회복 (최대 체력 %)'),
+    ('Gim_Regen_Burn', 20, R + '재생 군체: 화상 중인 적이 받는 피해 +% (화상 중엔 회복 없음)'),
+    ('Gim_Hyper_Speed', 1.55, R + '초고속 쇄도: 적 속도 x'),
+    ('Gim_Hyper_Swarm', 1.4, R + '초고속 쇄도: 웨이브 무리 수 x'),
+    ('Gim_Hyper_Slow', 0.3, R + '초고속 쇄도: 둔화가 이 이상이면 과부하'),
+    ('Gim_Hyper_Amp', 35, R + '초고속 쇄도: 과부하 때 받는 피해 +%'),
+    ('Gim_Shield_Gap', 8, R + '에너지 방벽: 보호막이 생기는 간격(초)'),
+    ('Gim_Shield_Pct', 25, R + '에너지 방벽: 보호막 = 최대 체력 %'),
+    ('Gim_Shield_Stop', 5, R + '에너지 방벽: 마비 · 빙결에 깨지면 다시 안 생기는 시간(초)'),
+    ('Gim_Shield_Aura', 1.8, R + '보호막 위성이 둘레에 보호막을 주는 거리(칸) — 처음 값'),
+    ('Gim_Split_Add', 1, R + '분열 증식: 분열하는 적의 분열 수 +'),
+    ('Gim_Split_Chance', 0.25, R + '분열 증식: 일반 적을 잡으면 꼬마 젤리가 나올 확률'),
+    ('Gim_Armor_Add', 0.45, R + '중장갑 요새: 모든 적 장갑 +'),
+    ('Gim_Armor_Max', 0.8, R + '장갑 상한'),
+    ('Gim_Titan_Spawn', 0.65, R + '거대 괴수: 일반 적 나오는 속도 x'),
+    ('Gim_Titan_T1', 60, R + '거대 괴수: 엘리트 1번째 시각(초)'),
+    ('Gim_Titan_T2', 120, R + '거대 괴수: 엘리트 2번째'),
+    ('Gim_Titan_T3', 165, R + '거대 괴수: 엘리트 3번째'),
+    ('Gim_Titan_Boss_HP', 1.35, R + '거대 괴수: 보스 체력 x'),
+    ('Gim_Blink_Gap', 6, R + '광학 점멸: 순간이동 간격(초)'),
+    ('Gim_Blink_Dist', 1.5, R + '광학 점멸: 앞으로 순간이동하는 거리(칸)'),
+    ('Gim_Dodge', 0.4, R + '광학 점멸: 직선 탄 회피 확률'),
+    ('Enemy_Chill_Sec', 1, R + '서리 진드기 · 빙하 골렘: 방어막에 닿을 때 가장 가까운 터렛 쿨 +초 (적 하나에 한 번)'),
+    ('Ranged_Dist', 2.5, R + '레이저 정찰선: 방어막 앞 이 거리에서 멈춰 사격(칸) — 처음 값'),
+    ('Dash_Gap', 8, R + '토성 고리룡 돌진 간격(초) — 처음 값'),
+    ('Dash_Time', 1.2, R + '토성 고리룡 돌진 시간(초) — 처음 값'),
+    ('Dash_Speed', 2.5, R + '토성 고리룡 돌진 속도 x — 처음 값'),
+]
+
+# ------------------------------------------------------------------ Enemy (4.3절) — Trait 칸: 쉼표로 여러 개, 값은 ":" 뒤
+ENEMY = [
+    dict(Id='heal_jelly', Resist='grav', Trait='regen:3.5'),
+    dict(Id='shield_bot', Resist='phys', Armor=0.1, Trait='shield,aura'),
+    dict(Id='blink_bug', Resist='phys', Trait='blink,dodge:0.3,phase'),
+    dict(Id='mirror_cube', Resist='light', Armor=0.1, Trait='dodge:0.4,phase'),
+    dict(Id='bomb_rock', Resist='fire', Trait='crash:1.3'),
+    dict(Id='frost_mite', Resist='light', Speed=1.55, Trait='chill'),
+    dict(Id='shooter_ufo', Resist='grav', Trait='ranged:0.8'),
+    dict(Id='lava_slime', Resist='fire', Armor=0.1, Split='lava_mini', Split_N=2),
+    dict(Id='cryo_golem', Resist='light', Armor=0.45, Trait='chill'),
+    dict(Id='prism_core', Resist='light', Armor=0.1, Trait='dodge:0.4'),
+    dict(Id='frost_emperor', Resist='light', Armor=0.15, Trait='regen:1.5'),
+    dict(Id='mecha_crab', Resist='phys', Armor=0.35, Summon='shield_bot', Trait='shield'),
+    dict(Id='ring_wyrm', Resist='bolt', Armor=0.15, Summon='bomb_rock', Trait='dash'),
+    dict(Id='jelly_king', Resist='grav', Armor=0.1, Trait='regen:1.2'),
+    dict(Id='ufo', Trait='phase'),
+    dict(Id='sdrone', Trait='phase'),
+    # 용암 젤리가 나뉘는 "소형 불똥" — 꼬마 젤리와 같은 수치 (처음 값), 그림은 용암 젤리를 작게
+    dict(Id='lava_mini', Name='꼬마 불똥', Rank='normal', Family='jelly', Art='lava_slime', Move='fast', Speed=1.3, Hp_Mul=0.35, Atk_Mul=0.5, Exp=1,
+         Size=0.45, Pivot_Y=0.5, Weak='light', Resist='fire', Armor=0, Crash=0, Split=None, Split_N=0, Summon=None, Trait=None),
+]
+
+# ------------------------------------------------------------------ Stage (4.2절)
+S10 = {  # 이름 · 기믹 · 약점 · 저항 · 적 · 무리 · 엘리트 · 보스 · 추천 카운터
+    1: ('유성 폭격지대', 'meteor_rush', 'phys', 'light', 'pebble,crack,bomb_rock', 'pebble', 'big', 'planet', 'rail,guardian'),
+    2: ('재생 나방 둥지', 'regen_swarm', 'fire', 'grav', 'moth,spider,heal_jelly', 'moth', 'moth_king', 'queen', 'missile'),
+    3: ('초고속 거미 소굴', 'hyper_rush', 'grav', 'phys', 'spider,frost_mite,blink_bug', 'spider', 'carrier_pod', 'queen', 'drone,hive'),
+    4: ('전파 방벽 궤도', 'shield_wall', 'bolt', 'fire', 'ufo,shield_bot,shooter_ufo', 'ufo', 'mother', 'mecha_crab', 'bolt'),
+    5: ('분열 젤리 홍수', 'split_flood', 'light', 'phys', 'jelly,split,lava_slime', 'jelly_mini', 'big', 'jelly_king', 'laser,drone'),
+    6: ('거대 운석 충돌구', 'meteor_rush', 'phys', 'bolt', 'crack,bomb_rock,pebble', 'pebble', 'magma_titan', 'ring_wyrm', 'cannon,rail'),
+    7: ('타이탄 강림지', 'titan_boss', 'light', 'grav', 'jelly,ice,mirror_cube', 'jelly_mini', 'cryo_golem', 'jelly_king', 'focus,laser'),
+    8: ('광학 점멸 함대', 'phase_blink', 'grav', 'phys', 'mirror_cube,blink_bug,sdrone', 'sdrone', 'prism_core', 'planet', 'vortex,hive,missile'),
+    9: ('혹한 재생 빙원', 'regen_swarm', 'fire', 'light', 'ice,frost_mite,heal_jelly', 'frost_mite', 'cryo_golem', 'frost_emperor', 'missile,vortex'),
+    10: ('강철 요새 관문', 'shield_wall', 'bolt', 'phys', 'iron,beetle,shield_bot', 'ufo', 'beetle_steel', 'mecha_crab', 'bolt,focus,cannon'),
+}
+GIM = {  # 11 부터 쓰는 기믹 기본형: 이름 · 약점 · 저항 · 적 · 무리 · 카운터 · 더 섞는 적
+    'meteor_rush': ('유성 폭격지대', 'phys', 'light', 'pebble,crack,bomb_rock', 'pebble', 'rail,cannon', ['fire', 'iron']),
+    'regen_swarm': ('재생 나방 둥지', 'fire', 'grav', 'moth,spider,heal_jelly', 'moth', 'missile,wheel', ['ice', 'blink_bug']),
+    'hyper_rush': ('초고속 거미 소굴', 'grav', 'phys', 'spider,frost_mite,blink_bug', 'spider', 'drone,vortex', ['mirror_cube', 'moth']),
+    'shield_wall': ('전파 방벽 궤도', 'bolt', 'fire', 'ufo,shield_bot,shooter_ufo', 'ufo', 'bolt,tesla', ['iron', 'beetle']),
+    'split_flood': ('분열 젤리 홍수', 'light', 'phys', 'jelly,split,lava_slime', 'jelly_mini', 'laser,tesla', ['fire', 'sdrone']),
+    'titan_boss': ('타이탄 강림지', 'light', 'grav', 'jelly,ice,mirror_cube', 'jelly_mini', 'focus,laser', ['fire', 'sdrone']),
+    'phase_blink': ('광학 점멸 함대', 'grav', 'phys', 'mirror_cube,blink_bug,sdrone', 'sdrone', 'vortex,hive,missile', ['ufo', 'shooter_ufo']),
+    'heavy_armor': ('중장갑 요새', 'bolt', 'phys', 'iron,beetle,shield_bot', 'ufo', 'tesla,bolt', ['ufo', 'shooter_ufo']),
+}
+# 10 스테이지 주기: 4번 · 10번 = 중장갑 요새 (명세). 장별 "테마 강화"는 문서에 배치가 없어 아래처럼 (처음 값)
+CYCLE = {i: S10[i][1] for i in S10}
+CYCLE[4] = CYCLE[10] = 'heavy_armor'
+CH_SWAP = {2: {6: 'hyper_rush'}, 3: {6: 'shield_wall', 9: 'phase_blink'}, 4: {3: 'meteor_rush', 9: 'titan_boss'}}
+CH5 = {1: 'meteor_rush,split_flood', 2: 'regen_swarm,hyper_rush', 3: 'hyper_rush,phase_blink', 4: 'heavy_armor,regen_swarm', 5: 'split_flood,regen_swarm',
+       6: 'shield_wall,hyper_rush', 7: 'titan_boss,shield_wall', 8: 'phase_blink,hyper_rush', 9: 'regen_swarm,split_flood', 10: 'heavy_armor,shield_wall'}
+
+# Hp_Mul: 명세 3.2 표의 "기준 BaseHP"가 나오게 거꾸로 계산 (그 사이는 곱으로 고르게) · 40 은 4.2 "2.4 → 3.0"
+BASEHP = {1: 210, 5: 473, 10: 938, 20: 2734, 30: 7138, 50: 36612, 70: 172828, 100: 1307550}
+
+
+def raw_hp(n): return 210 * 1.085 ** (n - 1) * (1.15 if n % 10 == 0 else 1)
+
+
+def hp_mul():
+    an = {n: v / raw_hp(n) for n, v in BASEHP.items()}; an[40] = 3.0
+    ks = sorted(an); out = {}
+    for n in range(1, 101):
+        a = max(k for k in ks if k <= n); b = min(k for k in ks if k >= n)
+        out[n] = round(an[a] if a == b else math.exp(math.log(an[a]) + (math.log(an[b]) - math.log(an[a])) * (n - a) / (b - a)), 4)
+    return out
+
+
+def stage_rows(old):
+    hm = hp_mul(); rows = []
+    for n in range(1, 101):
+        ch = (n - 1) // 20 + 1; sl = (n - 1) % 10 + 1; blk = (n - 1) // 10 + 1
+        if n <= 10:
+            name, gim, weak, res, en, sw, el, bo, cnt = S10[n]
+        else:
+            gim = CH5[sl] if ch == 5 else CH_SWAP.get(ch, {}).get(sl, CYCLE[sl])
+            gs = gim.split(','); g0 = GIM[gs[0]]
+            name, weak, res, en, sw, cnt = g0[:6]
+            if gs[0] == S10[sl][1]: name, res, en, sw = S10[sl][0], S10[sl][3], S10[sl][4], S10[sl][5]
+            if gs[0] == 'heavy_armor' and sl == 10: name = '강철 요새 관문'
+            ex = [x for x in g0[6] if x not in en.split(',')]
+            en = ','.join(en.split(',') + [ex[blk % len(ex)]] + ([ex[(blk + 1) % len(ex)]] if blk >= 6 and len(ex) > 1 else []))
+            for g in gs[1:]:
+                for c in GIM[g][5].split(','):
+                    if c not in cnt.split(','): cnt += ',' + c
+            name += f' {blk}'
+            el = S10[sl][6] if n <= 20 else old[n]['Elite']
+            bo = old[n]['Boss']
+        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=hm[n]))
+    return rows
+
+
+STRINGS = [
+    ('gim_meteor_rush', '유성 폭격'), ('gimd_meteor_rush', '운석이 빠르게 떨어지며 충돌 피해 5배! 물리 관통, 넉백 추천'),
+    ('gim_regen_swarm', '재생 군체'), ('gimd_regen_swarm', '적이 매초 체력을 회복! 불 속성, 화상으로 회복을 막으세요'),
+    ('gim_hyper_rush', '초고속 쇄도'), ('gimd_hyper_rush', '적이 매우 빠르게 돌진! 중력 감속, 점액으로 막으세요'),
+    ('gim_shield_wall', '에너지 방벽'), ('gimd_shield_wall', '적이 주기적으로 보호막 생성! 번개 마비, 빙결로 깨세요'),
+    ('gim_split_flood', '분열 증식'), ('gimd_split_flood', '적이 죽으면 더 많이 분열! 빛 광역, 연쇄 공격 추천'),
+    ('gim_heavy_armor', '중장갑 요새'), ('gimd_heavy_armor', '적 장갑이 매우 단단함! 번개, 장갑 분쇄와 방어 파쇄 필수'),
+    ('gim_titan_boss', '거대 괴수 강림'), ('gimd_titan_boss', '강력한 엘리트와 보스 등장! 집중 빔, 단일 극딜 필수'),
+    ('gim_phase_blink', '광학 점멸 함대'), ('gimd_phase_blink', '직선 탄환 회피와 순간이동! 유도, 빔, 벌집으로 공략'),
+    ('gim_weak', '약점'), ('gim_resist', '저항'), ('gim_counter', '추천'), ('gim_miss', '빗나감'),
+    ('refresh_free', '무료 새로고침'), ('refresh_ad', '새로고침 남은 횟수 {0}/{1} (무료 먼저, 그다음 광고)'),
+    ('stage_weak_hint', '이 스테이지 약점 {0}: 피해 {1}배 (다른 속성은 약해져요)'),
+]
+
+
+if __name__ == '__main__':
+    for d in CARD + TURRET:
+        assert not (set((d.get('Name') or '') + (d.get('Desc') or '') + (d.get('Info') or '')) & BAD), d
+    for k, v in STRINGS: assert not (set(v) & BAD), k
+    p = os.path.join(TB, 'Turret.xlsx'); wb = load_workbook(p); ws = wb['Turret']
+    print('Turret', upsert(ws, 'Id', TURRET))
+    ws = wb['Turret_Level']; head = [c.value for c in ws[1]]
+    for r in range(2, ws.max_row + 1):
+        lv = ws.cell(r, 1).value
+        if not lv: continue
+        a, b = turret_lv(int(lv)); ws.cell(r, head.index('Dmg_Bonus') + 1).value = a; ws.cell(r, head.index('Cd_Mul') + 1).value = b
+    ws.cell(1, len(head)).value = '레벨당 피해 +6% (카드 피해와 따로 곱함) · 쿨 10레벨마다 -6% (11-30) · Shards/Gold = 다음 레벨 비용'
+    wb.save(p)
+
+    p = os.path.join(TB, 'Card.xlsx'); wb = load_workbook(p); ws = wb['Card']
+    r = upsert(ws, 'Id', CARD); print('Card', r); assert r[1] == 0; wb.save(p)
+
+    p = os.path.join(TB, 'Config.xlsx'); wb = load_workbook(p); ws = wb.active
+    print('Config', upsert(ws, 'Key', [dict(Key=k, Value=v, Note=n) for k, v, n in CONFIG])); wb.save(p)
+
+    p = os.path.join(TB, 'Enemy.xlsx'); wb = load_workbook(p); ws = wb['Enemy']
+    ensure_col(ws, 'Trait')
+    print('Enemy', upsert(ws, 'Id', ENEMY))
+    ws.cell(1, len([c.value for c in ws[1]])).value = 'Hp_Mul · Atk_Mul 은 스테이지 기본값에 곱함 · Weak/Resist 배율 = Config Weak_Mul · Resist_Mul · Armor 받는 피해 감소 · Trait = regen:초당% shield aura blink dodge:확률 phase crash:배율 chill ranged:공속 dash'
+    wb.save(p)
+
+    p = os.path.join(TB, 'Stage.xlsx'); wb = load_workbook(p); ws = wb['Stage']
+    for c in ('Resist', 'Gimmick', 'Gimmick_Desc', 'Counter'): ensure_col(ws, c)
+    head = [c.value for c in ws[1]]
+    old = {ws.cell(r, 1).value: {h: ws.cell(r, i + 1).value for i, h in enumerate(head) if h} for r in range(2, ws.max_row + 1)}
+    print('Stage', upsert(ws, 'Stage', stage_rows(old)))
+    ws.cell(1, len(head)).value = 'Enemies = 섞여 나오는 적 · Swarm = 무리 · Elite = 중간 보스 · Boss = 마지막 보스 · Weak/Resist = 스테이지 약점/저항 · Gimmick = 던전 기믹(쉼표로 2개) · Gimmick_Desc = 비우면 String gimd_ 글 · Counter = 추천 터렛(첫 카드 보장 순서)'
+    wb.save(p)
+
+    p = os.path.join(TB, 'String.xlsx'); wb = load_workbook(p); ws = wb['String']
+    print('String', upsert(ws, 'Key', [dict(Key=k, KO=v) for k, v in STRINGS])); wb.save(p)
+    print('ok')

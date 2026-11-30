@@ -245,6 +245,7 @@ namespace EarthDef.EditorTools
             foreach (var (tid, mul) in a.rate) if (Tables.TurretById.TryGetValue(tid, out var trr)) { trr.rate *= mul; trr.rate2 *= mul; }
             foreach (var (tid, mul) in a.cdMul) if (Tables.TurretById.TryGetValue(tid, out var trc)) trc.cd *= mul;
             if (a.mode == "turret") { yield return TurretMeasure(a); running = false; yield break; }
+            if (a.mode == "rework") { yield return ReworkMeasure(a); running = false; yield break; }
             if (a.mode == "feature") { yield return FeatureMeasure(a); running = false; yield break; }
             Log($"밸런스 측정 {a.label}: {a.days}일 · 하루 {a.battles}판 · 순찰 {a.patrolH}시간 · 공략 비교 {string.Join(",", a.probe)} x{a.probeN}");
             // 새 세이브

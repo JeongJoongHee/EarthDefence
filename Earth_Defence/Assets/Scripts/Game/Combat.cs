@@ -55,11 +55,11 @@ namespace EarthDef
             crit = R < t.CritRate;
             double critMul = crit ? Tables.C("Crit_Dmg", 1.25) + (Battle.I?.lo?.critDmg ?? 0) / 100.0 + t.S("crit_dmg") / 100.0 + (bb != null && bb.Buffing ? bb.buffCritDmg : 0) : 1;   // 11-22 치명 사격 · 치명 파열 · 극대화 증폭
             // 밸런스 2차: 스테이지 약점(Stage 표 Weak) — 이 스테이지 적은 모두(보스 포함) 그 속성에 약함. 적 자기 약점과 같은 값(Weak_Mul), 겹치진 않음
-            var bs = Battle.I; bool stageWeak = bs != null && bs.stage != null && bs.IsStage && !string.IsNullOrEmpty(bs.stage.weak) && bs.stage.weak == t.row.elem;
-            double weak = e.row.weak == t.row.elem || stageWeak ? Tables.C("Weak_Mul", 1.5) : e.row.resist == t.row.elem ? Tables.C("Resist_Mul", 0.6) : 1;
+            // 11-30 상성 3단계: 약점 2.2 · 저항(적 · 스테이지) 0.35 · 스테이지 약점이 있으면 나머지 0.65 (Battle.Affinity)
+            double weak = Battle.Affinity(t.row.elem, e) * (bb != null ? bb.GimAmp(e) : 1);
             float y = e.VY;   // 11-18 사령탑: 기지 근처 · 먼 적 = 방어선까지 남은 거리로 (예전 세로 높이와 같은 기준)
             double pos = y < Tables.Cf("Pos_Near_Y") ? Tables.C("Pos_Near", 1.1) : y > Tables.Cf("Pos_Far_Y") ? Tables.C("Pos_Far", 0.9) : 1;
-            double d = Atk * ratePct / 100.0 * (1 + ordinary) * (1 + late) * critMul * weak * pos * t.Penalty * (1 + e.vuln) * (1 + e.shred) * (1 - e.Armor * (1 - t.ArmorPen));   // 11-29 방어력 감소 · 장갑 분쇄
+            double d = Atk * ratePct / 100.0 * t.MetaMul * (1 + ordinary) * (1 + late) * critMul * weak * pos * t.Penalty * (1 + e.vuln) * (1 + e.shred) * (1 - e.Armor * (1 - t.ArmorPen));   // 11-29 방어력 감소 · 장갑 분쇄
             if (t.Has("hp_hi_dmg") && e.hp >= e.maxHp * 0.8) d *= 1 + t.S("hp_hi_dmg") / 100.0;                // 11-29 고전압 처형 낙뢰 (체력 80% 이상 2배)
             if (bb != null && t.copperUntil > bb.time) d *= t.copperMul;                                      // 11-29 구리선 전도 (다음 공격 1.2배)   // 11-22 장갑 무시 (톱날 · 플라즈마 · 관통 부메랑)
             // 칩 "치명 때 적 최대 체력 N% 더" (상한 = 원래 피해 x Crit_Hp_Cap)
@@ -105,7 +105,7 @@ namespace EarthDef
                 if (t.Has("slow")) e.AddSlow((float)t.S("slow") / 100f, 2f, Tables.Cf("Slow_Max", 0.5f));
                 if (t.Has("paralyze") && t.row.kind != "field" && R < t.S("paralyze"))
                     e.Paralyze(Tables.Cf("Para_Time", 1f) * (1 + (float)t.S("para_time") / 100f));
-                if (t.Has("burn")) e.Burn(Atk * Tables.C("Burn_Rate", 40) / 100.0 * (1 + t.Ordinary) * (1 + t.S("burn_amp") / 100.0), Tables.Cf("Burn_Time", 3f), t);
+                if (t.Has("burn")) e.Burn(Atk * Tables.C("Burn_Rate", 40) / 100.0 * t.MetaMul * (1 + t.Ordinary) * (1 + t.S("burn_amp") / 100.0), Tables.Cf("Burn_Time", 3f), t);
                 if (t.Has("vuln")) e.Vulnerable(t.S("vuln") / 100.0, Tables.Cf("Vuln_Time", 4f));
                 if (t.Has("freeze") && R < t.S("freeze")) Freeze(e);      // 11-22 서리 빙결 (보스는 안 얼음)
             }

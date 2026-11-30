@@ -26,7 +26,7 @@ def upsert(ws, key_col, rows):
     for row in rows:
         if row[key_col] in at:
             for k, v in row.items():
-                if k in head: ws.cell(at[row[key_col]], head.index(k) + 1, v)
+                if k in head: ws.cell(at[row[key_col]], head.index(k) + 1).value = v   # 11-30: ws.cell(.., None) 은 값을 안 지움 (옛 카드 Stat2 가 남던 원인)
         else: new.append(row)
     if new: add_rows(ws, key_col, new)
     return len(rows) - len(new), len(new)

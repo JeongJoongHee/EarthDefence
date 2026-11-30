@@ -118,6 +118,7 @@ namespace EarthDef
                 if (e.dead || hitSet.Contains(e)) continue;
                 if ((e.Pos - pos).sqrMagnitude > (e.radius + hitR) * (e.radius + hitR)) continue;
                 hitSet.Add(e);
+                if (turn <= 0 && e.Dodge > 0 && e.DodgeShot()) continue;      // 11-30 광학 점멸: 직선(비유도) 탄은 빗나갈 수 있음
                 Spark(e);
                 onHit?.Invoke(this, e);
                 if (dead) return;

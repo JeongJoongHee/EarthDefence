@@ -29,10 +29,18 @@ namespace EarthDef
         public float speed, hpMul, atkMul, size, pivotY, armor;
         public int exp, splitN;
         public bool crash;
+        /// <summary>11-30 고유 기믹 (Enemy 표 Trait, "regen:3.5,dodge:0.4" — 값이 없으면 1)</summary>
+        public Dictionary<string, float> trait;
+        public bool Is(string k) => trait != null && trait.ContainsKey(k);
+        public float T(string k, float def = 0f) => trait != null && trait.TryGetValue(k, out var v) ? v : def;
         public bool IsBoss => rank == "boss";
         public bool IsElite => rank == "elite";
     }
-    public class StageRow { public int stage; public string name, swarm, elite, boss, weak; public string[] enemies; public float hpMul; }   // weak = 밸런스 2차 스테이지 약점 (이 스테이지 적은 모두 이 속성에 약함)
+    public class StageRow { public int stage; public string name, swarm, elite, boss, weak; public string[] enemies; public float hpMul;
+        /// <summary>11-30 던전 기믹: 스테이지 저항 · 기믹 id(최대 2) · 경고 글(비우면 String gimd_) · 추천 카운터 터렛</summary>
+        public string resist, gimmickDesc; public string[] gimmicks, counter;
+        public string GimmickName { get { var l = new List<string>(); if (gimmicks != null) foreach (var g in gimmicks) l.Add(L.T("gim_" + g)); return string.Join(" + ", l); } }
+        public string GimmickText(int i) => !string.IsNullOrEmpty(gimmickDesc) ? gimmickDesc : gimmicks != null && i < gimmicks.Length ? L.T("gimd_" + gimmicks[i]) : ""; }   // weak = 밸런스 2차 스테이지 약점 (이 스테이지 적은 모두 이 속성에 약함)
     // ---------- 2차: 장비 · 칩 · 미션 · 출석 ----------
     public class GearPartRow { public string part, name, icon, stat1, stat2; public double base1, perLv1, base2, perLv2; }
     public class GradeRow { public int grade, lvMax; public string name, chipPrefix; public Color color; public double mul; }
@@ -172,6 +180,11 @@ namespace EarthDef
                     weak = r.S("Weak"), resist = r.S("Resist"), armor = r.F("Armor"), crash = r.I("Crash") == 1,
                     split = r.S("Split"), splitN = r.I("Split_N"), summon = r.S("Summon"),
                 };
+                foreach (var q in r.S("Trait").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                {   // 11-30 고유 기믹
+                    var kv = q.Split(':'); e.trait ??= new Dictionary<string, float>();
+                    e.trait[kv[0]] = kv.Length > 1 && float.TryParse(kv[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var tv) ? tv : 1f;
+                }
                 Enemies[e.id] = e;
             }
             foreach (var r in Read("Stage"))
@@ -180,6 +193,9 @@ namespace EarthDef
                     stage = r.I("Stage"), name = r.S("Name"), swarm = r.S("Swarm"), elite = r.S("Elite"), boss = r.S("Boss"), weak = r.S("Weak"),
                     hpMul = r.D("Hp_Mul") > 0 ? r.F("Hp_Mul") : 1f,
                     enemies = r.S("Enemies").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries),
+                    resist = r.S("Resist"), gimmickDesc = r.S("Gimmick_Desc"),
+                    gimmicks = r.S("Gimmick").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries),
+                    counter = r.S("Counter").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries),
                 });
             foreach (var r in Read("String")) Strings[r.S("Key")] = (r.S("KO"), r.S("EN"));
             foreach (var r in Read("Gear_Part"))

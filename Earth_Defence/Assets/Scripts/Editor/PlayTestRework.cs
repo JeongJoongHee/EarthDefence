@@ -1,0 +1,338 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace EarthDef.EditorTools
+{
+    /// <summary>
+    /// 11-30 「밸런스_검증_및_리밸런싱_기획명세」 반영 시험: bash tools/unity_batch.sh EarthDef.EditorTools.PlayTest.RunRework --play
+    /// ① 표 ② 피해 공식(곱연산 분리 · 상성 3단계) ③ 던전 기믹 8종 · 적 고유 기믹 ④ 방안 B(첫 카드 · 무료 새로고침) ⑤ 화면 — Logs/PlayTest/rw_*.png
+    /// 측정(승률)은 RunBal 의 mode=rework (아래 ReworkMeasure) → Logs/Bal/rework_&lt;label&gt;.json
+    /// </summary>
+    public partial class PlayTestRunner
+    {
+        /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
+        const string RwTurret = "guardian:21:0:0.3 rail:300:0:2.5 laser:58:0:5.5 drone:26:0:9.5 hive:72:0:11 missile:300:240:4.3 bolt:180:0:7.8 cannon:310:230:4.1 focus:36:0:10 vortex:62:0:6.2 wheel:52:0:9.5 tesla:260:0:5.2";
+        const string RwConfig = "Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:210 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:28 Boss_HP_Mul:100 Boss_Atk_Mul:4.5 Run_HP_Ramp:2.5 " +
+            "Ten_Stage_HP_Mul:1.15 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.65 Resist_Mul:0.35 Spawn_Rate_Start:1.35 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:2.4 " +
+            "Cannon_AP_Cd:1.35 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1";
+        /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
+        const string RwCard = "b_cd:cd=20 l_cB2:dmg=50,dur=25 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.15 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
+            "d_acid:slime_dmg=14 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
+
+        static double Inv(string s) => double.Parse(s, CultureInfo.InvariantCulture);
+
+        Enemy RwSpawn(string id, Vector2 p, bool hold = true) { var e = B.Spawn(id, p); e.hold = hold; B.Tick(Battle.StepSec); return e; }
+        static void Ticks(float sec) { int n = Mathf.CeilToInt(sec * 60); for (int i = 0; i < n; i++) { if (B == null || B.st != Battle.St.Play) return; B.Tick(Battle.StepSec); B.baseHp = B.baseMax; } }
+        /// <summary>적이 저절로 안 나오고 경험치도 안 쌓이는 빈 전장 (시험용)</summary>
+        IEnumerator RwField(params string[] gims)
+        {
+            Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
+            Game.StartStage(1, 4242); yield return null; Tutorial.CloseCur();
+            B.lo.cond.Clear(); B.SetGimmicks(gims); B.stage.weak = ""; B.stage.resist = "";
+            foreach (var e in B.enemies) e.dead = true;
+            B.Tick(Battle.StepSec);
+        }
+
+        IEnumerator ReworkSteps()
+        {
+            yield return null;
+            Directory.CreateDirectory(OutDir);
+            SetupCapture();
+            var S = SaveData.Cur;
+            var font = Object.FindAnyObjectByType<Text>()?.font;
+            Lobby.NoIntro = true; Popup.CloseAll();
+            S.best = 100; S.stamina = 999; Battle.LastSpeed = 1f;
+
+            // ---------- ① 표 ----------
+            {
+                var bad = new List<string>();
+                foreach (var q in RwTurret.Split(' ')) { var p = q.Split(':'); var r = Tables.TurretById[p[0]]; if (System.Math.Abs(r.rate - Inv(p[1])) > 0.01 || System.Math.Abs(r.rate2 - Inv(p[2])) > 0.01 || System.Math.Abs(r.cd - Inv(p[3])) > 0.001) bad.Add(p[0]); }
+                Check(bad.Count == 0, $"터렛 12종 Rate · Rate2 · 쿨 = 명세 2.1 {string.Join(" ", bad)}");
+                bad.Clear();
+                foreach (var q in RwConfig.Split(' ')) { var p = q.Split(':'); if (System.Math.Abs(Tables.C(p[0], -999) - Inv(p[1])) > 1e-6) bad.Add(p[0] + "=" + Tables.C(p[0], -999)); }
+                Check(bad.Count == 0, $"Config {RwConfig.Split(' ').Length}개 = 명세 3.1 · 5.1 {string.Join(" ", bad)}");
+                bad.Clear();
+                foreach (var q in RwCard.Split(' '))
+                {
+                    var p = q.Split(':'); var c = Tables.CardById[p[0]]; var want = p[1].Split(',');
+                    bool ok = c.stats.Count == want.Length;
+                    foreach (var w in want) { var kv = w.Split('='); if (!c.stats.Exists(x => x.key == kv[0] && System.Math.Abs(x.val - Inv(kv[1])) < 1e-6)) ok = false; }
+                    if (!ok) bad.Add(p[0]);
+                }
+                Check(bad.Count == 0 && Tables.CardById["b_cd"].max == 2, $"카드 결함 10건 + 수치 = 명세 2.3 (숨은 키 없음) {string.Join(" ", bad)}");
+                var l1 = Tables.Lv(1); var l45 = Tables.Lv(45);
+                Check(l1.dmgBonus == 0 && System.Math.Abs(l45.dmgBonus - 2.64) < 1e-6 && l45.cdMul == 0.76 && Tables.Lv(9).cdMul == 1 && Tables.Lv(10).cdMul == 0.94, $"터렛 레벨: Lv45 피해 +{l45.dmgBonus * 100:0}% · 쿨 x{l45.cdMul}");
+                var g45 = new TurretInst { row = Tables.TurretById["guardian"], metaLv = 45 }; g45.Recalc();
+                Check(Mathf.Abs(g45.Cooldown - 0.21f) < 0.002f, $"대장 카피 Lv45 쿨 {g45.Cooldown:0.000}초 (x0.70)");
+                bad.Clear(); var gid = new HashSet<string>(); var chs = new HashSet<char>(); int two = 0;
+                foreach (var st in Tables.Stages)
+                {
+                    if (st.gimmicks.Length == 0 || st.weak == "" || st.resist == "" || st.weak == st.resist) bad.Add("s" + st.stage);
+                    if (st.gimmicks.Length == 2) two++;
+                    foreach (var g in st.gimmicks) { gid.Add(g); if (L.T("gim_" + g) == "gim_" + g || L.T("gimd_" + g) == "gimd_" + g) bad.Add(g); foreach (char ch in L.T("gim_" + g) + L.T("gimd_" + g)) if (ch > ' ' && font && !font.HasCharacter(ch)) chs.Add(ch); }
+                    foreach (var c in st.counter) if (!Tables.TurretById.ContainsKey(c)) bad.Add(st.stage + ":" + c);
+                    foreach (var e in st.enemies) if (!Tables.Enemies.ContainsKey(e)) bad.Add(st.stage + ":" + e);
+                    if (!Tables.Enemies.ContainsKey(st.swarm) || !Tables.Enemies.TryGetValue(st.elite, out var el) || !el.IsElite || !Tables.Enemies.TryGetValue(st.boss, out var bo) || !bo.IsBoss) bad.Add(st.stage + " 무리/엘리트/보스");
+                    foreach (char ch in st.name) if (ch > ' ' && font && !font.HasCharacter(ch)) chs.Add(ch);
+                }
+                Check(bad.Count == 0 && gid.Count == 8 && two == 20, $"스테이지 100개: 기믹 {gid.Count}종 · 복합 {two} · 약점/저항/카운터/적 모두 있음 {string.Join(" ", bad)}");
+                Check(chs.Count == 0, $"기믹 글 · 던전 이름 글자가 글꼴에 있음 {string.Join("", chs)}");
+                bad.Clear();
+                foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
+                {   // 명세 3.2 "기준 BaseHP"
+                    double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
+                    if (System.Math.Abs(hp / kv.Value - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
+                }
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 (8점) {string.Join(" ", bad)}");
+            }
+
+            // ---------- ② 피해 공식 ----------
+            yield return RwField();
+            {
+                var t = B.run.turrets[0]; t.picks.Clear(); t.Recalc();
+                double R(int lv, string card) { t.metaLv = lv; t.picks.Clear(); double a = MinCalc(t, "moth"); t.picks[card] = 1; t.Recalc(); double b = MinCalc(t, "moth"); t.picks.Clear(); t.Recalc(); t.metaLv = 1; return b / a; }
+                double r1 = R(1, "g_dmg"), r45 = R(45, "g_dmg");
+                Check(System.Math.Abs(r1 - 1.5) < 0.01 && System.Math.Abs(r45 - 1.5) < 0.01, $"피해 +50% 카드: Lv1 x{r1:0.00} · Lv45 x{r45:0.00} (같음)");
+                Tables.SetC("Dmg_Bracket", 0); double old45 = R(45, "g_dmg"); Tables.SetC("Dmg_Bracket", 1);
+                Check(old45 < 1.2, $"Dmg_Bracket 0 = 예전 공식 (Lv45 x{old45:0.00})");
+                double non0 = MinCalc(t, "moth");
+                B.stage.weak = "bolt"; double non = MinCalc(t, "moth"); B.stage.weak = "phys"; double wk = MinCalc(t, "moth"); B.stage.weak = "bolt"; B.stage.resist = "phys"; double rs = MinCalc(t, "moth");
+                B.stage.weak = ""; B.stage.resist = "";
+                Check(System.Math.Abs(wk / non0 - 2.2) < 0.02 && System.Math.Abs(non / non0 - 0.65) < 0.02 && System.Math.Abs(rs / non0 - 0.35) < 0.02, $"상성 3단계: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00}");
+            }
+
+            // ---------- ③ 기믹 ----------
+            double expKeep = Tables.C("Exp_Base", 8); Tables.SetC("Exp_Base", 1e9);
+            double s0 = Tables.C("Spawn_Rate_Start"), s1 = Tables.C("Spawn_Rate_End"), gap0 = Tables.C("Wave_Len"); var gRow = Tables.TurretById["guardian"]; float gr0 = gRow.range;
+            Tables.SetC("Spawn_Rate_Start", 0); Tables.SetC("Spawn_Rate_End", 0); Tables.SetC("Wave_Len", 99999); gRow.range = 0.01f;
+
+            float Drop(string id, float sec) { var e = B.Spawn(id, new Vector2(0, 7)); B.Tick(Battle.StepSec); float y = e.Pos.y; Ticks(sec); float d = y - e.Pos.y; e.dead = true; B.Tick(Battle.StepSec); return d; }
+            yield return RwField(); float d0 = Drop("pebble", 1f), m0 = Drop("spider", 1f);
+            yield return RwField("meteor_rush"); float d1 = Drop("pebble", 1f);
+            Check(Mathf.Abs(d1 / d0 - 1.25f) < 0.03f, $"유성 폭격: 운석 속도 x{d1 / d0:0.00}");
+            {
+                double Crash(string id) { B.baseHp = B.baseMax = 1e7; B.shield = 0; B.immune = 0; var e = B.Spawn(id, new Vector2(0, World.ShieldY + 1.2f)); double a = e.atk, h0 = B.baseHp; for (int i = 0; i < 400 && !e.dead; i++) B.Tick(Battle.StepSec); return (h0 - B.baseHp) / a / B.lo.ReduceMul; }
+                double c1 = Crash("pebble"), c2 = Crash("bomb_rock");
+                Check(System.Math.Abs(c1 - 5) < 0.05 && System.Math.Abs(c2 - 6.5) < 0.07, $"유성 폭격: 충돌 x{c1:0.00} · 화산 폭탄 운석 x{c2:0.00}");
+            }
+            yield return RwField("hyper_rush"); float m1 = Drop("spider", 0.8f) / 0.8f;
+            Check(Mathf.Abs(m1 / m0 - 1.55f) < 0.05f, $"초고속 쇄도: 속도 x{m1 / m0:0.00}");
+            {
+                var e = RwSpawn("moth", new Vector2(0, 3)); var t = B.run.turrets[0]; e.hp = e.maxHp = 1e9;
+                double Calc() { double b = double.MaxValue; for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e, 100, out bool cr); if (!cr) b = System.Math.Min(b, d); } return b; }
+                double a0 = Calc(); e.HoldSlow(0.35f, 5f); double a1 = Calc();
+                Check(System.Math.Abs(a1 / a0 - 1.35) < 0.01, $"초고속 쇄도: 둔화 30% 이상 받는 피해 x{a1 / a0:0.00}");
+            }
+            yield return RwField("regen_swarm");
+            {
+                var e = RwSpawn("moth", new Vector2(0, 3)); e.hp = e.maxHp * 0.5; double h0 = e.hp; Ticks(2f); double up = (e.hp - h0) / e.maxHp * 100;
+                e.Burn(1e-6, 5f, null); double h1 = e.hp; var t = B.run.turrets[0]; Ticks(1f); double up2 = (e.hp - h1) / e.maxHp * 100;
+                double b1 = double.MaxValue, b2 = double.MaxValue;
+                for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e, 100, out bool cr); if (!cr) b1 = System.Math.Min(b1, d); }
+                var e2 = RwSpawn("moth", new Vector2(1.5f, 3)); e2.hp = e2.maxHp;
+                for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e2, 100, out bool cr); if (!cr) b2 = System.Math.Min(b2, d); }
+                Check(System.Math.Abs(up - 7) < 0.3 && up2 <= 0.001 && System.Math.Abs(b1 / b2 - 1.2) < 0.02, $"재생 군체: 2초에 +{up:0.0}% · 화상 중 +{up2:0.00}% · 화상 받는 피해 x{b1 / b2:0.00}");
+                var bo = RwSpawn("queen", new Vector2(0, 5)); bo.hp = bo.maxHp * 0.8; double bh = bo.hp; Ticks(1f);
+                Check(System.Math.Abs((bo.hp - bh) / bo.maxHp * 100 - 1.8) < 0.1, $"재생 군체: 보스 1초 +{(bo.hp - bh) / bo.maxHp * 100:0.0}%");
+            }
+            yield return RwField("shield_wall");
+            {
+                Enemy.ShieldsMade = 0; Enemy.ShieldsBroken = 0;
+                var bo = RwSpawn("queen", new Vector2(0, 5)); var mo = RwSpawn("moth", new Vector2(3, 5)); Ticks(8.2f);
+                double sh = bo.eShield / bo.maxHp * 100, hp0 = bo.hp; bo.Damage(bo.maxHp * 0.1); bool absorbed = System.Math.Abs(bo.hp - hp0) < 1e-6;
+                bo.Paralyze(1f); bool broke = bo.eShield == 0 && bo.ShieldStopped && !bo.Paralyzed;
+                Check(System.Math.Abs(sh - 25) < 0.1 && absorbed && broke && mo.eShield == 0, $"에너지 방벽: 보스 보호막 {sh:0}% · 피해 먼저 받음 · 마비에 깨짐 + 5초 정지 · 일반 적은 없음");
+                var sb = RwSpawn("shield_bot", new Vector2(-2, 3)); var near = RwSpawn("pebble", new Vector2(-1.2f, 3)); near.hold = true; Ticks(8.2f);
+                Check(sb.eShield > 0 && near.eShield > 0, $"보호막 위성: 자신 {sb.eShield / sb.maxHp * 100:0}% + 둘레 적 {near.eShield / near.maxHp * 100:0}%");
+                yield return Wait(0.2f); Capture("rw_1_shield");
+            }
+            yield return RwField("split_flood");
+            {
+                int n0 = B.enemies.Count; var e = RwSpawn("split", new Vector2(0, 3)); Combat.Raw(e, e.hp + 1, false, B.run.turrets[0]); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec);
+                int mini = B.enemies.FindAll(x => !x.dead && x.row.id == "jelly_mini").Count;
+                Battle.GimSplits = 0; for (int i = 0; i < 200; i++) { var m = B.Spawn("moth", new Vector2(0, 5)); B.Tick(Battle.StepSec); Combat.Raw(m, m.hp + 1, false, B.run.turrets[0]); foreach (var x in B.enemies) if (x.row.id == "jelly_mini") x.dead = true; B.Tick(Battle.StepSec); }
+                Check(mini == 3 && Battle.GimSplits > 25 && Battle.GimSplits < 80, $"분열 증식: 분열 젤리 {mini}마리로 · 일반 적 200 처치에 꼬마 {Battle.GimSplits} (25%)");
+            }
+            yield return RwField("heavy_armor");
+            {
+                var e = RwSpawn("moth", new Vector2(0, 3)); var b2 = RwSpawn("beetle_steel", new Vector2(2, 5)); float a0 = e.Armor, a1 = b2.Armor; b2.StripArmor();
+                Check(Mathf.Abs(a0 - 0.45f) < 1e-3f && Mathf.Abs(a1 - 0.8f) < 1e-3f && b2.Armor == 0, $"중장갑 요새: 장갑 +{a0:0.00} · 상한 {a1:0.00} · 장갑 분쇄 뒤 {b2.Armor:0}");
+            }
+            yield return RwField("titan_boss");
+            {
+                var times = B.EliteTimes; var el = RwSpawn("big", new Vector2(0, 4)); var p0 = el.Pos; el.Knock(2f); el.Pull(new Vector2(3, 8), 1f);
+                var bo = B.Spawn("queen", new Vector2(0, 6)); B.SetGimmicks(); var bo2 = B.Spawn("queen", new Vector2(0, 6));
+                Check(times.Length == 3 && times[0] == 60 && times[2] == 165 && (el.Pos - p0).sqrMagnitude < 1e-6f && System.Math.Abs(bo.maxHp / bo2.maxHp - 1.35) < 0.001, $"거대 괴수: 엘리트 {string.Join("/", times)}초 · 안 밀림 · 보스 체력 x{bo.maxHp / bo2.maxHp:0.00}");
+                bo.dead = bo2.dead = true;
+            }
+            Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll(); Game.StartStage(7, 77); yield return null; Tutorial.CloseCur();
+            { int seen = 0; foreach (var tt in B.EliteTimes) { B.time = tt - 0.05f; B.Tick(Battle.StepSec * 6); B.Tick(Battle.StepSec); if (B.enemies.Exists(x => x.row.IsElite)) seen++; foreach (var x in B.enemies) x.dead = true; B.Tick(Battle.StepSec); } Check(seen == 3, $"스테이지 7 (거대 괴수): 엘리트 {seen}번 나옴"); }
+            yield return RwField("phase_blink");
+            {
+                Enemy.Blinks = 0; Enemy.Misses = 0; var e = B.Spawn("ufo", new Vector2(0, 7)); B.Tick(Battle.StepSec); Ticks(6.5f);
+                int bl = Enemy.Blinks; e.dead = true; var f = RwSpawn("mirror_cube", new Vector2(0, 2)); f.hp = f.maxHp = 1e12;
+                var rl = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; rl.Recalc();
+                int hit = 0, shot = 300;
+                for (int i = 0; i < shot; i++) { var p = new Projectile(rl, "shell", f.Pos + Vector2.down * 1.2f, Vector2.up, 30f, 1, 0); p.onHit = (q, x) => hit++; B.Add(p); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec); }
+                Ticks(0.3f); float miss = 1 - hit / (float)shot; int h2 = 0;
+                for (int i = 0; i < 60; i++) { var p = new Projectile(rl, "missile", f.Pos + Vector2.down * 1.2f, Vector2.up, 20f, 1, 0) { turn = 5f, target = f }; p.onHit = (q, x) => h2++; B.Add(p); for (int k = 0; k < 6; k++) B.Tick(Battle.StepSec); }
+                Ticks(0.3f);
+                Check(bl > 0 && miss > 0.28f && miss < 0.52f && h2 == 60, $"광학 점멸: 순간이동 {bl}번 · 직선 탄 빗나감 {miss * 100:0}% (40%) · 유도 탄 {h2}/60 맞음");
+            }
+            yield return RwField();
+            {
+                Enemy.Chills = 0; Enemy.RangedShots = 0; Force("new_rail");
+                var m = B.Spawn("frost_mite", new Vector2(0, World.ShieldY + 1.6f)); Ticks(3f); int ch = Enemy.Chills; m.dead = true;
+                B.LabRemove(1);      // 관통포를 빼야 시험 적을 안 쏨
+                var u = B.Spawn("shooter_ufo", new Vector2(0, World.ShieldY + 4.5f)); u.hp = u.maxHp = 1e12; Ticks(6f); float rem = u.Remain; u.dead = true; B.Tick(Battle.StepSec);
+                Check(ch == 1 && Enemy.RangedShots > 1 && rem > 1.5f, $"서리 진드기: 터렛 쿨 +1초 {ch}번 · 레이저 정찰선: 방어막 {rem:0.0}칸 앞에서 {Enemy.RangedShots}번 사격");
+                var hj = RwSpawn("heal_jelly", new Vector2(0, 3)); hj.maxHp = 1e9; hj.hp = 5e8; double h0 = hj.hp; Ticks(1f); double jh = (hj.hp - h0) / hj.maxHp * 100; hj.dead = true;
+                var ls = RwSpawn("lava_slime", new Vector2(0, 3)); Combat.Raw(ls, ls.hp + 1, false, B.run.turrets[0]); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec);
+                int lm = B.enemies.FindAll(x => !x.dead && x.row.id == "lava_mini").Count;
+                Check(System.Math.Abs(jh - 3.5) < 0.2 && lm == 2, $"회복 젤리 1초 +{jh:0.0}% · 용암 젤리 → 꼬마 불똥 {lm}");
+                // 코일: 보스 혼자 → 과부하 1번
+                foreach (var x in B.enemies) x.dead = true; B.Tick(Battle.StepSec);
+                var bo = RwSpawn("planet", new Vector2(0, 2)); bo.hp = bo.maxHp = 1e12; TeslaBolt.Overloads = 0; TeslaBolt.LastJumps = 0;
+                var ts = new TurretInst { row = Tables.TurretById["tesla"], metaLv = 1 }; ts.Recalc(); ts.dmgDone = 0;
+                B.Add(new TeslaBolt(ts, bo, new Vector2(0, -2), 0.2f, 2, 100, 0.9f)); Ticks(1f);
+                Check(TeslaBolt.Overloads == 1 && TeslaBolt.LastJumps == 2, $"찌릿 코일: 보스 혼자면 과부하 {TeslaBolt.Overloads}번 (맞힘 {TeslaBolt.LastJumps}번 = 100% + 70%)");
+            }
+            Tables.SetC("Spawn_Rate_Start", s0); Tables.SetC("Spawn_Rate_End", s1); Tables.SetC("Wave_Len", gap0); gRow.range = gr0;
+            Tables.Load(true);      // 스테이지 약점 등 시험 중 바꾼 것 되돌림
+
+            // ---------- ④ 방안 B ----------
+            {
+                int ok = 0, all = 0; var miss = new List<string>();
+                for (int st = 1; st <= 12; st++)
+                {
+                    S.best = st - 1;
+                    for (int sd = 0; sd < 12; sd++)
+                    {
+                        var run = new Run(9000 + st * 100 + sd); var row = Tables.Stage(st); var of = run.Roll(3); run.EnsureCounter(of, row); all++;
+                        if (of.Count == 3 && of.Exists(c => c.kind == "new" && (Tables.TurretById[c.turret].elem == row.weak || System.Array.IndexOf(row.counter, c.turret) >= 0))) ok++; else miss.Add(st.ToString());
+                    }
+                }
+                Check(ok == all, $"첫 카드에 약점/추천 터렛 1장: 스테이지 1~12 x 12 = {ok}/{all} {string.Join(",", miss)}");
+                S.best = 100;
+                Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll(); Game.StartStage(1, 5150); yield return null; Tutorial.CloseCur();
+                Tables.SetC("Exp_Base", 8); B.GainExp(50); B.Tick(Battle.StepSec); yield return Wait(0.4f);
+                var fits = B.offer.Exists(c => c.kind == "new" && (Tables.TurretById[c.turret].elem == "phys"));
+                Check(B.st == Battle.St.Pick && fits && B.run.refreshFree == 1 && B.run.refreshAd == 1, $"첫 레벨업: 물리 터렛 카드 있음 · 무료 새로고침 {B.run.refreshFree} · 광고 {B.run.refreshAd}");
+                Capture("rw_2_first_pick");
+                B.Refresh(); yield return Wait(0.3f);
+                Check(B.run.refreshFree == 0 && B.CanRefresh && B.offer.Exists(c => c.kind == "new" && Tables.TurretById[c.turret].elem == "phys"), "무료 새로고침 뒤에도 첫 카드 보장 · 다음은 광고");
+                Capture("rw_3_refresh_ad");
+            }
+            Tables.SetC("Exp_Base", expKeep);
+
+            // ---------- ⑤ 화면 ----------
+            {
+                foreach (int st in new[] { 1, 8, 84 })
+                {
+                    Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
+                    S.stage = st; Lobby.enemiesOpen = st == 8; Game.Lobby.Refresh(); yield return Wait(0.5f);
+                    var row = Tables.Stage(st); bool bars = true; foreach (var g in row.gimmicks) if (!GameObject.Find("Gim_" + g)) bars = false;
+                    var fitOk = true; foreach (var t in GameObject.Find("Dungeon").GetComponentsInChildren<Text>()) if (t.preferredWidth > t.rectTransform.rect.width + 4) fitOk = false;
+                    Check(bars && fitOk && GameObject.Find("DungeonRow") && GameObject.Find("Counter_" + row.counter[0]), $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 {row.counter.Length}");
+                    Capture("rw_4_lobby_s" + st);
+                }
+                Lobby.enemiesOpen = false;
+                Game.StartStage(84, 99); yield return null; Tutorial.CloseCur(); FF(3f, 2); yield return Wait(0.4f);
+                Check(GameObject.Find("Gimmick") && GameObject.Find("Gimmick").GetComponent<Text>().text.Contains("+"), "전투 위: 복합 기믹 이름 1줄");
+                Capture("rw_5_battle_s84");
+                Object.FindAnyObjectByType<BattleUI>().ShowPause(); yield return Wait(0.4f); Capture("rw_6_pause_s84"); Popup.CloseAll();
+                Game.ToLobby(); yield return null; Popup.CloseAll(); Game.StartStage(7, 99); yield return null; Tutorial.CloseCur(); FF(6f, 2); yield return Wait(0.4f);
+                Capture("rw_7_battle_s7");
+            }
+            running = false;
+        }
+
+        // ------------------------------------------------------------------ 측정 (mode=rework)
+        static readonly (int st, float baseLv, float tLv, float atk)[] RwGrow = { (1, 1, 1, 0), (5, 8, 3, 40), (10, 16, 6, 100), (20, 32, 12, 260), (30, 50, 18, 650), (50, 85, 28, 2500), (70, 120, 36, 9000), (100, 170, 45, 40000) };
+        static (int b, int t, float a) Grow(int st)
+        {
+            int i = 0; while (i < RwGrow.Length - 1 && RwGrow[i + 1].st <= st) i++;
+            if (i == RwGrow.Length - 1) return ((int)RwGrow[i].baseLv, (int)RwGrow[i].tLv, RwGrow[i].atk);
+            var a = RwGrow[i]; var b = RwGrow[i + 1]; float k = (st - a.st) / (float)(b.st - a.st);
+            return (Mathf.RoundToInt(Mathf.Lerp(a.baseLv, b.baseLv, k)), Mathf.RoundToInt(Mathf.Lerp(a.tLv, b.tLv, k)), Mathf.Lerp(a.atk, b.atk, k));
+        }
+
+        /// <summary>고르기: counter = 추천/약점 터렛 먼저 · random = 아무거나 · avoid = 추천/약점 터렛을 일부러 안 고름(다른 건 잘 고름)</summary>
+        static int RwPick(Battle b, string policy, System.Random r)
+        {
+            if (policy == "random") return r.Next(b.offer.Count);
+            var st = b.stage; int owned = b.run.turrets.Count - 1, bi = 0; double best = double.MinValue;
+            for (int i = 0; i < b.offer.Count; i++)
+            {
+                var c = b.offer[i]; var tr = Tables.TurretById[c.turret];
+                bool key = tr.elem == st.weak || System.Array.IndexOf(st.counter, c.turret) >= 0;
+                double s;
+                if (c.kind == "new") s = key ? 95 : owned < 2 ? 70 : owned < 3 ? 40 : 0;
+                else
+                {
+                    s = c.kind == "break" ? 100 : c.kind == "combo" ? 86 : c.kind == "chain" ? 72 : 60;
+                    var t = b.run.Get(c.turret); if (t != null) s += (t.tier * 4 + t.stars) * 1.5; if (key) s += 20;
+                    foreach (var (k, _) in c.stats) if (k is "dmg" or "cd") s += 3;
+                    if (c.kind == "combo" && c.stats.Exists(x => x.key == "burn") && System.Array.IndexOf(st.gimmicks, "regen_swarm") >= 0) s += 40;
+                }
+                if (policy == "avoid" && key && c.turret != "guardian") s -= 500;
+                s += r.NextDouble() * 0.01;
+                if (s > best) { best = s; bi = i; }
+            }
+            return bi;
+        }
+
+        IEnumerator ReworkMeasure(BalArgs a)
+        {
+            foreach (var (k, v) in a.set) Tables.SetC(k, v);
+            var rows = new List<string>(); int N = a.probeN;
+            foreach (int st in a.probe)
+                foreach (var pol in new[] { "counter", "random", "avoid" })
+                {
+                    int win = 0; double hp = 0, bossT = 0, reach = 0, tEnd = 0, lvSum = 0, bossHp = 0; var loss = new List<string>(); var deck = new Dictionary<string, int>();
+                    for (int n = 0; n < N; n++)
+                    {
+                        SaveData.ResetAll(); SaveData.Load(); SaveData.NowOffset = 0;
+                        var g = Grow(st); S.best = st - 1; S.baseLv = g.b; for (int i = 0; i < S.tLv.Count; i++) S.tLv[i] = g.t;
+                        Lobby.NoIntro = true;
+                        Game.StartStage(st, a.seed + st * 100 + n); yield return null; Popup.CloseAll(); Tutorial.CloseCur();
+                        var b = B; b.atk += g.a; var r = new System.Random(n * 7 + st);
+                        bool refreshed = false;
+                        while (b != null && b.st != Battle.St.End)
+                        {
+                            for (int i = 0; i < 600 && b.st != Battle.St.End; i++)
+                            {
+                                if (b.st == Battle.St.Pick)
+                                {
+                                    if (pol == "counter" && !refreshed && b.run.refreshFree > 0 && b.picks > 0 && b.run.turrets.Count < 4 && !b.offer.Exists(c => c.kind is "break" or "combo" || c.kind == "new" && Tables.TurretById[c.turret].elem == b.stage.weak)) { refreshed = true; b.Refresh(); continue; }
+                                    b.Choose(RwPick(b, pol, r)); continue;
+                                }
+                                if (b.st == Battle.St.Pause) b.Pause(false);
+                                if (b.CanBurn && b.enemies.Count > 3) b.UseBurn();
+                                if (b.CanDome && (b.boss != null && !b.boss.dead && b.boss.hp < b.boss.maxHp * 0.55 || b.baseHp < b.baseMax * 0.3)) b.UseDome();
+                                b.Tick(Battle.StepSec);
+                                if (b.time > 480f && b.st == Battle.St.Play) { b.baseHp = 0; b.End(false); }
+                            }
+                            yield return null;
+                        }
+                        if (b.won) { win++; hp += b.baseHp / b.baseMax; bossT += b.time - Tables.Cf("Boss_Time", 210); }
+                        else { loss.Add($"{b.time:0}"); if (b.time > 210 && b.boss != null) bossHp += b.boss.hp / b.boss.maxHp; }
+                        if (b.time >= 210) reach++; tEnd += b.time; lvSum += b.level;
+                        foreach (var t in b.run.turrets) deck[t.row.id] = (deck.TryGetValue(t.row.id, out var dv) ? dv : 0) + 1;
+                        Popup.CloseAll(); Fx.I?.Clear();
+                    }
+                    int late = loss.FindAll(x => int.Parse(x) > 210).Count;
+                    var gi = CultureInfo.InvariantCulture;
+                    rows.Add($"{{\"stage\":{st},\"policy\":\"{pol}\",\"n\":{N},\"win\":{win},\"hp\":{(win > 0 ? hp / win : 0).ToString("0.###", gi)},\"bossT\":{(win > 0 ? bossT / win : 0).ToString("0.#", gi)},\"reach\":{reach},\"lv\":{(lvSum / N).ToString("0.#", gi)},\"time\":{(tEnd / N).ToString("0", gi)},\"bossLeft\":{(late > 0 ? bossHp / late : 0).ToString("0.##", gi)},\"loss\":\"{string.Join(",", loss)}\"}}");
+                    Log($"스테이지 {st} [{pol}] 승 {win}/{N} · 남은 체력 {(win > 0 ? hp / win * 100 : 0):0}% · 보스 {(win > 0 ? bossT / win : 0):0}초 · 보스까지 {reach}/{N} · 레벨 {lvSum / N:0} · 진 시각 {string.Join(",", loss)}");
+                    Directory.CreateDirectory("Logs/Bal");
+                    File.WriteAllText($"Logs/Bal/rework_{a.label}.json", "[\n" + string.Join(",\n", rows) + "\n]");
+                }
+            Tables.Load(true);
+        }
+    }
+}

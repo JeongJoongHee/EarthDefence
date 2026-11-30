@@ -82,6 +82,7 @@ namespace EarthDef
             I = this;
             stageNo = no; stage = Tables.Stage(no); eliteMode = elite && IsStage;
             frame = Store.Frame; frameVal = frame != null ? frame.Val(Store.FrameStar) : 0; frameT = frame != null ? (float)frame.cd : 0;
+            GimmickSetup(); eliteTimes = EliteTimes;     // 11-30 던전 기믹 (Gimmick.cs)
             SkillStart();      // 11-21 특수 능력 (BattleSkills.cs)
             BuffReset();       // 11-22 별빛 증폭탑 (Battle12.cs)
             nextBoss = Tables.Cf("Endless_Boss_Gap", 150); nextElite = mode == "survival" ? 8f : nextBoss * 0.5f;
@@ -188,6 +189,7 @@ namespace EarthDef
             float k = Mathf.Clamp01(time / RunTime);
             float rate = Mathf.Lerp(Tables.Cf("Spawn_Rate_Start", 0.9f), Tables.Cf("Spawn_Rate_End", 2.6f), k) + Tables.Cf("Spawn_Rate_Per_Stage", 0.03f) * (stageNo - 1);
             if (bossSpawned) rate *= 0.5f;
+            if (Gim("titan_boss")) rate *= Tables.Cf("Gim_Titan_Spawn", 0.65f);
             if (eliteMode) rate *= Tables.Cf("Elite_Mode_Spawn", 1.25f);
             spawnAcc += rate * dt;
             int alive = enemies.Count + addE.Count, max = Tables.Ci("Max_Alive", 90);
@@ -204,9 +206,9 @@ namespace EarthDef
                 nextWave += Tables.Cf("Wave_Len", 30);
                 Swarm();
             }
-            if (!eliteSpawned && time >= Tables.Cf("Mid_Boss_Time", 120))
+            if (eliteN < eliteTimes.Length && time >= eliteTimes[eliteN] && !bossSpawned)
             {
-                eliteSpawned = true;
+                eliteN++; eliteSpawned = true;      // 11-30 거대 괴수 강림 = 3번
                 Spawn(stage.elite, BigSpawn(0.5f));
                 Banner?.Invoke(L.T("elite_warn"));
                 Audio.Play(Audio.Sfx.EliteWarn);
@@ -237,7 +239,7 @@ namespace EarthDef
         {
             var c = SpawnPoint(); c.x = World.V ? RandX() * 0.7f : Mathf.Min(c.x, World.HalfW - 1f);
             var tgt = AimTarget(c);
-            int n = Tables.Ci("Swarm_Size", 8);
+            int n = SwarmN;      // 11-30 유성 폭격 · 초고속 쇄도 = 더 많이
             for (int i = 0; i < n; i++)
             {
                 var p = c + new Vector2((float)(rnd.NextDouble() - 0.5) * (World.V ? 3f : 2.4f), i * 0.35f);
@@ -369,7 +371,7 @@ namespace EarthDef
             else hp *= 1 + Tables.C("Run_HP_Ramp", 1.5) * Mathf.Clamp01(time / RunTime);
             if (mode == "survival") hp *= Tables.C("Survival_HP", 1.4);
             if (r.IsElite) { hp *= Tables.C("Elite_HP_Mul", 30); atk *= Tables.C("Elite_Atk_Mul", 3); }
-            if (r.IsBoss) { hp *= Tables.C("Boss_HP_Mul", 140); atk *= Tables.C("Boss_Atk_Mul", 6); }
+            if (r.IsBoss) { hp *= Tables.C("Boss_HP_Mul", 140) * (Gim("titan_boss") ? Tables.C("Gim_Titan_Boss_HP", 1.35) : 1); atk *= Tables.C("Boss_Atk_Mul", 6); }
             if (eliteMode) { hp *= Tables.C("Elite_Mode_HP", 2.6); atk *= Tables.C("Elite_Mode_Atk", 1.6); }
             var go = new GameObject("Enemy_" + id);
             go.transform.SetParent(transform, false);
@@ -389,8 +391,7 @@ namespace EarthDef
             Audio.Play(e.row.IsBoss || e.row.IsElite ? Audio.Sfx.BigBoom : Audio.Sfx.Kill);
             goldGot += Tables.C("Kill_Gold", 1) * (1 + 0.1 * (stageNo - 1)) * (e.row.IsBoss ? 30 : e.row.IsElite ? 10 : 1);
             Fx.Hit(e.Pos, e.size * 1.3f);
-            if (!string.IsNullOrEmpty(e.row.split))
-                for (int i = 0; i < e.row.splitN; i++) Spawn(e.row.split, e.Pos + new Vector2((i - (e.row.splitN - 1) / 2f) * 0.6f, 0.1f), true);
+            SplitKill(e);      // 11-30 분열 (분열 증식이면 +1 · 가끔 꼬마)
             GainExp(e.row.exp);
             if ((e.row.IsBoss || e.row.IsElite) && lo.B("heal_elite") > 0) Heal(lo.B("heal_elite") / 100.0);
             if (e.row.IsBoss && lab == null && IsStage) { if (e == boss || boss == null || boss.dead) End(true); return; }
@@ -506,7 +507,7 @@ namespace EarthDef
         void OpenPick()
         {
             offerIsBoss = pendingLevel == 0 && pendingBoss > 0;
-            offer = run.Roll(Choices, offerIsBoss);
+            offer = run.Roll(Choices, offerIsBoss); FirstWeak();
             if (offer.Count == 0) { pendingLevel = 0; pendingBoss = 0; return; }   // 고를 카드가 없으면 넘어감
             st = St.Pick; picksOpened++;
             Audio.Play(Audio.Sfx.LevelUp);
@@ -568,7 +569,7 @@ namespace EarthDef
         {
             if (st != St.Pick || !CanRefresh) return;
             if (run.refreshFree > 0) run.refreshFree--; else run.refreshAd--;
-            offer = run.Roll(Choices, offerIsBoss);
+            offer = run.Roll(Choices, offerIsBoss); FirstWeak();
             Changed?.Invoke();
         }
 

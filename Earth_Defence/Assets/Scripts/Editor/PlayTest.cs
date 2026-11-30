@@ -64,6 +64,8 @@ namespace EarthDef.EditorTools
         public static void RunCard6() => Start("card6");
         /// <summary>11-30 발사체 v2 16종 촬영 (Editor/PlayTestProj.cs)</summary>
         public static void RunProj() => Start("proj");
+        /// <summary>11-30 밸런스 리밸런싱 명세 (Editor/PlayTestRework.cs)</summary>
+        public static void RunRework() => Start("rework");
         /// <summary>11-21 스토어 스크린샷 촬영 (Editor/PlayTestStore.cs → tools/store_graphics.py)</summary>
         public static void RunStore() => Start("store");
 
@@ -109,7 +111,7 @@ namespace EarthDef.EditorTools
             float timeout = Time.realtimeSinceStartup + (mode == "bal" ? 7000f : 420f);
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
-            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
+            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
             while (running && Time.realtimeSinceStartup < timeout) yield return null;
             if (running) { errors++; Log("FAIL 시간 초과"); StopCoroutine(main); }
             Log($"DONE errors={errors}");
@@ -293,7 +295,7 @@ namespace EarthDef.EditorTools
                 } yield return Wait(0.3f);
                 var card = GameObject.Find("StageCard").GetComponent<RectTransform>();
                 var pat = GameObject.Find("Patrol").GetComponent<RectTransform>(); var st = GameObject.Find("Start").GetComponent<RectTransform>();
-                Check(card.sizeDelta.y <= 360 && pat.position.y < st.position.y, $"스테이지 칸 {card.sizeDelta.y} · 순찰이 [전투 시작] 아래");
+                Check(card.sizeDelta.y <= 300 + 180 && pat.position.y < st.position.y, $"스테이지 칸 {card.sizeDelta.y} · 순찰이 [전투 시작] 아래");
                 S.patrolFrom = SaveData.Clock - 7200;
                 double pg = System.Math.Floor(S.PatrolGold), gb = S.gold;
                 pat.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return Wait(0.3f);     // 6차: 순찰 단추 → 안내 창 → [광고 보고 2배]
@@ -351,7 +353,7 @@ namespace EarthDef.EditorTools
                 Lobby.enemiesOpen = false; Game.Lobby.SetTab(0); yield return Wait(0.3f);
                 Toast.Show("토스트 시험"); yield return null;
                 var tt = Object.FindAnyObjectByType<Toast>();
-                Check(tt != null && tt.GetComponent<UnityEngine.UI.Image>() == null && GameObject.Find("StageCard").GetComponent<RectTransform>().sizeDelta.y <= 300
+                Check(tt != null && tt.GetComponent<UnityEngine.UI.Image>() == null && GameObject.Find("StageCard").GetComponent<RectTransform>().sizeDelta.y <= 300 + 180      // 11-30 던전 기믹 칸(124, 복합 180)만큼 커짐
                       && GameObject.Find("StageCard").transform.Find("EnemyBox/Weak") != null, "토스트 = 글자만 · 스테이지 칸 300 · 적 약점은 [적 정보] 안");
                 Capture("70_lobby");
                 var navBg = GameObject.Find("NavBg").GetComponent<RectTransform>(); var nb = new Vector3[4]; navBg.GetWorldCorners(nb);
@@ -982,9 +984,9 @@ namespace EarthDef.EditorTools
             Game.BattleUI.ShowPick();
             yield return Wait(0.5f);
             Capture("03_levelup");
-            Check(B.CanRefresh && B.run.refreshAd == 1 && B.run.refreshFree == 0, "새로고침 = 광고 1번 (원작대로)");
-            B.Refresh();
-            Check(!B.CanRefresh && B.offer.Count > 0, "새로고침 1번 뒤엔 못 함");
+            Check(B.CanRefresh && B.run.refreshAd == 1 && B.run.refreshFree == 1, "새로고침 = 무료 1번 + 광고 1번 (11-30 방안 B)");
+            B.Refresh(); B.Refresh();
+            Check(!B.CanRefresh && B.offer.Count > 0, "새로고침 2번 뒤엔 못 함");
             B.offer[0] = Tables.CardById["new_rail"];
             // 11-18 자리 고르기: 새 터렛 카드 → 사령탑 빈 칸이 반짝 + 칸 단추 → 누른 칸에 놓임 · [카드 다시 고르기]
             Battle.NoSlotPick = false;
@@ -1082,7 +1084,7 @@ namespace EarthDef.EditorTools
             Capture("04b_battle_full");
 
             // 8) 중간 보스 (2분) → 잡으면 카드 1장 더
-            B.time = Tables.Cf("Mid_Boss_Time") - 0.1f; FF(0.5f, 1);
+            B.time = Tables.Cf("Mid_Boss_Time") - 0.1f; FF(0.5f, 2);      // 11-30: 밀린 레벨업 카드는 넘김 (창이 뜨면 멈춰서 중간 보스가 안 나옴)
             var elite = B.enemies.Find(e => e.row.IsElite);
             Check(elite != null, $"2분: 중간 보스 {elite?.row.name}");
             yield return Wait(0.3f);
@@ -1117,7 +1119,7 @@ namespace EarthDef.EditorTools
             double hp0 = S.BaseHp;
             Check(Meta.UpgradeBase() && S.BaseHp > hp0, $"기지 레벨 업 → 체력 {hp0} → {S.BaseHp}");
             var rt2 = new TurretInst { row = Tables.TurretById["rail"], metaLv = 10 };
-            Check(rt2.Cooldown < Tables.TurretById["rail"].cd && System.Math.Abs(rt2.Ordinary - 0.72) < 0.001, $"터렛 Lv10 = 피해 +{rt2.Ordinary:P0} · 쿨 {rt2.Cooldown:0.00}초");
+            Check(rt2.Cooldown < Tables.TurretById["rail"].cd && System.Math.Abs(rt2.MetaMul - 1.54) < 0.001, $"터렛 Lv10 = 피해 x{rt2.MetaMul:0.00} · 쿨 {rt2.Cooldown:0.00}초");
 
             // 11) 순찰 2시간
             S.patrolFrom = SaveData.Clock; SaveData.NowOffset = 7200;
@@ -1236,7 +1238,7 @@ namespace EarthDef.EditorTools
             // 장비 · 칩이 전투에 들어감
             Game.StartStage(3, 31); yield return null;
             Check(System.Math.Abs(B.atk - (S.Atk + lo.AtkTotal)) < 0.01 && B.baseMax > S.BaseHp, $"전투 공격력 {B.atk:0} (기지 {S.Atk:0} + 장비 · 칩) · 기지 체력 {B.baseMax:0}");
-            Check(B.immune == 7 && B.shield > 0 && B.run.refreshFree == 6, $"반사막 {B.immune}번 · 보호막 {B.shield:0} · 새로고침 무료 {B.run.refreshFree}");
+            Check(B.immune == 7 && B.shield > 0 && B.run.refreshFree == 6 + Tables.Ci("Refresh_Free"), $"반사막 {B.immune}번 · 보호막 {B.shield:0} · 새로고침 무료 {B.run.refreshFree}");
             double h0 = B.baseHp; for (int i = 0; i < 7; i++) B.HurtBase(500, Vector2.zero);
             Check(B.baseHp == h0 && B.immune == 0, "처음 7번은 피해 없음");
             B.HurtBase(100, Vector2.zero);

@@ -17,7 +17,7 @@ namespace EarthDef.EditorTools
         // 문서 "일반 강화 6종" 최대 횟수 (Max)
         const string NormalMax = "g_dmg:3 g_shotgun:1 g_dmg2:1 g_rate:3 g_stand:2 g_pierce:3 r_skewer:1 r_dmg:3 r_shot:2 r_up:1 r_accel:2 r_dmg2:1 " +
             "l_dur:3 l_dmg:3 l_finish:2 l_mirror:2 l_lens:1 l_cd:2 d_sub:2 d_acid:2 d_slow:3 d_cd:2 d_dur:2 d_vuln:1 h_wasp:1 h_alarm:1 h_dmg:3 h_count:2 h_mark:1 h_cd:2 " +
-            "m_dmg:3 m_impact:1 m_area:3 m_shot:2 m_arc:1 m_cd:2 b_arc:1 b_double:1 b_exec:1 b_cd:3 b_dmg:3 b_copper:1 c_bowl:2 c_close:2 c_dmg:3 c_wide:1 c_dmg2:1 c_cd:2 " +
+            "m_dmg:3 m_impact:1 m_area:3 m_shot:2 m_arc:1 m_cd:2 b_arc:1 b_double:1 b_exec:1 b_cd:2 b_dmg:3 b_copper:1 c_bowl:2 c_close:2 c_dmg:3 c_wide:1 c_dmg2:1 c_cd:2 " +
             "f_dmg:3 f_rope:1 f_dmg2:1 f_cd:2 f_melt:1 f_link:1 v_crush:1 v_area:2 v_tele:1 v_dur:2 v_dmg:3 v_cd:2 w_dmg:3 w_size:2 w_shot:1 w_accel:2 w_tire:1 w_cd:2 " +
             "t_bounce:2 t_dmg2:1 t_strip:1 t_dmg:3 t_cd:2 t_area:1";
 

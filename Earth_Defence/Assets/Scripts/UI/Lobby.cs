@@ -128,6 +128,7 @@ namespace EarthDef
             nextB = UIKit.Btn(card.transform, "btn_orange", null, 44, () => Move(1), "Next"); ((RectTransform)nextB.transform).TL(856, 24, 80, 80); Arrow(nextB, false);
             var ln = UIKit.Plain(card.transform, new Color(0.23f, 0.16f, 0.11f, 0.25f), "Line"); ln.rectTransform.TL(36, 114, 888, 4);
             // 보통 / 엘리트 + 기록
+            BuildDungeon(card.transform);      // 11-30 던전 기믹 경고 · 약점/저항 · 추천 터렛
             normalB = UIKit.Btn(card.transform, "btn_green", L.T("normal"), 32, () => SetElite(false), "Normal"); ((RectTransform)normalB.transform).TL(210, 128, 250, 72);
             eliteB = UIKit.Btn(card.transform, "btn_purple", L.T("elite_mode"), 32, () => SetElite(true), "Elite"); ((RectTransform)eliteB.transform).TL(500, 128, 250, 72);
             var crown = UIKit.Img(eliteB.transform, Art.Icon("crown"), "Crown"); crown.raycastTarget = false; crown.rectTransform.Place(0, 1, new Vector2(-12, 20), new Vector2(54, 54), new Vector2(0, 1));
@@ -142,12 +143,13 @@ namespace EarthDef
             var wl = UIKit.Label(enemyBox, L.T("weak_title"), 30, Art.Ink, TextAnchor.MiddleLeft, false); wl.rectTransform.TL(64, 4, 170, 52);
             weakRow = UIKit.Rect(enemyBox, "Weak"); weakRow.TL(230, 4, 730, 52);
             // 4차 수정안 "칸 아래 색 = 그 적의 약점 — 잘 보이게 강조": 노란 띠 + 진한 글자
-            var hint = UIKit.Panel(enemyBox, "pill", "WeakHint"); hint.color = Art.Hex("#ffe08a"); hint.rectTransform.TL(220, 66, 600, 50);
+            var hint = UIKit.Panel(enemyBox, "pill", "WeakHint"); hint.color = Art.Hex("#ffe08a"); hint.rectTransform.TL(130, 66, 740, 50);
             weakT = UIKit.Label(hint.transform, "", 26, Art.Ink, TextAnchor.MiddleCenter, false); weakT.rectTransform.Fill(10, 4, 10, 0);
             enemyRow = UIKit.Rect(enemyBox, "Enemies"); enemyRow.TL(40, 126, 940, 150);
             (eliteTile, eliteName) = BossTile(enemyBox, 44, L.T("elite_title"));
             (bossTile, bossName) = BossTile(enemyBox, 524, L.T("boss_title"));
             enemyBox.gameObject.SetActive(enemiesOpen);
+            foreach (var r in new[] { (RectTransform)normalB.transform, (RectTransform)eliteB.transform, bestT.rectTransform, (RectTransform)dd.transform, enemyBox }) lowers.Add((r, r.anchoredPosition));
 
             // [전투 시작](위) + 순찰(아래, 4차 수정안 "순찰 보상을 전투 시작 버튼 아래로") — 돔 바로 위 (PlaceOverDome)
             // 6차 수정안 "순찰 보상 크기를 전투 시작 크기와 맞추고, 누르면 몇 분 순찰 · 얼마 얻었는지 안내 창 (받기 / 광고 2배)"
@@ -170,8 +172,53 @@ namespace EarthDef
         {
             enemiesOpen = !enemiesOpen;
             enemyBox.gameObject.SetActive(enemiesOpen);
-            stageCard.rectTransform.sizeDelta = new Vector2(960, enemiesOpen ? CardOpen : CardShut);
             Refresh();
+        }
+
+        // ---------- 11-30 던전 기믹 칸: [기믹 이름 · 경고 1줄(복합이면 2줄)] + [약점 · 저항 · 추천 터렛 아이콘] (스테이지 칸에 늘 보임) ----------
+        RectTransform dungeon, dungeonRow; readonly List<(RectTransform rt, Vector2 pos)> lowers = new();
+        float dungeonH;
+        void BuildDungeon(Transform card)
+        {
+            lowers.Clear();      // 탭을 다시 만들면 예전 칸은 지워져 있음
+            dungeon = UIKit.Rect(card, "Dungeon"); dungeon.TL(36, 122, 888, 120);
+            dungeonRow = UIKit.Rect(card, "DungeonRow"); dungeonRow.TL(36, 122, 888, 60);
+        }
+
+        void RefreshDungeon(StageRow st)
+        {
+            for (int c = dungeon.childCount - 1; c >= 0; c--) Destroy(dungeon.GetChild(c).gameObject);
+            for (int c = dungeonRow.childCount - 1; c >= 0; c--) Destroy(dungeonRow.GetChild(c).gameObject);
+            int n = st.gimmicks?.Length ?? 0; float y = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var bar = UIKit.Panel(dungeon, "pill", "Gim_" + st.gimmicks[i]); bar.color = Art.Hex("#ffd9c2"); bar.raycastTarget = false; bar.rectTransform.TL(0, y, 888, 50);
+                var nm = UIKit.Label(bar.transform, L.T("gim_" + st.gimmicks[i]), 28, Art.Hex("#b0432f"), TextAnchor.MiddleLeft, false); nm.rectTransform.TL(22, 0, 210, 48);
+                var ds = UIKit.Label(bar.transform, "", 23, Art.Ink, TextAnchor.MiddleLeft, false); ds.rectTransform.TL(36 + nm.preferredWidth, 0, 888 - 60 - nm.preferredWidth, 48);
+                UIKit.Fit(ds, st.GimmickText(i), 23);
+                y += 56;
+            }
+            float x = 8;
+            void Head(string key) { var t = UIKit.Label(dungeonRow, L.T(key), 28, Art.Brown, TextAnchor.MiddleLeft, false); t.rectTransform.TL(x, 2, 80, 56); x += t.preferredWidth + 10; }
+            if (!string.IsNullOrEmpty(st.weak)) { Head("gim_weak"); UIKit.ElemTag(dungeonRow, st.weak, x, 2, 130, 54, 28); x += 148; }
+            if (!string.IsNullOrEmpty(st.resist)) { Head("gim_resist"); UIKit.ElemTag(dungeonRow, st.resist, x, 2, 130, 54, 28); x += 148; }
+            if (st.counter != null && st.counter.Length > 0)
+            {
+                Head("gim_counter");
+                foreach (var id in st.counter)
+                {
+                    if (!Tables.TurretById.TryGetValue(id, out var tr) || x > 820) continue;
+                    var ic = UIKit.Tile(dungeonRow, "slot", Color.white, Art.TurretIcon(tr), 0.86f, "Counter_" + id); ic.raycastTarget = false; ic.rectTransform.TL(x, -2, 62, 62);
+                    if (!S.Unlocked(tr)) { var ii = ic.transform.Find("Icon")?.GetComponent<Image>(); if (ii) ii.color = new Color(1, 1, 1, 0.35f); }
+                    x += 68;
+                }
+            }
+            bool any = n > 0 || x > 8;
+            dungeonRow.anchoredPosition = new Vector2(dungeonRow.anchoredPosition.x, -(122 + y));
+            dungeonH = any ? y + 68 : 0;
+            enemyBox.gameObject.SetActive(enemiesOpen);
+            foreach (var (rt, pos) in lowers) rt.anchoredPosition = pos + new Vector2(0, -dungeonH);
+            stageCard.rectTransform.sizeDelta = new Vector2(960, (enemiesOpen ? CardOpen : CardShut) + dungeonH);
         }
 
         /// <summary>토스트 자리 (4차 수정안): 전투 탭이면 스테이지 칸 아래 끝과 [전투 시작] 위 끝 사이 가운데 (월드 좌표)</summary>
@@ -531,7 +578,8 @@ namespace EarthDef
                 var st = Tables.Stage(S.stage);
                 stageT.text = L.F("stage_n", S.stage) + (S.elite ? "  " + L.T("elite_mode") : "");
                 stageT.color = S.elite ? Art.Purple : Art.Brown;
-                stageName.text = st.name;
+                UIKit.Fit(stageName, st.name, 50);
+                RefreshDungeon(st);
                 var weak = new List<string>();
                 if (!string.IsNullOrEmpty(st.weak)) weak.Add(st.weak);      // 밸런스 2차: 스테이지 약점을 맨 앞에
                 foreach (var id in st.enemies) if (Tables.Enemies.TryGetValue(id, out var e) && !weak.Contains(e.weak)) weak.Add(e.weak);
@@ -541,7 +589,7 @@ namespace EarthDef
                 int ne = Mathf.Min(8, st.enemies.Length);
                 float sz = ne > 7 ? 102 : 110;
                 for (int i = 0; i < ne; i++) if (Tables.Enemies.TryGetValue(st.enemies[i], out var e2)) EnemyTile(enemyRow, e2, i * (sz + 12), sz);
-                weakT.text = string.IsNullOrEmpty(st.weak) ? L.T("weak_hint") : L.F("stage_weak_hint", Elem.Name(st.weak), Tables.C("Weak_Mul", 1.5).ToString("0.#"));
+                UIKit.Fit(weakT, string.IsNullOrEmpty(st.weak) ? L.T("weak_hint") : L.F("stage_weak_hint", Elem.Name(st.weak), Tables.C("Weak_Mul", 1.5).ToString("0.#")), 26);
                 ddLabel.text = L.F(enemiesOpen ? "enemies_hide" : "enemies_show", st.enemies.Length);
                 ddArrow.rectTransform.localEulerAngles = new Vector3(0, 0, enemiesOpen ? 90 : -90);
                 if (Tables.Enemies.TryGetValue(st.elite, out var el)) { eliteTile.sprite = Art.Enemy(el); eliteName.text = el.name; }

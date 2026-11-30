@@ -430,8 +430,8 @@ namespace EarthDef
     {
         Enemy target; Vector2 from; float charge, t, gap; int left; double rate; float radius;
         SpriteRenderer orb;
-        public static int LastJumps;   // 시험용
-        int jumps;
+        public static int LastJumps, Overloads;   // 시험용
+        int jumps; Enemy last; bool overloaded;
 
         public TeslaBolt(TurretInst tr, Enemy tg, Vector2 head, float chargeSec, int bounces, double rate, float radius)
         {
@@ -460,7 +460,14 @@ namespace EarthDef
             if ((gap -= dt) > 0) return;
             gap = 0.07f;
             if (jumps == 0) from = src.unit ? src.unit.Head : from;
-            if (target == null || target.dead) target = Battle.I.Nearest(from, 6f);
+            if (target == null || target.dead)
+            {   // 11-30: 처음이면 가까운 적 · 튕기는 중이면 방금 맞은 적이 아닌 적만
+                target = jumps == 0 ? Battle.I.Nearest(from, 6f) : Battle.I.RandomEnemyNear(from, 5f, last);
+                if (target == null && jumps > 0 && !overloaded && last != null && !last.dead && last.row.IsBoss && Tables.C("Tesla_Overload", 0.7) > 0)
+                {   // 보스 혼자면 과부하 낙뢰 1번 더 (70%)
+                    overloaded = true; target = last; left = 1; Overloads++;
+                }
+            }
             if (target == null || left <= 0) { Kill(); return; }
             var at = target.Pos;
             Battle.I.Add(new Zap(from, at));
@@ -468,8 +475,8 @@ namespace EarthDef
             Blast(at);
             jumps++; LastJumps = Mathf.Max(LastJumps, jumps);
             left--;
-            var prev = target;
-            target = Battle.I.RandomEnemyNear(at, 5f, prev);
+            last = target;
+            target = Battle.I.RandomEnemyNear(at, 5f, last);
             from = at;
             if (left <= 0) Kill();
         }
@@ -485,7 +492,7 @@ namespace EarthDef
                 var e = list[i];
                 if (e.dead) continue;
                 float d = Vector2.Distance(e.Pos, at);
-                double r0 = jumps >= 1 ? rate * Tables.C("Tesla_Bounce_Mul", 0.7) : rate;   // 11-22 튕긴 번개(2번째 타격부터) 70%
+                double r0 = overloaded ? rate * Tables.C("Tesla_Overload", 0.7) : jumps >= 1 ? rate * Tables.C("Tesla_Bounce_Mul", 0.7) : rate;   // 11-22 튕긴 번개(2번째 타격부터) 70%
                 if (d <= radius + e.radius) Combat.Hit(src, e, r0, true, true);
                 else if (src.Has("shockwave") && d <= radius * 1.6f + e.radius) Combat.Hit(src, e, r0 * 0.5, false, false);
             }

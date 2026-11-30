@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밸런스 리밸런싱 명세 반영 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  td.ok{background:#e4f2da} td.warn{background:#fff0c9} td.bad{background:#fbdcd6}
+  table td small{color:var(--soft)} .shots2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .shots2 figure{margin:0} .shots2 img{width:100%;border:4px solid #3b281c;border-radius:14px;display:block} .shots2 figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+  .tablewrap{overflow-x:auto}
+</style></head><body><main>
+</head><body><main>
+<h1>밸런스 리밸런싱 명세 — 게임 반영 · 실측 결과</h1>
+<p class="note">2026-11-30 · 요청: "밸런스 검증 문서 올렸어 이거 참고해서 데이터 수정해줘" · 원본 = <code>밸런스_검증_및_리밸런싱_기획명세.html</code> (Antigravity, 결정 5개 체크: 방안 B · 추천대로 · 제안대로 · 채택 · 채택)</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+
+<div class="tip"><b>꼭 먼저: 명세 값 그대로는 스테이지 2부터 못 깹니다</b><ul>
+<li>명세 값을 그대로 넣었고 시험 오류는 0 이지만, <b>실측 합격 기준(명세 5.3)은 통과하지 못했습니다.</b> 값은 제가 임의로 바꾸지 않았습니다.</li>
+<li><b>스테이지 1</b> (새 세이브 · 16판씩): 카운터 4/16 (기준 8~12) · 아무거나 1/16 (기준 0) · 카운터를 일부러 안 고름 9/16 (기준 0). 이긴 판의 남은 체력은 카운터 71% (기준 15~35%).</li>
+<li><b>스테이지 2~5 · 8~10 · 12~15 · 18~20</b>: 카운터로도 0승, 대부분 <b>18~35초에 패배</b> (첫 터렛을 놓기도 전). 명세 3.2 의 권장 성장(기지 · 터렛 · 장비 공격력)을 넣고 잰 값입니다.</li>
+<li><b>원인 1 — 처음 30초</b>: 판은 대장 카피 혼자 시작합니다. 대장 카피 초당 70% x 비약점 0.65 = 약 47 인데, 스테이지 2 나방은 초당 약 1.35마리 x 체력 231 = 312 가 나옵니다. 명세 표는 "터렛이 다 놓인 뒤 보스전"만 계산해 이 구간이 빠졌습니다. 물리가 약점이 아니면(= 대부분) 첫 레벨업 전에 집니다.</li>
+<li><b>원인 2 — 카운터가 실제로 안 막음 (이유는 제 추정)</b>: 일반 적 체력을 0.2배로 낮춰도 2 · 4 · 5 · 9 · 10 은 카운터로 거의 못 깹니다. 재생 군체(2 · 9)는 화상이 필요한데 화상은 콤보 카드(불꽃탄 · 불타는 장판 …)에만 있어 잘 안 뜨고, 4 · 10 은 벼락탑 1기(쿨 7.8초)로 초반 물량을 못 막으며, 5 는 보스(재생 1.2%/초)를 못 잡습니다.</li>
+<li><b>출시 상태에는 영향 없음</b>: AAB 는 굽지 않았습니다. 예전 밸런스로 되돌리려면 이번 커밋을 되돌리면 됩니다.</li>
+</ul></div>
+
+<h2>결정</h2>
+<ul class="todo">
+<li data-id="rw-next"><label><input type="checkbox"><span><span class="tag">결정</span>값 조정 방법 (추천: ① Gemini 에게 이 실측 표를 넘겨 2차 명세 → 제가 반영 · 다시 측정)<span class="why">② 임시로 가정 B(일반 적 체력 0.2배 · 엘리트/보스 체력은 명세 그대로)만 먼저 넣기 ③ 이번 커밋을 되돌려 예전 밸런스로 — 원하는 번호를 의견에</span></span></label></li>
+<li data-id="rw-story"><label><input type="checkbox"><span><span class="tag">결정</span>스토리 대사 — 약점이 바뀐 46개 스테이지에서 대사가 <b>옛 약점</b>을 알려 줍니다 (대사 수정은 Gemini 몫)<span class="why">4(불→번개), 7(중력→빛), 8(번개→중력), 9(빛→불), 14(불→번개), 17(중력→빛), 18(번개→중력), 19(빛→불), 24(불→번개), 26(물리→중력), 27(중력→빛), 28(번개→중력), 29(빛→불), 34(불→번개), 36(물리→중력), 37(중력→빛), 38(번개→중력), 39(빛→불), 44(불→번개), 46(물리→번개), 47(중력→빛), 48(번개→중력), 49(빛→중력), 54(불→번개), 56(물리→번개), 57(중력→빛), 58(번개→중력), 59(빛→중력), 63(중력→물리), 64(불→번개), 67(중력→빛), 68(번개→중력), 73(중력→물리), 74(불→번개), 77(중력→빛), 78(번개→중력), 84(불→번개), 86(물리→번개), 87(중력→빛), 88(번개→중력), 89(빛→불), 94(불→번개), 96(물리→번개), 97(중력→빛), 98(번개→중력), 99(빛→불) · 10 은 대사에 떠돌이 행성이 나오는데 보스는 집게 요새 게</span></span></label></li>
+<li data-id="rw-burn"><label><input type="checkbox"><span><span class="tag">결정</span>예전부터 있던 결함: Config <code>Burn_Time</code> 하나를 "버닝(대장 카피 8초)"과 "적 화상 시간(원래 3초)"이 같이 씀 → 적 화상이 8초 (추천: 키를 나누고 화상은 3초)<span class="why">재생 군체에서 화상이 길수록 쉬워지므로 밸런스와 같이 정해 주세요 — 지금은 그대로</span></span></label></li>
+<li data-id="rw-ui"><label><input type="checkbox"><span><span class="tag">확인</span>로비 스테이지 칸이 124픽셀 커짐 (복합 기믹이면 180) — 기믹 경고 · 약점/저항 · 추천 터렛이 늘 보임</span></label></li>
+<li data-id="rw-interp"><label><input type="checkbox"><span><span class="tag">해석</span>아래 "문서에 없어 제가 정한 것" — 다르게 원하는 것만 의견에</span></label></li>
+</ul>
+
+<h2>스테이지 1~20 실측 (6판씩 · 특수 능력 사용 · 대장 카피는 안 움직임)</h2>
+<p class="note">칸 = 이긴 판 / 판 수 · 평균 끝난 시각. 카운터 = 추천/약점 터렛을 먼저 고름 · 아무거나 = 무작위 · 안 고름 = 추천/약점 터렛을 일부러 뺌(대장 카피 카드는 고름). 색은 명세 기준(카운터는 이기고, 나머지는 0승이면 초록).<br>
+가정은 <b>게임에 넣지 않고 측정 때만</b> 바꾼 값 — A: 일반 적 체력 0.35배 · B: 0.2배 · C: B + 첫 레벨업 빠르게(Exp_Base 5) + 처음 나오는 수 0.9. 셋 다 엘리트/보스 체력은 명세 그대로.</p>
+<div class="tablewrap"><table><tr><th rowspan="2">스테이지</th><th rowspan="2">던전</th><th colspan="3">명세 그대로 (지금 게임)</th><th colspan="2">가정 A</th><th colspan="2">가정 B</th><th colspan="2">가정 C</th></tr>
+<tr><th>카운터</th><th>아무거나</th><th>안 고름</th><th>카운터</th><th>안 고름</th><th>카운터</th><th>안 고름</th><th>카운터</th><th>안 고름</th></tr><tr><td>1</td><td>유성 폭격지대<br><small>meteor_rush · 약점 물리</small></td><td class="ok">3/6<br><small>166초</small></td><td class="ok">0/6<br><small>57초</small></td><td class="warn">3/6<br><small>199초</small></td><td class="ok">6/6<br><small>231초</small></td><td class="warn">6/6<br><small>236초</small></td><td class="ok">6/6<br><small>232초</small></td><td class="warn">6/6<br><small>234초</small></td><td class="ok">6/6<br><small>232초</small></td><td class="warn">6/6<br><small>233초</small></td></tr><tr><td>2</td><td>재생 나방 둥지<br><small>regen_swarm · 약점 불</small></td><td class="bad">0/6<br><small>33초</small></td><td class="ok">0/6<br><small>31초</small></td><td class="ok">0/6<br><small>30초</small></td><td class="bad">0/6<br><small>96초</small></td><td class="ok">0/6<br><small>258초</small></td><td class="warn">1/6<br><small>161초</small></td><td class="warn">1/6<br><small>262초</small></td><td class="bad">0/6<br><small>202초</small></td><td class="warn">2/6<br><small>259초</small></td></tr><tr><td>3</td><td>초고속 거미 소굴<br><small>hyper_rush · 약점 중력</small></td><td class="bad">0/6<br><small>19초</small></td><td class="ok">0/6<br><small>18초</small></td><td class="ok">0/6<br><small>18초</small></td><td class="warn">2/6<br><small>131초</small></td><td class="ok">0/6<br><small>24초</small></td><td class="ok">5/6<br><small>193초</small></td><td class="ok">0/6<br><small>95초</small></td><td class="ok">6/6<br><small>225초</small></td><td class="warn">2/6<br><small>172초</small></td></tr><tr><td>4</td><td>전파 방벽 궤도<br><small>shield_wall · 약점 번개</small></td><td class="bad">0/6<br><small>26초</small></td><td class="ok">0/6<br><small>27초</small></td><td class="ok">0/6<br><small>26초</small></td><td class="bad">0/6<br><small>36초</small></td><td class="ok">0/6<br><small>112초</small></td><td class="bad">0/6<br><small>85초</small></td><td class="ok">0/6<br><small>262초</small></td><td class="bad">0/6<br><small>158초</small></td><td class="ok">0/6<br><small>266초</small></td></tr><tr><td>5</td><td>분열 젤리 홍수<br><small>split_flood · 약점 빛</small></td><td class="bad">0/6<br><small>27초</small></td><td class="ok">0/6<br><small>27초</small></td><td class="ok">0/6<br><small>27초</small></td><td class="bad">0/6<br><small>41초</small></td><td class="ok">0/6<br><small>33초</small></td><td class="bad">0/6<br><small>201초</small></td><td class="ok">0/6<br><small>176초</small></td><td class="bad">0/6<br><small>292초</small></td><td class="ok">0/6<br><small>232초</small></td></tr><tr><td>6</td><td>거대 운석 충돌구<br><small>meteor_rush · 약점 물리</small></td><td class="warn">1/6<br><small>94초</small></td><td class="warn">1/6<br><small>96초</small></td><td class="warn">3/6<br><small>138초</small></td><td class="ok">4/6<br><small>218초</small></td><td class="warn">6/6<br><small>237초</small></td><td class="ok">5/6<br><small>237초</small></td><td class="warn">6/6<br><small>239초</small></td><td class="ok">6/6<br><small>239초</small></td><td class="warn">6/6<br><small>237초</small></td></tr><tr><td>7</td><td>타이탄 강림지<br><small>titan_boss · 약점 빛</small></td><td class="warn">1/6<br><small>152초</small></td><td class="ok">0/6<br><small>82초</small></td><td class="ok">0/6<br><small>51초</small></td><td class="ok">4/6<br><small>258초</small></td><td class="warn">1/6<br><small>149초</small></td><td class="ok">4/6<br><small>260초</small></td><td class="warn">1/6<br><small>169초</small></td><td class="ok">5/6<br><small>259초</small></td><td class="ok">0/6<br><small>213초</small></td></tr><tr><td>8</td><td>광학 점멸 함대<br><small>phase_blink · 약점 중력</small></td><td class="bad">0/6<br><small>23초</small></td><td class="ok">0/6<br><small>23초</small></td><td class="ok">0/6<br><small>23초</small></td><td class="ok">3/6<br><small>147초</small></td><td class="ok">0/6<br><small>68초</small></td><td class="ok">5/6<br><small>197초</small></td><td class="ok">0/6<br><small>97초</small></td><td class="ok">5/6<br><small>223초</small></td><td class="ok">0/6<br><small>160초</small></td></tr><tr><td>9</td><td>혹한 재생 빙원<br><small>regen_swarm · 약점 불</small></td><td class="bad">0/6<br><small>32초</small></td><td class="ok">0/6<br><small>31초</small></td><td class="ok">0/6<br><small>31초</small></td><td class="bad">0/6<br><small>128초</small></td><td class="ok">0/6<br><small>215초</small></td><td class="warn">1/6<br><small>194초</small></td><td class="ok">0/6<br><small>230초</small></td><td class="warn">1/6<br><small>210초</small></td><td class="ok">0/6<br><small>244초</small></td></tr><tr><td>10</td><td>강철 요새 관문<br><small>shield_wall · 약점 번개</small></td><td class="bad">0/6<br><small>28초</small></td><td class="ok">0/6<br><small>28초</small></td><td class="ok">0/6<br><small>28초</small></td><td class="bad">0/6<br><small>35초</small></td><td class="ok">0/6<br><small>33초</small></td><td class="bad">0/6<br><small>117초</small></td><td class="ok">0/6<br><small>115초</small></td><td class="bad">0/6<br><small>193초</small></td><td class="ok">0/6<br><small>172초</small></td></tr><tr><td>11</td><td>유성 폭격지대 2<br><small>meteor_rush · 약점 물리</small></td><td class="ok">3/6<br><small>206초</small></td><td class="warn">4/6<br><small>177초</small></td><td class="warn">3/6<br><small>186초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>12</td><td>재생 나방 둥지 2<br><small>regen_swarm · 약점 불</small></td><td class="bad">0/6<br><small>34초</small></td><td class="ok">0/6<br><small>41초</small></td><td class="ok">0/6<br><small>39초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>13</td><td>초고속 거미 소굴 2<br><small>hyper_rush · 약점 중력</small></td><td class="bad">0/6<br><small>23초</small></td><td class="ok">0/6<br><small>22초</small></td><td class="ok">0/6<br><small>22초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>14</td><td>중장갑 요새 2<br><small>heavy_armor · 약점 번개</small></td><td class="bad">0/6<br><small>28초</small></td><td class="ok">0/6<br><small>28초</small></td><td class="ok">0/6<br><small>28초</small></td><td class="bad">0/6<br><small>35초</small></td><td class="ok">0/6<br><small>30초</small></td><td class="warn">1/6<br><small>135초</small></td><td class="ok">0/6<br><small>38초</small></td><td class="warn">1/6<br><small>151초</small></td><td class="ok">0/6<br><small>58초</small></td></tr><tr><td>15</td><td>분열 젤리 홍수 2<br><small>split_flood · 약점 빛</small></td><td class="bad">0/6<br><small>31초</small></td><td class="ok">0/6<br><small>29초</small></td><td class="ok">0/6<br><small>28초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>16</td><td>거대 운석 충돌구 2<br><small>meteor_rush · 약점 물리</small></td><td class="ok">3/6<br><small>193초</small></td><td class="warn">2/6<br><small>164초</small></td><td class="warn">5/6<br><small>202초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>17</td><td>타이탄 강림지 2<br><small>titan_boss · 약점 빛</small></td><td class="ok">5/6<br><small>250초</small></td><td class="ok">0/6<br><small>79초</small></td><td class="ok">0/6<br><small>52초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>18</td><td>광학 점멸 함대 2<br><small>phase_blink · 약점 중력</small></td><td class="bad">0/6<br><small>24초</small></td><td class="ok">0/6<br><small>26초</small></td><td class="ok">0/6<br><small>23초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>19</td><td>혹한 재생 빙원 2<br><small>regen_swarm · 약점 불</small></td><td class="bad">0/6<br><small>27초</small></td><td class="ok">0/6<br><small>29초</small></td><td class="ok">0/6<br><small>28초</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>20</td><td>강철 요새 관문 2<br><small>heavy_armor · 약점 번개</small></td><td class="bad">0/6<br><small>26초</small></td><td class="ok">0/6<br><small>26초</small></td><td class="ok">0/6<br><small>26초</small></td><td class="bad">0/6<br><small>37초</small></td><td class="ok">0/6<br><small>28초</small></td><td class="bad">0/6<br><small>90초</small></td><td class="ok">0/6<br><small>32초</small></td><td class="warn">1/6<br><small>171초</small></td><td class="ok">0/6<br><small>56초</small></td></tr></table></div>
+<p>가정 B 에서 3 · 7 · 8 은 "카운터면 이기고 없으면 거의 진다"가 나옵니다 → <b>기믹 구조 자체는 되는데 초반 체력이 문제</b>인 스테이지. 6(유성 폭격)은 대장 카피(물리)가 늘 있어 카운터 없이도 이깁니다 — 1 도 같습니다.</p>
+
+<h2>터렛 세기 실측</h2>
+<p>명세 기준 "설계치 ±15%": 잴 수 있는 10종 중 9종 통과, 벼락탑은 +17%(30초에 4번째 낙뢰가 걸린 영향 포함). 주력 터렛 k50 의 최대/최소 격차 <b>10.0배 → 4.0배</b> (기준: 절반 이하 → 통과). 터렛 사이 순서는 관통포 · 불바퀴 · 드론 · 집중 빔이 위, 미사일 · 대포 · 벼락탑이 아래입니다.</p>
+<div class="tablewrap"><table><tr><th>터렛</th><th>명세 1타겟 %/초</th><th>실측 (허수아비 하나)</th><th>실측 허수아비 15 (전 → 뒤)</th><th>k50 전</th><th>k50 뒤</th></tr><tr><td>대장 카피</td><td>70</td><td class="ok">72.1 (+3%)</td><td>34.5 → 72.5</td><td>1.02</td><td>3.44</td></tr><tr><td>관통포</td><td>120</td><td class="ok">125 (+4%)</td><td>256.1 → 197</td><td>4.79</td><td>6.58</td></tr><tr><td>레이저 포</td><td>105.5</td><td class="ok">109.2 (+4%)</td><td>167.4 → 177.5</td><td>1.67</td><td>4.39</td></tr><tr><td>끈끈이 드론</td><td>52</td><td class="ok">56.3 (+8%)</td><td>28.5 → 56.3</td><td>2.06</td><td>5.61</td></tr><tr><td>벌집</td><td>137.5</td><td class="ok">140.4 (+2%)</td><td>170.2 → 133.2</td><td>1.57</td><td>4.39</td></tr><tr><td>유도 미사일</td><td>125.6</td><td class="ok">131 (+4%)</td><td>169 → 131</td><td>0.48</td><td>1.66</td></tr><tr><td>벼락탑</td><td>115.4</td><td class="warn">135 (+17%)</td><td>188.6 → 321</td><td>0.65</td><td>2.50</td></tr><tr><td>쾅쾅 대포</td><td>131.7</td><td class="ok">131.2 (-0%)</td><td>356.3 → 131.2</td><td>0.89</td><td>2.33</td></tr><tr><td>집중 빔</td><td>190.3</td><td class="ok">197.2 (+4%)</td><td>314.2 → 197.2</td><td>2.74</td><td>5.11</td></tr><tr><td>소용돌이포</td><td>35</td><td class="">잴 수 없음 (아래 설명)</td><td>374.6 → 111.8</td><td>1.70</td><td>3.02</td></tr><tr><td>불바퀴</td><td>109.5</td><td class="">잴 수 없음 (아래 설명)</td><td>204 → 121.3</td><td>3.46</td><td>5.94</td></tr><tr><td>찌릿 코일</td><td>50</td><td class="ok">56.3 (+13%) · 보스 혼자면 과부하로 +70%</td><td>56.3 → 106</td><td>0.97</td><td>4.25</td></tr></table></div>
+<p class="note">소용돌이포 · 불바퀴는 움직이는 물체라 "제자리 허수아비 하나" 장면에서 길이 안 겹쳐 잴 수 없었습니다(허수아비 15 칸을 봐 주세요). k50 절대값은 적 체력 기준이 1000 → 210 으로 바뀌어 전·뒤를 바로 비교하면 안 되고 <b>터렛 사이 비율</b>만 봅니다. 명세의 "A/B 돌파 편차 1.3배" 기준은 k50 도구가 A 줄만 재서 <b>확인하지 못했습니다</b> (초당 피해로는 관통포 A 1,520 ↔ B 5,436 처럼 크게 벌어진 터렛이 있음).</p>
+
+<h2>넣은 것</h2>
+<table><tr><th>무엇</th><th>어디</th></tr>
+<tr><td>터렛 12종 수치 · 터렛 레벨(+6% · 쿨 5단계) · 카드 결함 10건 + 수치 9장 · Config 명세 값 전부</td><td><code>tools/rework1130_tables.py</code> → Turret · Card · Config.xlsx</td></tr>
+<tr><td>적 16종 저항 · 장갑 · 고유 기믹(새 칸 <code>Trait</code>) + 새 적 꼬마 불똥(용암 젤리가 나뉨)</td><td>Enemy.xlsx</td></tr>
+<tr><td>스테이지 100개 기믹 · 약점 · 저항 · 적 구성 · 추천 터렛 · 체력 배율(명세 3.2 기준 BaseHP 8점과 1% 안)</td><td>Stage.xlsx (새 칸 Resist · Gimmick · Gimmick_Desc · Counter)</td></tr>
+<tr><td>곱연산 분리 · 상성 3단계 · 기믹 카운터 보너스</td><td><code>Run.cs</code> MetaMul · <code>Combat.cs</code> · Config <code>Dmg_Bracket</code> 0 이면 예전 공식</td></tr>
+<tr><td>던전 기믹 8종 · 적 고유 기믹</td><td>새 파일 <code>Game/Gimmick.cs</code> (Config <code>Gim_*</code> 26개, <code>Gimmick_On</code> 0 이면 끔)</td></tr>
+<tr><td>찌릿 코일 과부하 낙뢰 · 튕김 대상 정리</td><td><code>Attacks2.cs</code> TeslaBolt</td></tr>
+<tr><td>방안 B: 첫 레벨업 추천/약점 터렛 확정 + 무료 새로고침 1번(광고 없이)</td><td><code>Run.EnsureCounter</code> · Config <code>First_Weak_Card</code> · <code>Refresh_Free</code></td></tr>
+<tr><td>화면: 로비 기믹 칸 · 전투 위 1줄 · 일시정지 설명 · 스토리 카드 · 왕관 3개</td><td><code>Lobby.cs · BattleUI.cs · Story.cs</code></td></tr>
+<tr><td>카드 "숨은 수치"의 진짜 원인: 표 도구가 빈 칸을 덮어쓰지 못해 옛 값이 남음 (의도와 다른 카드 7장 — 모두 이번 10건 안)</td><td><code>tools/fix9_tables.py</code> upsert 고침</td></tr></table>
+
+<h2>문서에 없어 제가 정한 것 (처음 값 · 해석)</h2>
+<ul>
+<li><b>보스</b>: 스테이지 1 은 "ring_wyrm (또는 planet)" → 타임라인에 맞춰 떠돌이 행성. 11~100 보스는 지금 그대로(11~20 행성/여왕 · 이후 장 보스). 바뀐 보스 스테이지: 3, 4, 5, 6, 7, 8, 9, 10.</li>
+<li><b>11~100 배치</b>: 10 주기 + 4번 · 10번 중장갑(명세). "테마 강화"는 2장 6번 → 초고속 · 3장 6번 → 방벽, 9번 → 점멸 · 4장 3번 → 유성, 9번 → 괴수. 5장 복합 기믹 짝 10개도 처음 값(명세 예시 2개 포함). 약점은 앞 기믹 기준.</li>
+<li><b>스테이지 이름</b> 11 부터 "던전 이름 + 번호" · <b>체력 배율</b> 은 명세 8점 사이를 곱으로 고르게.</li>
+<li>약점 우선: 적 자신의 약점이거나 스테이지 약점이면 2.2배 → 그래서 3 · 8 처럼 적 자신의 약점(불 · 빛)이 다른 곳은 약점 속성이 둘 이상입니다.</li>
+<li>서리 진드기 · 빙하 골렘 "터렛 쿨 +1초 / 터렛 감속" = 방어막에 닿을 때 <b>한 번만</b> 가장 가까운 터렛 쿨 +1초 (매번이면 터렛이 영영 못 쏨).</li>
+<li>광학 점멸 대상 = 문서에 적힌 4종(비행접시 · 정찰 드론 · 점멸 반딧불 · 거울 프리즘) · 토성 고리룡 "고속 돌진" = 8초마다 1.2초 2.5배 · 정찰선 멈추는 거리 2.5칸 · 위성 보호막 범위 1.8칸 · 스테이지 1 운석 자폭은 돌멩이 공격력 0.5배라 실제 105 (문서 168).</li>
+<li>분열 증식 꼬마는 꼬마에서 다시 안 나옴(끝없이 이어지지 않게) · 던전 기믹은 보통/엘리트 스테이지에만(무한 · 엘리트 군단 · 시험장 빼고).</li>
+<li>비축 6종 "정합성 참고" 수치는 넣지 않았습니다 (숨겨진 터렛, 참고로 적혀 있음).</li>
+</ul>
+
+<h2>화면</h2><div class="shots2"><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_4_lobby_s1.png" alt="로비 스테이지 1 — 기믹 경고 · 약점/저항 · 추천 터렛"><figcaption>로비 스테이지 1 — 기믹 경고 · 약점/저항 · 추천 터렛</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_4_lobby_s8.png" alt="로비 스테이지 8 — 적 정보 펼침"><figcaption>로비 스테이지 8 — 적 정보 펼침</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_4_lobby_s84.png" alt="로비 스테이지 84 — 복합 기믹 2줄"><figcaption>로비 스테이지 84 — 복합 기믹 2줄</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_2_first_pick.png" alt="첫 레벨업 — 약점 터렛 확정 + 무료 새로고침"><figcaption>첫 레벨업 — 약점 터렛 확정 + 무료 새로고침</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_5_battle_s84.png" alt="전투 — 위 줄 아래 기믹 이름"><figcaption>전투 — 위 줄 아래 기믹 이름</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_6_pause_s84.png" alt="일시정지 — 기믹 설명"><figcaption>일시정지 — 기믹 설명</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_1_shield.png" alt="에너지 보호막(하늘색 고리)"><figcaption>에너지 보호막(하늘색 고리)</figcaption></figure><figure><img src="캡쳐본 모음/리밸런싱_1130/rw_7_battle_s7.png" alt="거대 괴수 — 왕관 3개"><figcaption>거대 괴수 — 왕관 3개</figcaption></figure></div>
+<p class="note">자동 시험 촬영이라 "빗나감" 글자가 세로로 쌓여 보이는 장면이 있습니다 (빨리 감기 중 글자 시간이 안 흘러서 — 실제론 적마다 0.8초에 한 번).</p>
+
+<h2>시험</h2><p>새 시험 RunRework 34 · 기본(Run) · 카드 6축 · R12 · 시험장 23 · 발사체 6 · 확장 22 · 3차 107 · 9차 · 11차 · 10차 · 오픈 · 비공개 · 탈것 이동 효과 — 모두 오류 0</p>
+<p class="note">새 시험 <code>PlayTest.RunRework</code> (Editor/PlayTestRework.cs) · 새 측정 <code>mode=rework</code>. 시험이 찾은 결함 1개(탭을 다시 열면 지워진 로비 칸을 건드림)를 고쳤고, 옛 값을 확인하던 시험 줄(저항 0.5 · 쿨 0.15초 · 새로고침 0 · 1~20 새 적 없음 등)은 새 명세 값으로 바꿨습니다.</p>
+<script>
+(function(){
+  var KEY='earthdef-rework2-1130', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

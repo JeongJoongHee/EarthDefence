@@ -19,10 +19,11 @@ namespace EarthDef.EditorTools
         {
             SaveData.ResetAll(); SaveData.Load(); SaveData.NowOffset = 0;
             foreach (var (k, v) in a.set) Tables.SetC(k, v);
-            foreach (var k in new[] { "Weak_Mul", "Resist_Mul", "Pos_Near", "Pos_Far" }) Tables.SetC(k, 1);
+            foreach (var k in new[] { "Weak_Mul", "Resist_Mul", "Non_Weak_Mul", "Pos_Near", "Pos_Far" }) Tables.SetC(k, 1);
+            Tables.SetC("Gimmick_On", 0); Tables.SetC("Crit_Rate", a.only.Contains("nocrit") ? 0 : Tables.C("Crit_Rate"));
             Tables.SetC("Mon_HP_Base", 1e9);      // 무리 장면: 못 죽이게 (공급에 안 막히게)
             var rows = new List<string>();
-            string[] scenes = { "dummy", "boss", "swarm" };
+            string[] scenes = { "dummy", "boss", "swarm", "one" };   // one = 11-30 명세 "1타겟": 장갑 · 소환 없는 허수아비 하나 (제자리)
             foreach (var tr in Tables.Turrets)
             {
                 var cfgs = new List<string> { "base", "A", "B", "all" };
@@ -35,7 +36,8 @@ namespace EarthDef.EditorTools
                         Random.InitState(7);
                         Game.StartStage(5, 3); yield return null;
                         Popup.CloseAll(); Tutorial.CloseCur();
-                        var b = B; b.lab = new Lab { mode = scenes[si], stage = 5, guardianFire = tr.id == "guardian" };
+                        var b = B; b.lab = new Lab { mode = scenes[si] == "one" ? "none" : scenes[si], stage = 5, guardianFire = tr.id == "guardian" };
+                        if (scenes[si] == "one") { var oe = b.Spawn("moth", new Vector2(0, 1.2f)); oe.hold = true; oe.armorOff = true; }
                         b.stage.weak = "";
                         TurretInst t;
                         string preset = cfg.StartsWith("card:") ? "base" : cfg;
@@ -50,8 +52,8 @@ namespace EarthDef.EditorTools
                         res[si] = (t.dmgDone - d0) / b.atk / span * 100.0;
                         Fx.I?.Clear();
                     }
-                    rows.Add($"{{\"turret\":\"{tr.id}\",\"cfg\":\"{cfg}\",\"dummy\":{res[0].ToString("0.#", CultureInfo.InvariantCulture)},\"boss\":{res[1].ToString("0.#", CultureInfo.InvariantCulture)},\"swarm\":{res[2].ToString("0.#", CultureInfo.InvariantCulture)}}}");
-                    if (!cfg.StartsWith("card:")) Log($"{tr.name} [{cfg}] 허수아비 {res[0]:0} · 보스 {res[1]:0} · 무리 {res[2]:0} (%공격력/초)");
+                    rows.Add($"{{\"turret\":\"{tr.id}\",\"cfg\":\"{cfg}\",\"dummy\":{res[0].ToString("0.#", CultureInfo.InvariantCulture)},\"boss\":{res[1].ToString("0.#", CultureInfo.InvariantCulture)},\"swarm\":{res[2].ToString("0.#", CultureInfo.InvariantCulture)},\"one\":{res[3].ToString("0.#", CultureInfo.InvariantCulture)}}}");
+                    if (!cfg.StartsWith("card:")) Log($"{tr.name} [{cfg}] 허수아비 {res[0]:0} · 보스 {res[1]:0} · 무리 {res[2]:0} · 하나 {res[3]:0.0} (%공격력/초)");
                 }
             }
             Directory.CreateDirectory("Logs/Bal");
@@ -113,8 +115,8 @@ namespace EarthDef.EditorTools
         {
             SaveData.ResetAll(); SaveData.Load(); SaveData.NowOffset = 0;
             foreach (var (k, v) in a.set) Tables.SetC(k, v);
-            Tables.SetC("Weak_Mul", 1); Tables.SetC("Resist_Mul", 1);
-            foreach (var st in Tables.Stages) { st.weak = ""; st.hpMul = 1; }
+            Tables.SetC("Weak_Mul", 1); Tables.SetC("Resist_Mul", 1); Tables.SetC("Non_Weak_Mul", 1); Tables.SetC("Gimmick_On", 0); Tables.SetC("First_Weak_Card", 0);
+            foreach (var st in Tables.Stages) { st.weak = ""; st.resist = ""; st.hpMul = 1; }
             S.best = 30; S.baseLv = 60; for (int i = 0; i < S.tLv.Count; i++) S.tLv[i] = 10;
             S.Save();
             string snap = JsonUtility.ToJson(S);
