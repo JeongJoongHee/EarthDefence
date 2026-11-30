@@ -20,8 +20,8 @@ namespace EarthDef.EditorTools
             "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.34 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
             "Exp_Base:5 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
-            "Gim_Shield_Gap:9 Gim_Shield_Pct:18 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.2 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.5 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:1.65 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:0.8 Gim_Split_Slow_Amp:90 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Gim_Shield_Gap:9 Gim_Shield_Pct:18 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.5 Wheel_Trail_Rate:8 " +
+            "Guardian_Max_Aff:1.62 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:0.8 Gim_Split_Slow_Amp:90 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
@@ -110,6 +110,11 @@ namespace EarthDef.EditorTools
                 double gLo = Tables.C("Guardian_Min_Aff"), gHi = Tables.C("Guardian_Max_Aff"); Tables.SetC("Guardian_Min_Aff", 0); B.stage.resist = "phys"; B.stage.weak = "bolt"; double rs0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Min_Aff", gLo); B.stage.weak = B.stage.resist = "";
                 var rl0 = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; rl0.Recalc();
                 double rn = MinCalc(rl0, "moth"); B.stage.weak = "bolt"; double rnw = MinCalc(rl0, "moth"); B.stage.resist = "phys"; double rr = MinCalc(rl0, "moth"); B.stage.resist = ""; B.stage.weak = "phys"; double rw = MinCalc(rl0, "moth");
+                {   // 8차: 스테이지 약점이 있으면 적 고유 약점은 안 먹음 (보스 planet 은 번개 약점)
+                    var bl0 = new TurretInst { row = Tables.TurretById["bolt"], metaLv = 1 }; bl0.Recalc();
+                    B.stage.weak = ""; double own = MinCalc(bl0, "planet"), n0 = MinCalc(bl0, "moth") * (1 - Tables.Enemies["planet"].armor) / (1 - Tables.Enemies["moth"].armor); B.stage.weak = "phys"; double cut = MinCalc(bl0, "planet");
+                    Check(System.Math.Abs(cut / own - Tables.C("Non_Weak_Mul") / Tables.C("Weak_Mul")) < 0.005, $"스테이지 약점(물리)일 때 번개 → 떠돌이 행성 x{Tables.C("Non_Weak_Mul")} (스테이지 약점 없으면 x{own / n0:0.00})");
+                }
                 Tables.SetC("Guardian_Max_Aff", 0); double wk0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Max_Aff", gHi); B.stage.weak = B.stage.resist = "";
                 Check(System.Math.Abs(rw / rn - 2.2) < 0.02 && System.Math.Abs(wk0 / non0 - 2.2) < 0.02, $"상한도 대장 카피만: 관통포 약점 x{rw / rn:0.00} · 상한 끄면 대장 카피도 x{wk0 / non0:0.00}");
                 Check(System.Math.Abs(rs0 / non0 - 0.35) < 0.02 && System.Math.Abs(rr / rn - 0.35) < 0.02 && System.Math.Abs(rnw / rn - Tables.C("Non_Weak_Mul")) < 0.02, $"하한은 대장 카피만: 관통포 비약점 x{rnw / rn:0.00} · 저항 x{rr / rn:0.00} · 하한 끄면 대장 카피도 x{rs0 / non0:0.00}");

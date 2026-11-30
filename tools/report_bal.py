@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """밸런스 N차 보정 반영 + 다시 측정 → 밸런스_N차_보정_반영_결과.html (키 earthdef-balN-result-1201)
                                  + 요청 사항/밸런스_N+1차_보정_Gemini_요청서.md (불합격이고 N < 10 일 때)
-사용: PYTHONUTF8=1 python tools/report_bal.py N "<시험 한 줄>" [진단.md]
+사용: PYTHONUTF8=1 python tools/report_bal.py N "<시험 한 줄>" [진단.md] [공식은 합격인데 다음 차 요청서도 쓰는 까닭]
  자료 = Earth_Defence/Logs/Bal/  rework_vN_3000 · 5000 · 7000 (고르기 4종, 6판씩 = 18판) · turret_vN · feature_vN + 앞 차수(N-1)
  진단.md = 보고서와 요청서에 그대로 들어가는 글 (## 로 시작)"""
 import os, sys, re, json, html, csv, collections
@@ -13,6 +13,7 @@ REQ = os.path.join(ROOT, '요청 사항', f'밸런스_{P2}차_보정_Gemini_요�
 BAL = os.path.join(ROOT, 'Earth_Defence', 'Logs', 'Bal')
 TESTS = sys.argv[2] if len(sys.argv) > 2 else ''
 DIAG = open(sys.argv[3], encoding='utf-8').read().strip() if len(sys.argv) > 3 else ''
+MORE = sys.argv[4] if len(sys.argv) > 4 else ''       # 공식 씨앗은 합격이지만 다음 차 요청서도 만들 때 그 까닭 한 줄
 KEY = f'earthdef-bal{N}-result-1201'
 E = html.escape
 J = lambda n: json.load(open(os.path.join(BAL, n + '.json'), encoding='utf-8'))
@@ -146,7 +147,7 @@ body = f"""<h1>밸런스 {N}차 보정 — 게임 반영 · 다시 측정</h1>
 <li><b>새로 통과</b>: 섞어 {js(up)} · 안 고름 {js(au)}{' · <b>다시 나빠짐</b>: 섞어 ' + js(dn) if dn else ''}</li>
 <li><b>남은 곳</b>: 섞어로 절반을 못 이김 {js(fm)} · 안 골라도 22% 넘게 이김 {js(fa)}</li>
 <li>스테이지 1: 카운터 {s1['counter']['win']}/18(체력 {s1['counter']['hp']:.0%}) · 섞어 {s1['mixed']['win']}/18({s1['mixed']['hp']:.0%}) · 아무거나 {s1['random']['win']}/18 · 안 고름 {s1['avoid']['win']}/18</li>
-<li>값은 명세 그대로이고 제가 바꾸지 않았습니다.{'' if passed else ' <b>이 상태로 AAB 를 굽지 마세요.</b>'}</li></ul></div>
+{f'<li><b>다만</b>: {E(MORE)}</li>' if MORE else ''}<li>값은 명세 그대로이고 제가 바꾸지 않았습니다.{'' if passed and not MORE else ' <b>이 상태로 AAB 를 굽지 마세요.</b>'}</li></ul></div>
 <h2>합격 기준 판정</h2>{crit}
 <h2>의견</h2><ul class="todo"><li data-id="b{N}-note"><label><input type="checkbox"><span><span class="tag">의견</span>따로 하실 말씀이 있으면 여기에 (없으면 비워 두세요 — 다음 차수 명세를 기다려 이어 갑니다)</span></label></li></ul>
 <h2>스테이지 1~20 (18판씩)</h2>
@@ -163,7 +164,7 @@ body = f"""<h1>밸런스 {N}차 보정 — 게임 반영 · 다시 측정</h1>
 """
 open(OUT, 'w', encoding='utf-8').write(head + body + script); print('ok', OUT)
 
-if not passed and N < 10:
+if (not passed or MORE) and N < 10:
     P = []; A = P.append
     A(f"""# 밸런스 {P2}차 보정 요청서 — Claude Code → Antigravity (Gemini Neon)
 
@@ -171,6 +172,8 @@ if not passed and N < 10:
 - **원자료**: `Earth_Defence/Logs/Bal/rework_v{N}_*.json` · `turret_v{N}.json` · `feature_v{N}.json`
 - **요청**: {P2}차 명세 → **`요청 사항/밸런스_{P2}차_보정_적용명세.md`**, 마지막 줄 `<!-- 작성 완료 -->` (들어오면 자동으로 반영 · 측정)
 - Claude 는 값을 바꾸지 않았습니다. 10차까지 재고도 불합격이면 그때까지 자료로 Claude 가 값을 직접 맞춥니다(사용자 지시).
+
+{('- **왜 또 요청하나**: ' + MORE) if MORE else ''}
 
 ## 1. {N}차 기준 판정
 

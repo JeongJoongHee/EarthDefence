@@ -23,14 +23,14 @@ namespace EarthDef
         /// <summary>시험용: 기믹을 바꿔 끼움</summary>
         public void SetGimmicks(params string[] ids) { gims.Clear(); foreach (var g in ids) gims.Add(g); gimOn = gims.Count > 0; }
 
-        /// <summary>상성 3단계: 약점(적 · 스테이지) → 저항(적 · 스테이지) → 스테이지 약점이 있으면 나머지 속성은 Non_Weak_Mul</summary>
+        /// <summary>상성 3단계: 스테이지 약점이 있으면 그것만 약점 (8차 보정 — 없거나 시험장 · 무한은 적 고유 약점) → 저항(적 · 스테이지) → 스테이지 약점이 있으면 나머지 속성은 Non_Weak_Mul</summary>
         public static double Affinity(string elem, Enemy e)
         {
             var b = I; var st = b != null && b.stage != null && b.IsStage ? b.stage : null;
-            bool hasWeak = st != null && !string.IsNullOrEmpty(st.weak);
-            if (e.row.weak == elem || (hasWeak && st.weak == elem)) return Tables.C("Weak_Mul", 1.5);
+            bool hasWeak = st != null && b.lab == null && !string.IsNullOrEmpty(st.weak);
+            if (hasWeak ? st.weak == elem : e.row.weak == elem) return Tables.C("Weak_Mul", 1.5);
             if (e.row.resist == elem || (st != null && b.lab == null && st.resist == elem)) return Tables.C("Resist_Mul", 0.6);
-            return hasWeak && b.lab == null ? Tables.C("Non_Weak_Mul", 1) : 1;
+            return hasWeak ? Tables.C("Non_Weak_Mul", 1) : 1;
         }
 
         /// <summary>터렛 기준 상성 — 대장 카피는 Guardian_Min_Aff(2차 보정) ~ Guardian_Max_Aff(3차 보정) 사이 (각각 0 = 끔)</summary>
