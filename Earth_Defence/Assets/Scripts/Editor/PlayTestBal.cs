@@ -35,7 +35,7 @@ namespace EarthDef.EditorTools
             public double retryGain = 0.1, diaDay = 0;
             public readonly List<(string id, int every)> buy = new();
             public readonly List<float> stageMul = new();
-            public readonly List<string> only = new();
+            public readonly List<string> only = new(), lines = new() { "A" }, pols = new() { "counter", "random", "avoid" };   // lines = 주력 터렛 측정의 돌파 줄 (11-30: A · B)
             public readonly List<(string id, float mul)> rate = new(), cdMul = new();
         }
 
@@ -55,6 +55,8 @@ namespace EarthDef.EditorTools
                     case "cd": foreach (var x in v.Split(';')) { var q = x.Split(':'); if (q.Length == 2) a.cdMul.Add((q[0].Trim(), float.Parse(q[1], CultureInfo.InvariantCulture))); } break;
                     case "rate": foreach (var x in v.Split(';')) { var q = x.Split(':'); if (q.Length == 2) a.rate.Add((q[0].Trim(), float.Parse(q[1], CultureInfo.InvariantCulture))); } break;
                     case "only": foreach (var x in v.Split(',')) if (x.Trim() != "") a.only.Add(x.Trim()); break;
+                    case "pols": a.pols.Clear(); foreach (var x in v.Split(',')) if (x.Trim() != "") a.pols.Add(x.Trim()); break;
+                    case "lines": a.lines.Clear(); foreach (var x in v.Split(',')) if (x.Trim() != "") a.lines.Add(x.Trim()); break;
                     case "days": a.days = int.Parse(v); break;
                     case "battles": a.battles = int.Parse(v); break;
                     case "maxStage": a.maxStage = int.Parse(v); break;

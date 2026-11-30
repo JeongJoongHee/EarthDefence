@@ -1,5 +1,14 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-11-30 밤 3 — 밸런스 2차 보정 반영 · 다시 측정 = 불합격 · 3차 명세 기다림)
+- 요청 = `요청 사항/밸런스_2차_보정_적용명세.md` 반영 · mode=rework · 터렛 재측정 (스토리 46편은 합격 뒤) + "Gemini 에 보낼 문서 → Gemini 가 3차 문서를 넣으면 이어서 작업". 보고 = **`밸런스_2차_보정_반영_결과.html`** (키 earthdef-bal2-result-1130) · Gemini 전달 = **`요청 사항/밸런스_3차_보정_Gemini_요청서.md`** (`tools/bal3_handoff.py`).
+- **결과: 명세는 전부 넣음 · 시험 15종 611줄 오류 0 · 합격 기준은 불합격** — 카운터 50% 미달 2 · 4 · 5 · 9 · 10 · 14 · 20, 스테이지 1 은 너무 쉬움(15/16 · 체력 84%), k50 격차 5.0배. 값은 임의로 안 바꿈. **이 상태로 AAB 굽지 말 것.**
+- 진단(게임에 안 넣음): 일반 적 + 보스 체력 x0.7 로도 2 · 4 · 9 그대로 · 2 는 다른 터렛도 3기까지 놓으면(섞어) 0/18 → 5/12 · 폭발까지 화상(D)도 효과 없음.
+- 코드: Battle.Affinity(t, e) 하한 · Combat.Hit/OnHit(기본 화상 · 보호막 즉파쇄 · 코일 장갑 약화) · Enemy.Burn/WeakenArmor · Guardian_Burn_Time. 끄기: Guardian_Min_Aff 0 · Fire_Base_Burn_Sec 0 · Bolt_Break_Shield 0(새 스위치) · Armor_Weaken_Sec 0. 표 = `tools/rework1130_tables.py`(1차와 한 표, 2차 줄은 R2). 해석: 번개는 보호막을 먼저 깨고 피해가 그대로 들어감.
+- 측정 도구: args `pols=counter,random,avoid,mixed` · `lines=A,B`(k50 B 줄) · 결과에 first(첫 레벨업) · gshare · deck. 보고서 `tools/report_rework2.py "<시험>"`.
+- 방식: 원본과 부딪치지 않게 스크래치 복사본(git archive HEAD + Library robocopy, productName 바꿔 세이브 따로)에서 고치고 시험한 뒤 옮김. 같은 폴더에서 다른 Claude 세션이 아트 v2 를 반영 중이었음. Git Bash 에서 `sed -i` 는 CRLF 를 LF 로 바꿈 → 파이썬으로.
+- **재개 첫 순서**: ① `요청 사항/밸런스_3차_보정_적용명세.md` 가 있고 마지막 줄이 `<!-- 작성 완료 -->` 면 → rework1130_tables.py 값을 고쳐 다시 돌림 + `TableConverter.RunBatch` + 코드 + RunRework 검사 줄 → mode=rework(씨앗 3000 · 5000 · 7000) + 터렛/k50 → 보고 ② 의견 `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_2차_보정_반영_결과.html` ③ 합격하면 스토리 46편.
+
 ## ▶ 재개 메모 [Claude] (2026-11-30 밤 2 — 아트 퀄업 v2 91장 반영)
 - 요청 = "이미지 퀄업 관련 md문서 만들었어 내용 확인 후 게임에 적용해줘" = `요청 사항/아트_퀄업_v2_통합_적용명세.md` (Antigravity). 보고 = **`아트_퀄업_v2_반영_결과.html`** (키 earthdef-art2-1130, 전·뒤 `캡쳐본 모음/아트_퀄업_v2/`) — 확인 칸 6개(a2-planet · a2-body · a2-glow · a2-field · a2-look · a2-store).
 - 반영: Icon 44 + framed 7 · Bg 16 · Fx 12 · Enemy 12 = 91장 1:1 교체 (코드 0줄 · .meta 그대로 · **UI_v2 25장은 안 넣음** = v1 유지 확정). **earth_export.py 다시 돌리면 옛 그림으로 덮임.**

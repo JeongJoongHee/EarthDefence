@@ -15,13 +15,15 @@ namespace EarthDef.EditorTools
     public partial class PlayTestRunner
     {
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
-        const string RwTurret = "guardian:21:0:0.3 rail:300:0:2.5 laser:58:0:5.5 drone:26:0:9.5 hive:72:0:11 missile:300:240:4.3 bolt:180:0:7.8 cannon:310:230:4.1 focus:36:0:10 vortex:62:0:6.2 wheel:52:0:9.5 tesla:260:0:5.2";
-        const string RwConfig = "Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:210 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:28 Boss_HP_Mul:100 Boss_Atk_Mul:4.5 Run_HP_Ramp:2.5 " +
-            "Ten_Stage_HP_Mul:1.15 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.65 Resist_Mul:0.35 Spawn_Rate_Start:1.35 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:2.4 " +
-            "Cannon_AP_Cd:1.35 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1";
+        const string RwTurret = "guardian:18:0:0.3 rail:270:0:2.5 laser:58:0:5.5 drone:26:0:9.5 hive:72:0:11 missile:330:280:3.8 bolt:160:0:6.5 cannon:310:230:3.6 focus:36:0:10 vortex:62:0:6.2 wheel:46:0:9.5 tesla:260:0:5.2";
+        const string RwConfig = "Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:68 Boss_HP_Mul:250 Boss_Atk_Mul:4.5 Run_HP_Ramp:4 " +
+            "Ten_Stage_HP_Mul:1.15 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.65 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3 " +
+            "Cannon_AP_Cd:1.2 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
+            "Exp_Base:5 Guardian_Min_Aff:0.65 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:4 Armor_Weaken_Mul:0.5 Gim_Regen:2.5 Gim_Regen_Big:1.2 Gim_Regen_Burn:30 " +
+            "Gim_Shield_Gap:10 Gim_Shield_Pct:20 Gim_Shield_Stop:6 Gim_Split_Chance:0.2 Gim_Armor_Add:0.35 Gim_Armor_Max:0.7 Gim_Rush_Swarm:1.45 Wheel_Trail_Rate:16";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 l_cB2:dmg=50,dur=25 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.15 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
-            "d_acid:slime_dmg=14 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
+            "g_pierce:pierce=1 r_cB2:split_dmg=50,split_pierce=2 d_acid:slime_dmg=14 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
 
         static double Inv(string s) => double.Parse(s, CultureInfo.InvariantCulture);
 
@@ -63,7 +65,7 @@ namespace EarthDef.EditorTools
                     foreach (var w in want) { var kv = w.Split('='); if (!c.stats.Exists(x => x.key == kv[0] && System.Math.Abs(x.val - Inv(kv[1])) < 1e-6)) ok = false; }
                     if (!ok) bad.Add(p[0]);
                 }
-                Check(bad.Count == 0 && Tables.CardById["b_cd"].max == 2, $"카드 결함 10건 + 수치 = 명세 2.3 (숨은 키 없음) {string.Join(" ", bad)}");
+                Check(bad.Count == 0 && Tables.CardById["b_cd"].max == 2 && Tables.CardById["g_pierce"].max == 2 && Tables.CardById["c_bB"].desc.Contains("3배"), $"카드 결함 10건 + 수치 = 명세 2.3 (숨은 키 없음) {string.Join(" ", bad)}");
                 var l1 = Tables.Lv(1); var l45 = Tables.Lv(45);
                 Check(l1.dmgBonus == 0 && System.Math.Abs(l45.dmgBonus - 2.64) < 1e-6 && l45.cdMul == 0.76 && Tables.Lv(9).cdMul == 1 && Tables.Lv(10).cdMul == 0.94, $"터렛 레벨: Lv45 피해 +{l45.dmgBonus * 100:0}% · 쿨 x{l45.cdMul}");
                 var g45 = new TurretInst { row = Tables.TurretById["guardian"], metaLv = 45 }; g45.Recalc();
@@ -85,9 +87,9 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    if (System.Math.Abs(hp / kv.Value - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
+                    if (System.Math.Abs(hp / (kv.Value * 62 / 210) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 (8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x 62/210 (2차 보정, 8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------
@@ -102,7 +104,11 @@ namespace EarthDef.EditorTools
                 double non0 = MinCalc(t, "moth");
                 B.stage.weak = "bolt"; double non = MinCalc(t, "moth"); B.stage.weak = "phys"; double wk = MinCalc(t, "moth"); B.stage.weak = "bolt"; B.stage.resist = "phys"; double rs = MinCalc(t, "moth");
                 B.stage.weak = ""; B.stage.resist = "";
-                Check(System.Math.Abs(wk / non0 - 2.2) < 0.02 && System.Math.Abs(non / non0 - 0.65) < 0.02 && System.Math.Abs(rs / non0 - 0.35) < 0.02, $"상성 3단계: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00}");
+                Check(System.Math.Abs(wk / non0 - 2.2) < 0.02 && System.Math.Abs(non / non0 - 0.65) < 0.02 && System.Math.Abs(rs / non0 - 0.65) < 0.02, $"대장 카피 상성: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00} (하한 0.65)");
+                Tables.SetC("Guardian_Min_Aff", 0); B.stage.resist = "phys"; B.stage.weak = "bolt"; double rs0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Min_Aff", 0.65); B.stage.weak = B.stage.resist = "";
+                var rl0 = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; rl0.Recalc();
+                double rn = MinCalc(rl0, "moth"); B.stage.weak = "bolt"; B.stage.resist = "phys"; double rr = MinCalc(rl0, "moth"); B.stage.weak = B.stage.resist = "";
+                Check(System.Math.Abs(rs0 / non0 - 0.35) < 0.02 && System.Math.Abs(rr / rn - 0.35) < 0.02, $"하한은 대장 카피만: 관통포 저항 x{rr / rn:0.00} · 하한 끄면 대장 카피도 x{rs0 / non0:0.00}");
             }
 
             // ---------- ③ 기믹 ----------
@@ -135,18 +141,18 @@ namespace EarthDef.EditorTools
                 for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e, 100, out bool cr); if (!cr) b1 = System.Math.Min(b1, d); }
                 var e2 = RwSpawn("moth", new Vector2(1.5f, 3)); e2.hp = e2.maxHp;
                 for (int i = 0; i < 40; i++) { double d = Combat.Calc(t, e2, 100, out bool cr); if (!cr) b2 = System.Math.Min(b2, d); }
-                Check(System.Math.Abs(up - 7) < 0.3 && up2 <= 0.001 && System.Math.Abs(b1 / b2 - 1.2) < 0.02, $"재생 군체: 2초에 +{up:0.0}% · 화상 중 +{up2:0.00}% · 화상 받는 피해 x{b1 / b2:0.00}");
+                Check(System.Math.Abs(up - 5) < 0.3 && up2 <= 0.001 && System.Math.Abs(b1 / b2 - 1.3) < 0.02, $"재생 군체: 2초에 +{up:0.0}% · 화상 중 +{up2:0.00}% · 화상 받는 피해 x{b1 / b2:0.00}");
                 var bo = RwSpawn("queen", new Vector2(0, 5)); bo.hp = bo.maxHp * 0.8; double bh = bo.hp; Ticks(1f);
-                Check(System.Math.Abs((bo.hp - bh) / bo.maxHp * 100 - 1.8) < 0.1, $"재생 군체: 보스 1초 +{(bo.hp - bh) / bo.maxHp * 100:0.0}%");
+                Check(System.Math.Abs((bo.hp - bh) / bo.maxHp * 100 - 1.2) < 0.1, $"재생 군체: 보스 1초 +{(bo.hp - bh) / bo.maxHp * 100:0.0}%");
             }
             yield return RwField("shield_wall");
             {
                 Enemy.ShieldsMade = 0; Enemy.ShieldsBroken = 0;
-                var bo = RwSpawn("queen", new Vector2(0, 5)); var mo = RwSpawn("moth", new Vector2(3, 5)); Ticks(8.2f);
+                var bo = RwSpawn("queen", new Vector2(0, 5)); var mo = RwSpawn("moth", new Vector2(3, 5)); Ticks(10.2f);
                 double sh = bo.eShield / bo.maxHp * 100, hp0 = bo.hp; bo.Damage(bo.maxHp * 0.1); bool absorbed = System.Math.Abs(bo.hp - hp0) < 1e-6;
                 bo.Paralyze(1f); bool broke = bo.eShield == 0 && bo.ShieldStopped && !bo.Paralyzed;
-                Check(System.Math.Abs(sh - 25) < 0.1 && absorbed && broke && mo.eShield == 0, $"에너지 방벽: 보스 보호막 {sh:0}% · 피해 먼저 받음 · 마비에 깨짐 + 5초 정지 · 일반 적은 없음");
-                var sb = RwSpawn("shield_bot", new Vector2(-2, 3)); var near = RwSpawn("pebble", new Vector2(-1.2f, 3)); near.hold = true; Ticks(8.2f);
+                Check(System.Math.Abs(sh - 20) < 0.1 && absorbed && broke && mo.eShield == 0, $"에너지 방벽: 보스 보호막 {sh:0}% · 피해 먼저 받음 · 마비에 깨짐 + 6초 정지 · 일반 적은 없음");
+                var sb = RwSpawn("shield_bot", new Vector2(-2, 3)); var near = RwSpawn("pebble", new Vector2(-1.2f, 3)); near.hold = true; Ticks(10.2f);
                 Check(sb.eShield > 0 && near.eShield > 0, $"보호막 위성: 자신 {sb.eShield / sb.maxHp * 100:0}% + 둘레 적 {near.eShield / near.maxHp * 100:0}%");
                 yield return Wait(0.2f); Capture("rw_1_shield");
             }
@@ -155,13 +161,46 @@ namespace EarthDef.EditorTools
                 int n0 = B.enemies.Count; var e = RwSpawn("split", new Vector2(0, 3)); Combat.Raw(e, e.hp + 1, false, B.run.turrets[0]); B.Tick(Battle.StepSec); B.Tick(Battle.StepSec);
                 int mini = B.enemies.FindAll(x => !x.dead && x.row.id == "jelly_mini").Count;
                 Battle.GimSplits = 0; for (int i = 0; i < 200; i++) { var m = B.Spawn("moth", new Vector2(0, 5)); B.Tick(Battle.StepSec); Combat.Raw(m, m.hp + 1, false, B.run.turrets[0]); foreach (var x in B.enemies) if (x.row.id == "jelly_mini") x.dead = true; B.Tick(Battle.StepSec); }
-                Check(mini == 3 && Battle.GimSplits > 25 && Battle.GimSplits < 80, $"분열 증식: 분열 젤리 {mini}마리로 · 일반 적 200 처치에 꼬마 {Battle.GimSplits} (25%)");
+                Check(mini == 3 && Battle.GimSplits > 20 && Battle.GimSplits < 65, $"분열 증식: 분열 젤리 {mini}마리로 · 일반 적 200 처치에 꼬마 {Battle.GimSplits} (20%)");
             }
             yield return RwField("heavy_armor");
             {
                 var e = RwSpawn("moth", new Vector2(0, 3)); var b2 = RwSpawn("beetle_steel", new Vector2(2, 5)); float a0 = e.Armor, a1 = b2.Armor; b2.StripArmor();
-                Check(Mathf.Abs(a0 - 0.45f) < 1e-3f && Mathf.Abs(a1 - 0.8f) < 1e-3f && b2.Armor == 0, $"중장갑 요새: 장갑 +{a0:0.00} · 상한 {a1:0.00} · 장갑 분쇄 뒤 {b2.Armor:0}");
+                Check(Mathf.Abs(a0 - 0.35f) < 1e-3f && Mathf.Abs(a1 - 0.7f) < 1e-3f && b2.Armor == 0, $"중장갑 요새: 장갑 +{a0:0.00} · 상한 {a1:0.00} · 장갑 분쇄 뒤 {b2.Armor:0}");
             }
+            // ---------- 2차 보정 (11-30 밤): 기본 카운터 3종 · 화상/버닝 시간 ----------
+            TurretInst Inst(string id) { var q = new TurretInst { row = Tables.TurretById[id], metaLv = 1 }; q.Recalc(); return q; }
+            yield return RwField();
+            {
+                var e = RwSpawn("moth", new Vector2(0, 3)); e.hp = e.maxHp = 1e9;
+                Combat.Hit(Inst("missile"), e, 1); bool b1 = e.Burning; Ticks(2.3f); bool b2 = e.Burning; Ticks(0.3f); bool b3 = e.Burning;
+                Combat.Hit(Inst("wheel"), e, 1); bool w = e.Burning; Ticks(2.7f);
+                double h0 = e.hp; Combat.Hit(Inst("missile"), e, 0.0001); Ticks(2.7f); double pct = (h0 - e.hp) / Combat.Atk * 100;
+                var e2 = RwSpawn("moth", new Vector2(1.5f, 3)); e2.hp = e2.maxHp = 1e9; Combat.Hit(Inst("rail"), e2, 1); bool noBurn = !e2.Burning;
+                Combat.Hit(Inst("missile"), e2, 1, false); bool noProc = !e2.Burning;
+                Check(b1 && b2 && !b3 && w && noBurn && noProc && System.Math.Abs(pct - 30) < 7, $"불 속성 기본 화상: 미사일 · 불바퀴 2.5초 (총 공격력 {pct:0}% = 12 x 2.5) · 관통포 · 곁가지 폭발은 없음");
+                e.Burn(Combat.Atk * 0.4, 3f, null); Ticks(0.2f); h0 = e.hp; Combat.Hit(Inst("missile"), e, 0.0001); Ticks(1f); double strong = (h0 - e.hp) / Combat.Atk * 100; Ticks(1.5f); bool still = e.Burning;
+                Check(strong > 35 && still, $"센 화상(40%/초 · 3초)에 기본 화상이 덮여도 유지: 1초 {strong:0}% · 2.7초 뒤에도 타는 중 {still}");
+                Tables.SetC("Fire_Base_Burn_Sec", 0); Ticks(1f); Combat.Hit(Inst("missile"), e2, 1); bool off = !e2.Burning; Tables.SetC("Fire_Base_Burn_Sec", 2.5);
+                Check(off, "Fire_Base_Burn_Sec 0 = 끔");
+            }
+            yield return RwField("shield_wall");
+            {
+                var bo = RwSpawn("queen", new Vector2(0, 5)); bo.maxHp = bo.hp = 1e9; bo.GiveShield(); double s0v = bo.eShield;
+                Combat.Hit(Inst("rail"), bo, 1); bool keep = bo.eShield > 0;
+                double h0 = bo.hp; Combat.Hit(Inst("bolt"), bo, 100, false); bool broke = bo.eShield == 0 && bo.hp < h0 && bo.ShieldStopped;
+                Ticks(6.2f); bool again = !bo.ShieldStopped; bo.GiveShield(); Combat.Hit(Inst("tesla"), bo, 1); bool ts0 = bo.eShield == 0;
+                Check(s0v > 0 && keep && broke && again && ts0, "에너지 방벽: 벼락탑 · 찌릿 코일은 카드 없이 보호막을 바로 깸 (피해도 그대로) · 관통포는 못 깸 · 6초 뒤 다시");
+            }
+            yield return RwField("heavy_armor");
+            {
+                var e = RwSpawn("moth", new Vector2(0, 3)); e.hp = e.maxHp = 1e9; float a0 = e.Armor; Combat.Hit(Inst("tesla"), e, 1); float a1 = e.Armor; Ticks(3.8f); float a2 = e.Armor; Ticks(0.4f); float a3 = e.Armor;
+                var e2 = RwSpawn("moth", new Vector2(2, 3)); e2.hp = e2.maxHp = 1e9; Combat.Hit(Inst("bolt"), e2, 1); bool only = e2.Armor == a0;
+                e2.StripArmor(); Combat.Hit(Inst("tesla"), e2, 1); Ticks(4.5f);
+                Check(Mathf.Abs(a1 - a0 * 0.5f) < 1e-4f && a2 == a1 && a3 == a0 && only && e2.Armor == 0, $"찌릿 코일 장갑 약화: {a0:0.00} → {a1:0.000} (4초) → {a3:0.00} · 벼락탑은 없음 · 장갑 분쇄는 끝까지 0");
+            }
+            Check(Tables.Enemies["jelly_king"].T("regen") == 0 && Mathf.Abs(Tables.Enemies["mecha_crab"].armor - 0.2f) < 1e-4f, "젤리 황제 재생 없음 · 집게 요새 게 장갑 0.20");
+            { B.skillCdG = 0; bool used = B.UseBurn(); Ticks(7.6f); bool on = B.Burning; Ticks(0.6f); Check(used && on && !B.Burning, "버닝 8초 (Guardian_Burn_Time) · 적 화상 3초 (Burn_Time) 나뉨"); }
             yield return RwField("titan_boss");
             {
                 var times = B.EliteTimes; var el = RwSpawn("big", new Vector2(0, 4)); var p0 = el.Pos; el.Knock(2f); el.Pull(new Vector2(3, 8), 1f);
@@ -261,7 +300,7 @@ namespace EarthDef.EditorTools
             return (Mathf.RoundToInt(Mathf.Lerp(a.baseLv, b.baseLv, k)), Mathf.RoundToInt(Mathf.Lerp(a.tLv, b.tLv, k)), Mathf.Lerp(a.atk, b.atk, k));
         }
 
-        /// <summary>고르기: counter = 추천/약점 터렛 먼저 · random = 아무거나 · avoid = 추천/약점 터렛을 일부러 안 고름(다른 건 잘 고름)</summary>
+        /// <summary>고르기: counter = 추천/약점 터렛 먼저 · random = 아무거나 · avoid = 추천/약점 터렛을 일부러 안 고름(다른 건 잘 고름) · mixed = counter 처럼 + 다른 터렛도 3기까지 먼저 놓음 (2차 진단용, args pols=)</summary>
         static int RwPick(Battle b, string policy, System.Random r)
         {
             if (policy == "random") return r.Next(b.offer.Count);
@@ -271,7 +310,7 @@ namespace EarthDef.EditorTools
                 var c = b.offer[i]; var tr = Tables.TurretById[c.turret];
                 bool key = tr.elem == st.weak || System.Array.IndexOf(st.counter, c.turret) >= 0;
                 double s;
-                if (c.kind == "new") s = key ? 95 : owned < 2 ? 70 : owned < 3 ? 40 : 0;
+                if (c.kind == "new") s = key ? 95 : policy == "mixed" && owned < 3 ? 92 : owned < 2 ? 70 : owned < 3 ? 40 : 0;
                 else
                 {
                     s = c.kind == "break" ? 100 : c.kind == "combo" ? 86 : c.kind == "chain" ? 72 : 60;
@@ -286,14 +325,20 @@ namespace EarthDef.EditorTools
             return bi;
         }
 
+        static string DeckText(Dictionary<string, int> d)
+        {
+            var l = new List<KeyValuePair<string, int>>(d); l.Sort((x, y) => y.Value.CompareTo(x.Value));
+            return string.Join(" ", l.ConvertAll(x => x.Key + ":" + x.Value));
+        }
+
         IEnumerator ReworkMeasure(BalArgs a)
         {
             foreach (var (k, v) in a.set) Tables.SetC(k, v);
             var rows = new List<string>(); int N = a.probeN;
             foreach (int st in a.probe)
-                foreach (var pol in new[] { "counter", "random", "avoid" })
+                foreach (var pol in a.pols)
                 {
-                    int win = 0; double hp = 0, bossT = 0, reach = 0, tEnd = 0, lvSum = 0, bossHp = 0; var loss = new List<string>(); var deck = new Dictionary<string, int>();
+                    int win = 0; double hp = 0, bossT = 0, reach = 0, tEnd = 0, lvSum = 0, bossHp = 0, firstT = 0, gShare = 0; var loss = new List<string>(); var deck = new Dictionary<string, int>();
                     for (int n = 0; n < N; n++)
                     {
                         SaveData.ResetAll(); SaveData.Load(); SaveData.NowOffset = 0;
@@ -301,14 +346,15 @@ namespace EarthDef.EditorTools
                         Lobby.NoIntro = true;
                         Game.StartStage(st, a.seed + st * 100 + n); yield return null; Popup.CloseAll(); Tutorial.CloseCur();
                         var b = B; b.atk += g.a; var r = new System.Random(n * 7 + st);
-                        bool refreshed = false;
+                        bool refreshed = false; float ft = -1f;
                         while (b != null && b.st != Battle.St.End)
                         {
                             for (int i = 0; i < 600 && b.st != Battle.St.End; i++)
                             {
                                 if (b.st == Battle.St.Pick)
                                 {
-                                    if (pol == "counter" && !refreshed && b.run.refreshFree > 0 && b.picks > 0 && b.run.turrets.Count < 4 && !b.offer.Exists(c => c.kind is "break" or "combo" || c.kind == "new" && Tables.TurretById[c.turret].elem == b.stage.weak)) { refreshed = true; b.Refresh(); continue; }
+                                    if (ft < 0) ft = b.time;      // 첫 레벨업 시각
+                                    if ((pol == "counter" || pol == "mixed") && !refreshed && b.run.refreshFree > 0 && b.picks > 0 && b.run.turrets.Count < 4 && !b.offer.Exists(c => c.kind is "break" or "combo" || c.kind == "new" && Tables.TurretById[c.turret].elem == b.stage.weak)) { refreshed = true; b.Refresh(); continue; }
                                     b.Choose(RwPick(b, pol, r)); continue;
                                 }
                                 if (b.st == Battle.St.Pause) b.Pause(false);
@@ -322,12 +368,14 @@ namespace EarthDef.EditorTools
                         if (b.won) { win++; hp += b.baseHp / b.baseMax; bossT += b.time - Tables.Cf("Boss_Time", 210); }
                         else { loss.Add($"{b.time:0}"); if (b.time > 210 && b.boss != null) bossHp += b.boss.hp / b.boss.maxHp; }
                         if (b.time >= 210) reach++; tEnd += b.time; lvSum += b.level;
-                        foreach (var t in b.run.turrets) deck[t.row.id] = (deck.TryGetValue(t.row.id, out var dv) ? dv : 0) + 1;
+                        firstT += ft < 0 ? b.time : ft; double da = 0, dg = 0;
+                        foreach (var t in b.run.turrets) { deck[t.row.id] = (deck.TryGetValue(t.row.id, out var dv) ? dv : 0) + 1; da += t.dmgDone; if (t.row.id == "guardian") dg += t.dmgDone; }
+                        if (da > 0) gShare += dg / da;
                         Popup.CloseAll(); Fx.I?.Clear();
                     }
                     int late = loss.FindAll(x => int.Parse(x) > 210).Count;
                     var gi = CultureInfo.InvariantCulture;
-                    rows.Add($"{{\"stage\":{st},\"policy\":\"{pol}\",\"n\":{N},\"win\":{win},\"hp\":{(win > 0 ? hp / win : 0).ToString("0.###", gi)},\"bossT\":{(win > 0 ? bossT / win : 0).ToString("0.#", gi)},\"reach\":{reach},\"lv\":{(lvSum / N).ToString("0.#", gi)},\"time\":{(tEnd / N).ToString("0", gi)},\"bossLeft\":{(late > 0 ? bossHp / late : 0).ToString("0.##", gi)},\"loss\":\"{string.Join(",", loss)}\"}}");
+                    rows.Add($"{{\"stage\":{st},\"policy\":\"{pol}\",\"n\":{N},\"win\":{win},\"hp\":{(win > 0 ? hp / win : 0).ToString("0.###", gi)},\"bossT\":{(win > 0 ? bossT / win : 0).ToString("0.#", gi)},\"reach\":{reach},\"lv\":{(lvSum / N).ToString("0.#", gi)},\"time\":{(tEnd / N).ToString("0", gi)},\"bossLeft\":{(late > 0 ? bossHp / late : 0).ToString("0.##", gi)},\"first\":{(firstT / N).ToString("0.#", gi)},\"gshare\":{(gShare / N).ToString("0.##", gi)},\"deck\":\"{DeckText(deck)}\",\"loss\":\"{string.Join(",", loss)}\"}}");
                     Log($"스테이지 {st} [{pol}] 승 {win}/{N} · 남은 체력 {(win > 0 ? hp / win * 100 : 0):0}% · 보스 {(win > 0 ? bossT / win : 0):0}초 · 보스까지 {reach}/{N} · 레벨 {lvSum / N:0} · 진 시각 {string.Join(",", loss)}");
                     Directory.CreateDirectory("Logs/Bal");
                     File.WriteAllText($"Logs/Bal/rework_{a.label}.json", "[\n" + string.Join(",\n", rows) + "\n]");

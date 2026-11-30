@@ -9,7 +9,7 @@ BAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Earth_Defe
 LATE = dict(cannon=1.03, focus=1.06, vortex=1.09, wheel=1.12, tesla=1.15)   # 늦게 열리는 터렛은 조금 세게
 
 
-def load(lb): return {r['turret']: r for r in json.load(open(os.path.join(BAL, f'feature_{lb}.json'), encoding='utf8'))}
+def load(lb, line='A'): return {r['turret']: r for r in json.load(open(os.path.join(BAL, f'feature_{lb}.json'), encoding='utf8')) if r.get('line', 'A') == line}
 
 
 def suggest(lb, target):

@@ -75,7 +75,7 @@ namespace EarthDef.EditorTools
                 Check(System.Math.Abs(Tables.C("Resist_Mul") - 0.35) < 1e-9 && System.Math.Abs(Tables.C("Multi_Penalty") - 0.3) < 1e-9, "저항 0.35배(11-30) · 멀티샷 발당 70%");
                 var gi = new TurretInst { row = g, metaLv = 1 }; gi.Recalc(); float c1 = gi.Cooldown;
                 gi.metaLv = 45; float c45 = gi.Cooldown;
-                Check(Mathf.Abs(g.rate - 21f) < 1e-4f && Mathf.Abs(c1 - 0.3f) < 1e-3f && Mathf.Abs(c45 - 0.21f) < 0.006f && Mathf.Abs(g.speed - 20f) < 1e-4f,
+                Check(Mathf.Abs(g.rate - 18f) < 1e-4f && Mathf.Abs(c1 - 0.3f) < 1e-3f && Mathf.Abs(c45 - 0.21f) < 0.006f && Mathf.Abs(g.speed - 20f) < 1e-4f,
                       $"대장 카피 피해 {g.rate}% · 쿨다운 {c1:0.000} → Lv45 {c45:0.000}초 · 탄속 {g.speed}");
                 var ga = Tables.CardById["g_bA"];   // 11-29 6축 선정안: 치명 사격 카드 빠짐 · 폭발탄 10% (총알 피해 1.5배)
                 Check(!Tables.CardById.ContainsKey("g_shot") && System.Math.Abs(ga.stats[0].val - 0.1) < 1e-9, $"폭발탄 {ga.stats[0].val * 100}% (11-29 선정안)");

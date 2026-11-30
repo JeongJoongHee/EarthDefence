@@ -74,7 +74,7 @@ namespace EarthDef.EditorTools
                 float cd1 = gt.Cooldown * b.BurnCdMul;
                 Check(b.Burning && b.burnUsed == 1 && Mathf.Abs(cd1 - cd0 / Tables.Cf("Burn_Rate_Mul", 2f)) < 1e-4f && System.Math.Abs(b.BurnDmgMul - Tables.C("Burn_Dmg_Mul", 1.5)) < 1e-9
                       && Mathf.Abs(b.skillCdG - b.BurnCdMax) < 0.2f,
-                      $"버닝: {Tables.Cf("Burn_Time", 8)}초 동안 공격 간격 {cd0:0.000} → {cd1:0.000}초 · 피해 x{b.BurnDmgMul} · 쿨타임 {b.skillCdG:0}초");
+                      $"버닝: {Tables.Cf("Guardian_Burn_Time", 8)}초 동안 공격 간격 {cd0:0.000} → {cd1:0.000}초 · 피해 x{b.BurnDmgMul} · 쿨타임 {b.skillCdG:0}초");
                 bb.transform.Find("Face").GetComponent<Button>().onClick.Invoke(); yield return null;
                 Check(b.burnUsed == 1, "쿨타임 중엔 다시 안 됨");
                 // 얼음 파동: 적 4 (일반 3 · 보스 1)
@@ -103,7 +103,7 @@ namespace EarthDef.EditorTools
                 Capture("r11_2_skills");
                 yield return Wait(Tables.Cf("Dome_Freeze_Time", 3f) + 0.4f);
                 Check(es.TrueForAll(e => e.dead || !e.Paralyzed), "얼림은 시간이 지나면 풀림");
-                yield return Wait(Tables.Cf("Burn_Time", 8f));
+                yield return Wait(Tables.Cf("Guardian_Burn_Time", 8f));
                 Check(!b.Burning && Mathf.Abs(b.BurnCdMul - 1f) < 1e-6f, "버닝 시간이 끝나면 원래대로");
                 Capture("r11_3_cooldown");
             }

@@ -4,7 +4,7 @@ namespace EarthDef
 {
     /// <summary>
     /// 11-21 요청 "대장 카피의 특수 능력 // 돔 특수 능력을 발동시킬 수 있는 버튼 (예: 대장 카피 버닝 // 돔의 적 전체 얼림 // 적 전체 감소)"
-    ///  · 대장 카피 버닝: Burn_Time 초 동안 대장 카피 공격 속도 x Burn_Rate_Mul · 피해 x Burn_Dmg_Mul — 쿨타임 Burn_Cd
+    ///  · 대장 카피 버닝: Guardian_Burn_Time 초 동안 대장 카피 공격 속도 x Burn_Rate_Mul · 피해 x Burn_Dmg_Mul — 쿨타임 Burn_Cd
     ///  · 돔 얼음 파동: 화면의 적 모두 Dome_Freeze_Time 초 얼림(보스는 얼지 않는 규칙 → Dome_Boss_Slow 만큼 느려짐) + 체력 Dome_Dmg_Pct% 감소 (엘리트 · 보스는 Dome_Dmg_Boss_Pct%) — 쿨타임 Dome_Skill_Cd
     ///  · 전투 시작 Skill_First_Wait 초 뒤부터 쓸 수 있음 · Config Skill_On 0 = 단추 숨김
     /// 단추 = BattleUI (아래 왼쪽 버닝 · 오른쪽 얼음 파동, 남은 쿨타임 원형 게이지)
@@ -37,7 +37,7 @@ namespace EarthDef
         public bool UseBurn()
         {
             if (!CanBurn) return false;
-            burnT = Tables.Cf("Burn_Time", 8f);
+            burnT = Tables.Cf("Guardian_Burn_Time", 8f);   // 11-30 2차 보정: 적 화상(Burn_Time 3초)과 나눔
             skillCdG = BurnCdMax;
             burnUsed++;
             var p = (Vector2)Guardian.transform.position + Vector2.up * 0.9f;

@@ -62,7 +62,10 @@ namespace EarthDef
         public double shred; float shredT;
         /// <summary>자기장 보호막 분쇄: 장갑을 없앰 (이 적은 끝까지)</summary>
         public bool armorOff;
-        public float Armor => armorOff ? 0f : ArmorNow;      // 11-30 중장갑 요새 + (Gimmick.cs)
+        public float Armor => armorOff ? 0f : armorWeakT > 0 ? ArmorNow * Tables.Cf("Armor_Weaken_Mul", 0.5f) : ArmorNow;      // 11-30 중장갑 요새 + (Gimmick.cs)
+        float armorWeakT;
+        /// <summary>2차 보정(11-30): 찌릿 코일 기본 번개 — time 초 동안 장갑 x Armor_Weaken_Mul</summary>
+        public void WeakenArmor(float time) { if (time > 0) armorWeakT = Mathf.Max(armorWeakT, time); }
         /// <summary>벌집 집중 마킹 페로몬: 벌에 맞은 횟수 · 표식</summary>
         public int beeHits; public bool pheromone;
         public void Shred(double amt, float time) { shred = System.Math.Max(shred, amt); shredT = Mathf.Max(shredT, time); }
@@ -141,6 +144,7 @@ namespace EarthDef
             if (para > 0) para -= dt;
             if (vulnT > 0) { vulnT -= dt; if (vulnT <= 0) vuln = 0; }
             if (shredT > 0) { shredT -= dt; if (shredT <= 0) shred = 0; }
+            if (armorWeakT > 0) armorWeakT -= dt;
             if (burnT > 0)
             {
                 burnT -= dt; burnTick -= dt;
@@ -236,7 +240,11 @@ namespace EarthDef
             if (row.IsBoss && !evenBoss) return;      // 보스는 마비 안 됨 (기획서 6-2) — 11-22 돔 빙결(Dome_Freeze_Boss 1)만 보스도
             para = Mathf.Max(para, time);
         }
-        public void Burn(double dps, float time, TurretInst src) { burnDps = burnT > 0 ? System.Math.Max(burnDps, dps) : dps; burnT = time; burnSrc = src; }   // 11-17: 큰 수가 float 로 깎이던 것 · 화상이 끝난 뒤에도 예전 큰 값이 남던 것 고침
+        public void Burn(double dps, float time, TurretInst src)
+        {   // 2차 보정(11-30): 화상 중이면 센 쪽 피해 · 긴 쪽 시간을 유지 (약한 기본 화상이 센 화상을 줄이지 않게)
+            if (burnT <= 0 || dps >= burnDps) { burnDps = dps; burnSrc = src; }
+            burnT = burnT > 0 ? Mathf.Max(burnT, time) : time;
+        }   // 11-17: 큰 수가 float 로 깎이던 것 · 화상이 끝난 뒤에도 예전 큰 값이 남던 것 고침
         public void Vulnerable(double amt, float time) { vuln = System.Math.Max(vuln, amt); vulnT = time; }
         /// <summary>밀어내기 (쾅쾅 대포 · 기뢰 충격파 · 충격 미사일): 온 길로 d 칸 되돌림(11-18: 예전 = 위로). 보스는 안 밀림 · 중간 보스는 30%만</summary>
         public void Knock(float d)

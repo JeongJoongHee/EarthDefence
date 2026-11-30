@@ -127,7 +127,7 @@ namespace EarthDef.EditorTools
             foreach (var tr in Tables.Turrets)
             {
                 if (only != null && !only.Contains(tr.id)) continue;
-                foreach (var line in new[] { "A" })
+                foreach (var line in a.lines)
                 {
                     double logk = 1.5, step = 1.2; int fights = 0; string trace = "";
                     const int Iters = 7;

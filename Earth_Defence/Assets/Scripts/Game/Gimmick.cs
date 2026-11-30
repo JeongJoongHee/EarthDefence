@@ -33,6 +33,13 @@ namespace EarthDef
             return hasWeak && b.lab == null ? Tables.C("Non_Weak_Mul", 1) : 1;
         }
 
+        /// <summary>터렛 기준 상성 — 2차 보정(11-30): 대장 카피는 저항 · 비약점이어도 Guardian_Min_Aff 아래로 안 내려감 (0 = 하한 없음)</summary>
+        public static double Affinity(TurretInst t, Enemy e)
+        {
+            double k = Affinity(t.row.elem, e);
+            return t.row.id == "guardian" ? System.Math.Max(k, Tables.C("Guardian_Min_Aff", 0.65)) : k;
+        }
+
         /// <summary>기믹 카운터 보너스: 재생 군체 = 화상 중 · 초고속 쇄도 = 크게 느려진 적</summary>
         public double GimAmp(Enemy e)
         {
@@ -207,8 +214,8 @@ namespace EarthDef
             if (dead || shieldStop > 0) return;
             eShield = eShieldMax = maxHp * Tables.C("Gim_Shield_Pct", 25) / 100.0; ShieldsMade++;
         }
-        /// <summary>마비 · 빙결에 맞음: 보호막 즉시 파괴 + Gim_Shield_Stop 초 동안 다시 안 생김 (보스도 — 마비는 안 걸려도 보호막은 깨짐)</summary>
-        void BreakShield()
+        /// <summary>마비 · 빙결 · 번개 속성(2차 보정)에 맞음: 보호막 즉시 파괴 + Gim_Shield_Stop 초 동안 다시 안 생김 (보스도 — 마비는 안 걸려도 보호막은 깨짐)</summary>
+        public void BreakShield()
         {
             if (eShield <= 0 && !hasShield) return;
             if (eShield > 0) { ShieldsBroken++; Fx.Ring(Pos, Mathf.Max(0.6f, radius * 1.4f), Art.Hex("#ffe27a")); Fx.Sparks(Pos, Art.Hex("#9fdcff"), 6, 4f, 0.9f); }
