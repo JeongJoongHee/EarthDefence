@@ -395,7 +395,7 @@ gimd_hyper_rush,"적이 매우 빠르게 돌진! 중력 감속, 점액으로 막
 gim_shield_wall,에너지 방벽,,,
 gimd_shield_wall,"적이 주기적으로 보호막 생성! 번개 마비, 빙결로 깨세요",,,
 gim_split_flood,분열 증식,,,
-gimd_split_flood,"적이 죽으면 더 많이 분열! 빛 광역, 연쇄 공격 추천",,,
+gimd_split_flood,적이 죽으면 더 많이 분열! 둔화하면 분열이 줄고 피해 증가,,,
 gim_heavy_armor,중장갑 요새,,,
 gimd_heavy_armor,"적 장갑이 매우 단단함! 번개, 장갑 분쇄와 방어 파쇄 필수",,,
 gim_titan_boss,거대 괴수 강림,,,

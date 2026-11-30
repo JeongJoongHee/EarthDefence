@@ -44,15 +44,18 @@ namespace EarthDef
             return k;
         }
 
-        /// <summary>기믹 카운터 보너스: 재생 군체 = 화상 중 · 초고속 쇄도 = 크게 느려진 적</summary>
+        /// <summary>기믹 카운터 보너스: 재생 군체 = 화상 중 · 초고속 쇄도 = 크게 느려진 적 · 분열 증식 = 느려진 적(5차 보정)</summary>
         public double GimAmp(Enemy e)
         {
             if (!gimOn) return 1;
             double k = 1;
             if (e.Burning && Gim("regen_swarm")) k *= 1 + Tables.C("Gim_Regen_Burn", 20) / 100.0;
             if (e.slow >= Tables.Cf("Gim_Hyper_Slow", 0.3f) - 0.001f && Gim("hyper_rush")) k *= 1 + Tables.C("Gim_Hyper_Amp", 35) / 100.0;
+            if (SplitSlowed(e)) k *= 1 + Tables.C("Gim_Split_Slow_Amp", 65) / 100.0;
             return k;
         }
+        /// <summary>분열 증식: 둔화 20% 이상 = 받는 피해 + · 추가 분열 억제 (Gim_Split_Slow_Amp 0 = 끔)</summary>
+        bool SplitSlowed(Enemy e) => e.slow >= 0.2f - 0.001f && Gim("split_flood") && Tables.C("Gim_Split_Slow_Amp", 65) > 0;
 
         /// <summary>중간 보스가 나오는 시각들 (거대 괴수 강림 = 3번)</summary>
         public float[] EliteTimes => Gim("titan_boss")
@@ -74,13 +77,13 @@ namespace EarthDef
         /// <summary>분열 증식: 분열 수 + · 분열하지 않는 일반 적도 가끔 꼬마 젤리</summary>
         void SplitKill(Enemy e)
         {
-            bool flood = Gim("split_flood");
+            bool flood = Gim("split_flood"), sup = SplitSlowed(e);
             if (!string.IsNullOrEmpty(e.row.split))
             {
-                int n = e.row.splitN + (flood ? Tables.Ci("Gim_Split_Add", 1) : 0);
+                int n = e.row.splitN + (flood && !sup ? Tables.Ci("Gim_Split_Add", 1) : 0);
                 for (int i = 0; i < n; i++) Spawn(e.row.split, e.Pos + new Vector2((i - (n - 1) / 2f) * 0.6f, 0.1f), true);
             }
-            else if (flood && !e.row.IsBoss && !e.row.IsElite && e.row.hpMul > 0.4f && rnd.NextDouble() < Tables.C("Gim_Split_Chance", 0.25))
+            else if (flood && !sup && !e.row.IsBoss && !e.row.IsElite && e.row.hpMul > 0.4f && rnd.NextDouble() < Tables.C("Gim_Split_Chance", 0.25))
             {   // 꼬마(체력 배율 0.4 아래)에서는 다시 안 나옴 — 끝없이 이어지지 않게
                 Spawn("jelly_mini", e.Pos + new Vector2(0, 0.1f), true); GimSplits++;
             }

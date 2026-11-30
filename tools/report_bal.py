@@ -43,6 +43,8 @@ new = merge(*[J(f'rework_v{N}_{q}') for q in SEEDS])
 old = merge(*[J(f'rework_v{P0}_{q}') for q in SEEDS])
 st = list(csv.DictReader(open(os.path.join(ROOT, 'Earth_Defence/Assets/Resources/Tables/Stage.csv'), encoding='utf-8-sig')))
 CRIT = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20]
+HP1 = (.2, .55) if N < 5 else (.25, .80)      # St.1 이긴 판 남은 체력 기준 (5차 명세에서 20~55% → 25~80%)
+HPT = f'{HP1[0]:.0%}~{HP1[1]:.0%}'.replace('%~', '~')
 LIM = .2223       # 명세 0~22% (18판에서 4판 = 22.2%)
 
 
@@ -58,7 +60,7 @@ for n in range(1, 21):
     if n == 1:
         for p in ('counter', 'mixed'):
             if not .6 <= M[p]['r'] <= .9: j.append(('카운터' if p == 'counter' else '섞어') + (' 너무 쉬움' if M[p]['r'] > .9 else ' 너무 어려움'))
-            elif not .2 <= M[p]['hp'] <= .55: j.append('남은 체력 벗어남')
+            elif not HP1[0] <= M[p]['hp'] <= HP1[1]: j.append('남은 체력 벗어남')
         if M['random']['r'] > LIM: j.append('아무거나도 이김')
     elif M['mixed']['r'] < .5: j.append('섞어로 못 깸' + ('' if n in CRIT else ' (기준 밖)'))
     if M['avoid']['r'] > LIM: j.append('안 골라도 이김')
@@ -90,7 +92,7 @@ for t in NAME:
     abrow += f'<tr><td>{NAME[t]}</td><td>{a["dummy"]:,.0f} / {b["dummy"]:,.0f}</td><td>{a["boss"]:,.0f} / {b["boss"]:,.0f}</td><td>{q1(abx(t1, t))}</td><td class="{"bad" if t in abf else "ok"}">{q1(abx(t2, t))}</td></tr>'
 kA, kB = kr(f2, 'A'), kr(f2, 'B')
 
-CK = [('스테이지 1: 카운터 · 섞어 60~90% · 남은 체력 20~55%', f"카운터 {s1['counter']['win']}/18 ({s1['counter']['hp']:.0%}) · 섞어 {s1['mixed']['win']}/18 ({s1['mixed']['hp']:.0%})", all(.6 <= s1[p]['r'] <= .9 and .2 <= s1[p]['hp'] <= .55 for p in ('counter', 'mixed'))),
+CK = [(f'스테이지 1: 카운터 · 섞어 60~90% · 남은 체력 {HPT}', f"카운터 {s1['counter']['win']}/18 ({s1['counter']['hp']:.0%}) · 섞어 {s1['mixed']['win']}/18 ({s1['mixed']['hp']:.0%})", all(.6 <= s1[p]['r'] <= .9 and HP1[0] <= s1[p]['hp'] <= HP1[1] for p in ('counter', 'mixed'))),
       ('스테이지 1: 아무거나 · 안 고름 0~22%', f"아무거나 {s1['random']['win']}/18 · 안 고름 {s1['avoid']['win']}/18", s1['random']['r'] <= LIM and s1['avoid']['r'] <= LIM),
       ('스테이지 2~10 · 14 · 20: 섞어 50~100% (공식)', f"{len(CRIT) - len(fm)}/{len(CRIT)} 통과 · 못 채움: {', '.join(map(str, fm)) or '없음'}", not fm),
       ('스테이지 2~20: 안 고름 0~22%', f"{19 - len(fa)}/19 통과 · 못 채움: {', '.join(map(str, fa)) or '없음'}", not fa),
