@@ -13,7 +13,7 @@
 12,재생 나방 둥지 2,"moth,spider,heal_jelly,ice",moth,moth_king,queen,fire,"fire,jelly,moth,pebble","moth,spider,fire",moth_king,queen,grav,regen_swarm,,"missile,wheel",1.961,,
 13,초고속 거미 소굴 2,"spider,frost_mite,blink_bug,mirror_cube",spider,carrier_pod,planet,grav,"fire,ice,jelly,moth,pebble,spider","fire,ice,jelly,moth,pebble,spider",big,planet,phys,hyper_rush,,"drone,vortex",2.0114,,
 14,중장갑 요새 2,"iron,beetle,shield_bot,ufo",ufo,mother,queen,bolt,"beetle,fire,ice,iron,moth,pebble","ice,moth,spider,beetle,fire",moth_king,queen,phys,heavy_armor,,"tesla,bolt",2.0632,,
-15,분열 젤리 홍수 2,"jelly,split,lava_slime,fire",jelly_mini,big,planet,light,"crack,fire,jelly,moth,spider,ufo","fire,jelly,split,crack,moth",beetle_steel,planet,phys,split_flood,,"laser,tesla",2.1163,,
+15,분열 젤리 홍수 2,"jelly,split,lava_slime,fire",jelly_mini,big,planet,light,"crack,fire,jelly,moth,spider,ufo","fire,jelly,split,crack,moth",beetle_steel,planet,phys,split_flood,,"laser,drone,tesla",2.1163,,
 16,거대 운석 충돌구 2,"crack,bomb_rock,pebble,fire",pebble,magma_titan,queen,phys,"fire,ice,jelly,pebble,spider,split","pebble,crack,fire",big,queen,bolt,meteor_rush,,"rail,cannon",2.1707,,
 17,타이탄 강림지 2,"jelly,ice,mirror_cube,fire",jelly_mini,cryo_golem,planet,light,"beetle,crack,fire,iron,moth,sdrone","beetle,crack,fire,iron,moth,sdrone",big,planet,grav,titan_boss,,"focus,laser",2.2265,,
 18,광학 점멸 함대 2,"mirror_cube,blink_bug,sdrone,ufo",sdrone,prism_core,queen,grav,"crack,fire,moth,pebble,spider,ufo","ufo,iron,beetle,crack,fire",beetle_steel,queen,phys,phase_blink,,"vortex,hive,missile",2.2838,,
