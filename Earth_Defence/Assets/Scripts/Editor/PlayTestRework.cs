@@ -19,12 +19,16 @@ namespace EarthDef.EditorTools
         const string RwConfig = "Meteor_Speed_Mul:0.5 Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:3.9 " +
             "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.34 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
-            "Exp_Base:5 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
+            "Exp_Base:5 Exp_Growth:1.252 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
             "Gim_Shield_Gap:9 Gim_Shield_Pct:16 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
             "Guardian_Max_Aff:1.12 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1 Gim_Split_Slow_Amp:150 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 r_dmg:dmg=95 r_dmg2:dmg=170 r_up:dmg=75,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
+
+        /// <summary>12-02 경험치 재산정 명세 2-3: 적 36종 Exp</summary>
+        const string RwExp = "pebble:1 jelly_mini:1 lava_mini:1 crack:3 split:1 lava_slime:1 fire:3 moth:3 spider:3 sdrone:3 frost_mite:3 bomb_rock:3 blink_bug:3 ice:3 iron:3 beetle:3 jelly:3 ufo:3 shooter_ufo:3 shield_bot:3 heal_jelly:3 mirror_cube:3 " +
+            "big:30 magma_titan:23 moth_king:35 beetle_steel:35 mother:35 cryo_golem:35 carrier_pod:35 prism_core:35 planet:50 queen:50 frost_emperor:50 mecha_crab:50 ring_wyrm:50 jelly_king:50";
 
         static double Inv(string s) => double.Parse(s, CultureInfo.InvariantCulture);
 
@@ -304,6 +308,37 @@ namespace EarthDef.EditorTools
             }
             Tables.SetC("Exp_Base", expKeep);
 
+            // ---------- ④-2 경험치 (12-02 재산정) ----------
+            {
+                var bad = new List<string>(); var want = RwExp.Split(' ');
+                foreach (var q in want) { var p = q.Split(':'); if (!Tables.Enemies.TryGetValue(p[0], out var er) || er.exp != int.Parse(p[1])) bad.Add(p[0]); }
+                foreach (var er in Tables.Enemies.Values) if (er.IsElite && er.exp + (string.IsNullOrEmpty(er.split) ? 0 : er.splitN * Tables.Enemies[er.split].exp) != 35) bad.Add(er.id + " 실질");
+                Check(bad.Count == 0 && want.Length == Tables.Enemies.Count, $"적 경험치 {want.Length}종 = 명세 2-3 · 엘리트 실질 35 {string.Join(" ", bad)}");
+                bad.Clear(); double sum = 0; int[] tbl = { 5, 7, 8, 10, 13, 16, 20, 25, 31, 38, 48, 60, 75, 93, 117, 146, 183, 229, 286 };
+                for (int lv = 1; lv <= 19; lv++) { sum += Battle.Need(lv); if (Battle.Need(lv) != tbl[lv - 1]) bad.Add($"{lv}:{Battle.Need(lv)}"); }
+                Check(bad.Count == 0 && sum == 1410, $"레벨별 필요 경험치 = 명세 2-2 (합 {sum:0}) {string.Join(" ", bad)}");
+                // 판에서 실제로 쓰는 값: 스테이지 1 · 7(거대 괴수) · 100 · 끔 · 무한 · 엘리트 군단
+                var got = new Dictionary<string, List<double>>();
+                foreach (var (nm, st, md, per, titan) in new[] { ("1", 1, "stage", 0.005, 0.72), ("7", 7, "stage", 0.005, 0.72), ("100", 100, "stage", 0.005, 0.72), ("7끔", 7, "stage", 0.0, 1.0), ("무한", 5, "endless", 0.005, 0.72), ("군단", 7, "survival", 0.005, 0.72) })
+                {
+                    Tables.SetC("Exp_Per_Stage", per); Tables.SetC("Gim_Titan_Exp_Need", titan);
+                    Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll(); Game.StartStage(st, 31, false, md); Tutorial.CloseCur();
+                    var l = got[nm] = new List<double>(); for (int lv = 1; lv <= 19; lv++) { l.Add(B.need); B.GainExp(B.need); }
+                    Check(B.level == 20, $"경험치 {nm}: 필요한 만큼 얻으면 20레벨 (Lv{B.level} · 합 {System.Linq.Enumerable.Sum(l):0})");
+                }
+                Tables.SetC("Exp_Per_Stage", 0.005); Tables.SetC("Gim_Titan_Exp_Need", 0.72);
+                bad.Clear(); bool titanOn = System.Array.IndexOf(Tables.Stage(7).gimmicks, "titan_boss") >= 0, titan100 = System.Array.IndexOf(Tables.Stage(100).gimmicks, "titan_boss") >= 0;
+                for (int lv = 1; lv <= 19; lv++)
+                {
+                    double n = tbl[lv - 1]; int i = lv - 1;
+                    if (got["1"][i] != n || got["7끔"][i] != n || got["군단"][i] != n) bad.Add("그대로" + lv);
+                    if (got["7"][i] != (lv < 3 ? n : System.Math.Ceiling(n * 1.03 * 0.72))) bad.Add("7:" + lv);
+                    if (got["100"][i] != (lv < 3 ? n : System.Math.Ceiling(n * 1.495))) bad.Add("100:" + lv);
+                    if (System.Math.Abs(got["무한"][i] - n * (lv >= Tables.Ci("Endless_Exp_From", 5) ? 1.65 : 1)) > 1e-6) bad.Add("무한" + lv);
+                }
+                Check(bad.Count == 0 && titanOn && !titan100, $"Lv3 부터만 스테이지 · 거대 괴수 보정 (스테이지 100 Lv3 {got["100"][2]} · 스테이지 7 Lv19 {got["7"][18]}) · 끄면 예전 식 {string.Join(" ", bad)}");
+            }
+
             // ---------- ⑤ 화면 ----------
             {
                 foreach (int st in new[] { 1, 8, 84 })
@@ -394,7 +429,7 @@ namespace EarthDef.EditorTools
             if (p[0] == "Card") { var l = Tables.CardById[p[1]].stats; int at = l.FindIndex(x => x.key == p[2]); if (at < 0) throw new System.ArgumentException(k); l[at] = (p[2], v); return true; }
             if (p[0] != "Enemy") throw new System.ArgumentException(k);
             var e = Tables.Enemies[p[1]];
-            switch (p[2]) { case "hp": e.hpMul = (float)v; break; case "armor": e.armor = (float)v; break; case "speed": e.speed = (float)v; break; case "atk": e.atkMul = (float)v; break; default: throw new System.ArgumentException(k); }
+            switch (p[2]) { case "hp": e.hpMul = (float)v; break; case "armor": e.armor = (float)v; break; case "speed": e.speed = (float)v; break; case "atk": e.atkMul = (float)v; break; case "exp": e.exp = (int)v; break; default: throw new System.ArgumentException(k); }
             return true;
         }
 
@@ -405,6 +440,7 @@ namespace EarthDef.EditorTools
             foreach (int st in a.probe)
                 foreach (var pol in a.pols)
                 {
+                    var lvT = new double[31]; var lvN = new int[31]; var t20 = new List<string>(); bool god = Tables.Ci("Test_God", 0) == 1; int tm = Tables.Ci("Test_Mode", 0);      // 12-02: 레벨에 오른 시각 · set=Test_God:1(기지 안 죽음) · Test_Mode 1 = 엘리트 군단, 2 = 무한 (8분)
                     int win = 0; double hp = 0, bossT = 0, reach = 0, tEnd = 0, lvSum = 0, bossHp = 0, firstT = 0, gShare = 0; var loss = new List<string>(); var deck = new Dictionary<string, int>();
                     for (int n = 0; n < N; n++)
                     {
@@ -412,10 +448,10 @@ namespace EarthDef.EditorTools
                         var g = Grow(st); S.best = st - 1; S.baseLv = g.b; for (int i = 0; i < S.tLv.Count; i++) S.tLv[i] = g.t;
                         Lobby.NoIntro = true;
                         int sd = a.seed == 3 ? new[] { 3000, 5000, 7000 }[n / 6 % 3] : a.seed, sn = a.seed == 3 ? n % 6 : n;      // seed=3 · probeN=18 = 공식 씨앗 3개를 한 번에
-                        Game.StartStage(st, sd + st * 100 + sn); yield return null; Popup.CloseAll(); Tutorial.CloseCur();
+                        Game.StartStage(st, sd + st * 100 + sn, false, tm == 1 ? "survival" : tm == 2 ? "endless" : "stage"); yield return null; Popup.CloseAll(); Tutorial.CloseCur();
                         int blk = 0;
                         var b = B; b.atk += g.a; b.enabled = false; /* 실제 프레임 시간으로 저절로 진행되지 않게 — 아래 Tick 으로만 */ var r = new System.Random(sn * 7 + st);
-                        bool refreshed = false; float ft = -1f;
+                        bool refreshed = false; float ft = -1f; int seen = 1; bool cut = false;
                         while (b != null && b.st != Battle.St.End)
                         {
                             UnityEngine.Random.InitState((sd + st * 100 + sn) * 31 + blk++);      // 같은 씨앗이면 같은 결과 (화면 효과가 프레임마다 무작위를 쓰므로 묶음마다 다시 맞춤)
@@ -430,9 +466,13 @@ namespace EarthDef.EditorTools
                                 if (b.st == Battle.St.Pause) b.Pause(false);
                                 if (b.CanBurn && b.enemies.Count > 3) b.UseBurn();
                                 if (b.CanDome && (b.boss != null && !b.boss.dead && b.boss.hp < b.boss.maxHp * 0.55 || b.baseHp < b.baseMax * 0.3)) b.UseDome();
+                                if (god) b.baseHp = b.baseMax;
                                 b.Tick(Battle.StepSec);
+                                while (seen < b.level && seen < 30) { seen++; lvT[seen] += b.time; lvN[seen]++; if (seen == 20) t20.Add(b.time.ToString("0")); }
+                                if (tm == 2 && b.time > 480f) { cut = true; break; }
                                 if (b.time > 480f && b.st == Battle.St.Play) { b.baseHp = 0; b.End(false); }
                             }
+                            if (cut) break;
                             yield return null;
                         }
                         if (b.won) { win++; hp += b.baseHp / b.baseMax; bossT += b.time - Tables.Cf("Boss_Time", 210); }
@@ -445,7 +485,7 @@ namespace EarthDef.EditorTools
                     }
                     int late = loss.FindAll(x => int.Parse(x) > 210).Count;
                     var gi = CultureInfo.InvariantCulture;
-                    rows.Add($"{{\"stage\":{st},\"policy\":\"{pol}\",\"n\":{N},\"win\":{win},\"hp\":{(win > 0 ? hp / win : 0).ToString("0.###", gi)},\"bossT\":{(win > 0 ? bossT / win : 0).ToString("0.#", gi)},\"reach\":{reach},\"lv\":{(lvSum / N).ToString("0.#", gi)},\"time\":{(tEnd / N).ToString("0", gi)},\"bossLeft\":{(late > 0 ? bossHp / late : 0).ToString("0.##", gi)},\"first\":{(firstT / N).ToString("0.#", gi)},\"gshare\":{(gShare / N).ToString("0.##", gi)},\"deck\":\"{DeckText(deck)}\",\"loss\":\"{string.Join(",", loss)}\"}}");
+                    rows.Add($"{{\"stage\":{st},\"policy\":\"{pol}\",\"n\":{N},\"win\":{win},\"hp\":{(win > 0 ? hp / win : 0).ToString("0.###", gi)},\"bossT\":{(win > 0 ? bossT / win : 0).ToString("0.#", gi)},\"reach\":{reach},\"lv\":{(lvSum / N).ToString("0.#", gi)},\"time\":{(tEnd / N).ToString("0", gi)},\"bossLeft\":{(late > 0 ? bossHp / late : 0).ToString("0.##", gi)},\"lvT\":[{string.Join(",", System.Linq.Enumerable.Select(new[] { 2, 5, 10, 15, 17, 18, 19, 20, 23 }, q => lvN[q] > 0 ? (lvT[q] / lvN[q]).ToString("0.#", gi) : "0"))}],\"n20\":{lvN[20]},\"t20\":\"{string.Join(",", t20)}\",\"first\":{(firstT / N).ToString("0.#", gi)},\"gshare\":{(gShare / N).ToString("0.##", gi)},\"deck\":\"{DeckText(deck)}\",\"loss\":\"{string.Join(",", loss)}\"}}");
                     Log($"스테이지 {st} [{pol}] 승 {win}/{N} · 남은 체력 {(win > 0 ? hp / win * 100 : 0):0}% · 보스 {(win > 0 ? bossT / win : 0):0}초 · 보스까지 {reach}/{N} · 레벨 {lvSum / N:0} · 진 시각 {string.Join(",", loss)}");
                     Directory.CreateDirectory("Logs/Bal");
                     File.WriteAllText($"Logs/Bal/rework_{a.label}.json", "[\n" + string.Join(",\n", rows) + "\n]");

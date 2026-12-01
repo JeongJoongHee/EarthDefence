@@ -103,7 +103,14 @@ namespace EarthDef
 
         /// <summary>6차 수정안 "무한 모드에서 레벨업 창이 너무 빨리 뜸": 무한 모드는 필요 경험치 x Endless_Exp_Mul</summary>
         //   처음 몇 레벨(Endless_Exp_From 아래)은 그대로 — 첫 터렛이 늦으면 적을 못 잡고 막힘 (시험에서 확인)
-        double NeedOf(int lv) => Need(lv) * (mode == "endless" && lv >= Tables.Ci("Endless_Exp_From", 5) ? Math.Max(0.1, Tables.C("Endless_Exp_Mul", 1)) : 1);
+        //   12-02 경험치 재산정: 스테이지는 Lv3 부터 스테이지가 오를수록 조금 더(Exp_Per_Stage) · 거대 괴수 강림은 적이 덜 나오는 만큼 덜(Gim_Titan_Exp_Need)
+        double NeedOf(int lv)
+        {
+            double n = Need(lv);
+            if (mode == "endless" && lv >= Tables.Ci("Endless_Exp_From", 5)) return n * Math.Max(0.1, Tables.C("Endless_Exp_Mul", 1));
+            if (IsStage && lv >= 3) n = Math.Ceiling(n * (1 + Tables.C("Exp_Per_Stage", 0) * (stageNo - 1)) * (Gim("titan_boss") ? Tables.C("Gim_Titan_Exp_Need", 1) : 1));
+            return n;
+        }
         /// <summary>무한 모드: 다음 레벨업 창을 열 수 있는 시각 (창 사이 최소 Endless_Pick_Gap 초)</summary>
         public float nextPickAt;
         public int picksOpened;   // 시험용: 연 레벨업 · 보스 카드 창 수

@@ -1018,6 +1018,7 @@ namespace EarthDef.EditorTools
                 Check(tipRt != null && Mathf.Abs(cy - 0.5f) < 0.06f && tipRt.rect.height >= 200 && noOverlap && FindDeep("SlotPick/Back") == null,
                       $"자리 고르기 안내 = 화면 가운데 크게 (높이 {cy:0.00} · 판 {(tipRt ? tipRt.rect.height : 0):0}) · 칸과 안 겹침 · [카드 다시 고르기] 없음");
             }
+            B.pendingLevel = 1;      // 12-02: 앞 검사에서 잡은 적 경험치로 밀린 레벨업이 있으면 다음 프레임에 카드 창이 또 열림(정상) → 이 카드 하나만 남기고 봄
             B.PlaceAt(1); yield return null;
             Check(B.run.Owns("rail") && B.run.Get("rail").slot == 1 && B.units.Count == 2 && B.st == Battle.St.Play && !World.I.SlotMark(1).enabled && World.I.SlotMark(2).enabled,
                   $"고른 칸(1 = 맨 위)에 관통포 · 그 칸 표시만 꺼짐 (칸 {B.run.Get("rail").slot})");

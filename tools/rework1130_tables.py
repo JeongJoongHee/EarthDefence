@@ -205,6 +205,23 @@ CONFIG = [
     ('Dash_Speed', 2.5, R + '토성 고리룡 돌진 속도 x — 처음 값'),
 ]
 
+# 12-02 경험치 재산정 (요청 사항/경험치_20레벨_재산정_적용명세.md): 4분 플레이 내내 레벨업 → 보스전에서 20레벨
+REXP = '12-02 경험치 재산정: '
+EXP_CONFIG = [
+    ('Exp_Growth', 1.252, REXP + '1.17 → 1.252 (레벨마다 필요 경험치 배율 · 4분 플레이 시 20레벨 달성)'),
+    ('Endless_Exp_Mul', 1.65, REXP + '2.5 → 1.65 (무한 모드 레벨업 필요 경험치 x · 기본 경험치 상향에 맞춤, 1 = 끔)'),
+    ('Exp_Per_Stage', 0.005, REXP + '스테이지마다 레벨업 필요 경험치 +배율 (Lv3부터, 0 = 끔)'),
+    ('Gim_Titan_Exp_Need', 0.72, REXP + '거대 괴수 강림 필요 경험치 배율 (Lv3부터 · 일반 스폰 x0.65 보정, 1 = 끔)'),
+]
+CONFIG += EXP_CONFIG
+ENEMY_EXP = {
+    'split': 1, 'lava_slime': 1,
+    'fire': 3, 'moth': 3, 'spider': 3, 'sdrone': 3, 'frost_mite': 3, 'bomb_rock': 3, 'blink_bug': 3,
+    'big': 30, 'magma_titan': 23,
+    'moth_king': 35, 'beetle_steel': 35, 'mother': 35, 'cryo_golem': 35, 'carrier_pod': 35, 'prism_core': 35,
+    'planet': 50, 'queen': 50, 'frost_emperor': 50, 'mecha_crab': 50, 'ring_wyrm': 50, 'jelly_king': 50,
+}
+
 # ------------------------------------------------------------------ Enemy (4.3절) — Trait 칸: 쉼표로 여러 개, 값은 ":" 뒤
 ENEMY = [
     dict(Id='heal_jelly', Resist='grav', Trait='regen:2'),
@@ -346,6 +363,7 @@ if __name__ == '__main__':
     p = os.path.join(TB, 'Enemy.xlsx'); wb = load_workbook(p); ws = wb['Enemy']
     ensure_col(ws, 'Trait')
     print('Enemy', upsert(ws, 'Id', ENEMY))
+    r = upsert(ws, 'Id', [dict(Id=k, Exp=v) for k, v in ENEMY_EXP.items()]); print('Enemy Exp', r); assert r[1] == 0      # 12-02 경험치
     ws.cell(1, len([c.value for c in ws[1]])).value = 'Hp_Mul · Atk_Mul 은 스테이지 기본값에 곱함 · Weak/Resist 배율 = Config Weak_Mul · Resist_Mul · Armor 받는 피해 감소 · Trait = regen:초당% shield aura blink dodge:확률 phase crash:배율 chill ranged:공속 dash'
     wb.save(p)
 
