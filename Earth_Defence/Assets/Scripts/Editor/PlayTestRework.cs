@@ -21,7 +21,7 @@ namespace EarthDef.EditorTools
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
             "Exp_Base:5 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
             "Gim_Shield_Gap:9 Gim_Shield_Pct:18 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.5 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:1.62 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:0.8 Gim_Split_Slow_Amp:90 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Guardian_Max_Aff:1.62 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1 Gim_Split_Slow_Amp:90 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
@@ -227,7 +227,7 @@ namespace EarthDef.EditorTools
                 e2.StripArmor(); Combat.Hit(Inst("tesla"), e2, 1); Ticks(5.5f);
                 Check(Mathf.Abs(a1 - a0 * 0.3f) < 1e-4f && a2 == a1 && a3 == a0 && only && e2.Armor == 0, $"찌릿 코일 장갑 약화: {a0:0.00} → {a1:0.000} (5초) → {a3:0.00} · 벼락탑은 없음 · 장갑 분쇄는 끝까지 0");
             }
-            Check(Tables.Enemies["jelly_king"].T("regen") == 0 && string.IsNullOrEmpty(Tables.Enemies["jelly_king"].resist) && Tables.Enemies["heal_jelly"].T("regen") == 2f && Tables.Enemies["frost_emperor"].T("regen") == 1f && Mathf.Abs(Tables.Enemies["mecha_crab"].armor - 0.14f) < 1e-4f && Mathf.Abs(Tables.Enemies["jelly_mini"].speed - 1.15f) < 1e-4f && Tables.Stage(5).enemies.Length == 3 && Tables.Stage(5).enemies[2] == "sdrone" && Tables.Stage(15).enemies[2] == "lava_slime", "젤리 황제 재생 · 저항 없음 · 회복 젤리 2% · 빙하 황제 1% · 집게 요새 게 장갑 0.14 · 꼬마 젤리 속도 1.15 · 스테이지 5 정찰 드론(15 는 용암 젤리)");
+            Check(Tables.Enemies["jelly_king"].T("regen") == 0 && string.IsNullOrEmpty(Tables.Enemies["jelly_king"].resist) && Tables.Enemies["heal_jelly"].T("regen") == 2f && Tables.Enemies["frost_emperor"].T("regen") == 1f && Mathf.Abs(Tables.Enemies["mecha_crab"].armor - 0.1f) < 1e-4f && Mathf.Abs(Tables.Enemies["jelly_mini"].speed - 1.15f) < 1e-4f && Tables.Stage(5).enemies.Length == 3 && Tables.Stage(5).enemies[2] == "sdrone" && Tables.Stage(15).enemies[2] == "lava_slime", "젤리 황제 재생 · 저항 없음 · 회복 젤리 2% · 빙하 황제 1% · 집게 요새 게 장갑 0.10 · 꼬마 젤리 속도 1.15 · 스테이지 5 정찰 드론(15 는 용암 젤리)");
             { B.skillCdG = 0; bool used = B.UseBurn(); Ticks(7.6f); bool on = B.Burning; Ticks(0.6f); Check(used && on && !B.Burning, "버닝 8초 (Guardian_Burn_Time) · 적 화상 3초 (Burn_Time) 나뉨"); }
             yield return RwField("titan_boss");
             {
@@ -305,6 +305,11 @@ namespace EarthDef.EditorTools
                     var row = Tables.Stage(st); bool bars = true; foreach (var g in row.gimmicks) if (!GameObject.Find("Gim_" + g)) bars = false;
                     var fitOk = true; foreach (var t in GameObject.Find("Dungeon").GetComponentsInChildren<Text>()) if (t.preferredWidth > t.rectTransform.rect.width + 4) fitOk = false;
                     Check(bars && fitOk && GameObject.Find("DungeonRow") && GameObject.Find("Counter_" + row.counter[0]), $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 {row.counter.Length}");
+                    if (st == 8)
+                    {   // 9차: [적 정보] 약점 표시 = 스테이지 약점만
+                        int n = 0, good = 0; foreach (var t in Object.FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.transform.parent && t.transform.parent.name == "Weak" && t.transform.parent.GetComponent<Image>()) { n++; if (t.text == Elem.Name(row.weak)) good++; }
+                        Check(n >= row.enemies.Length && n == good, $"적 정보 약점 표시 = 스테이지 약점 {Elem.Name(row.weak)} ({good}/{n})");
+                    }
                     Capture("rw_4_lobby_s" + st);
                 }
                 Lobby.enemiesOpen = false;
@@ -360,9 +365,21 @@ namespace EarthDef.EditorTools
             return string.Join(" ", l.ConvertAll(x => x.Key + ":" + x.Value));
         }
 
+        /// <summary>측정 때만 표 값을 바꿈 (set= 에): Stage.4.hp:0.9(배율) · Enemy.mecha_crab.hp:0.8 · Enemy.ufo.armor:0.1 · Enemy.ufo.speed · Enemy.ufo.atk (값) · Turret.bolt.cd:4 (값)</summary>
+        static bool RwOver(string k, double v)
+        {
+            var p = k.Split('.'); if (p.Length != 3) return false;
+            if (p[0] == "Stage") { Tables.Stage(int.Parse(p[1])).hpMul *= (float)v; return true; }
+            if (p[0] == "Turret" && p[2] == "cd") { Tables.TurretById[p[1]].cd = (float)v; return true; }
+            if (p[0] != "Enemy") throw new System.ArgumentException(k);
+            var e = Tables.Enemies[p[1]];
+            switch (p[2]) { case "hp": e.hpMul = (float)v; break; case "armor": e.armor = (float)v; break; case "speed": e.speed = (float)v; break; case "atk": e.atkMul = (float)v; break; default: throw new System.ArgumentException(k); }
+            return true;
+        }
+
         IEnumerator ReworkMeasure(BalArgs a)
         {
-            foreach (var (k, v) in a.set) Tables.SetC(k, v);
+            foreach (var (k, v) in a.set) if (!RwOver(k, v)) Tables.SetC(k, v);
             var rows = new List<string>(); int N = a.probeN;
             foreach (int st in a.probe)
                 foreach (var pol in a.pols)

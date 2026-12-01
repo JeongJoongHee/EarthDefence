@@ -2,7 +2,7 @@
 """11-30 「밸런스_검증_및_리밸런싱_기획명세.html」(Antigravity, 키 earthdef-bal-rework-1130) 게임 반영 — 표 쪽
  사용자 결정: 방안 B(첫 레벨업 약점 보장 + 무료 새로고침 1) · 곱연산 분리 추천대로 · 스테이지 1 제안대로 · 타워/카드 채택 · 상성/기믹 채택
  11-30 밤 2차 보정 값(요청 사항/밸런스_2차_보정_적용명세.md)을 같은 표에 합침 — 바뀐 Config 는 R2 · 터렛 6종 · 카드 3장 · 적 2종
- 12-01 8차 보정 값(요청 사항/밸런스_8차_보정_적용명세.md) — 바뀐 Config 는 R8 (7차 R7 · 6차 R6 · 5차 R5 · 4차 R4 · 3차 R3) · 터렛 9종 · 카드 15장 · 적 11종
+ 12-01 9차 보정 값(요청 사항/밸런스_9차_보정_적용명세.md) — 바뀐 Config 는 R9 (8차 R8 · 7차 R7 · 6차 R6 · 5차 R5 · 4차 R4 · 3차 R3) · 터렛 9종 · 카드 15장 · 적 11종
  문서에 숫자 · 배치가 없는 것은 처음 값 (주석 "처음 값" — Gemini 검토용, 보고서에 적음)
 사용: PYTHONUTF8=1 python tools/rework1130_tables.py   (다시 돌려도 같은 값 — Id 기준으로 덮어씀) → 표 변환 TableConverter.RunBatch
 주의: 이 뒤로 balance2_apply.py(Hp_Mul) · expansion_tables.py · balance2_tables.py · card6_tables.py 를 다시 돌리면 이 값이 되돌아감"""
@@ -96,6 +96,7 @@ R5 = '12-01 5차 보정: '
 R6 = '12-01 6차 보정: '
 R7 = '12-01 7차 보정: '
 R8 = '12-01 8차 보정: '
+R9 = '12-01 9차 보정: '
 CONFIG = [
     ('Early_Stage_N', 0, R + '10 → 0 (초저난이도 구간 폐지)'),
     ('Early_HP_Mul', 1, R + '0.03 → 1'),
@@ -141,7 +142,7 @@ CONFIG = [
     ('Wheel_Trail_Rate', 8, R4 + '11 → 8 · ' + R3 + '16 → 11 · ' + R2 + '25 → 16 (불바퀴 자국 틱 %ATK)'),
     # 3차 보정 (요청 사항/밸런스_3차_보정_적용명세.md) 새 값 · 예전 작업의 키
     ('Guardian_Max_Aff', 1.62, R8 + '1.65 → 1.62 · ' + R7 + '1.72 → 1.65 · ' + R6 + '1.68 → 1.72 · ' + R5 + '1.6 → 1.68 · ' + R4 + '1.35 → 1.6 · ' + R3 + '대장 카피 상성 최대 배율 (0 = 상한 없음)'),
-    ('Bolt_Shield_Bonus', 0.8, R5 + '0.6 → 0.8 · ' + R4 + '0.35 → 0.6 · ' + R3 + '번개 속성이 보호막을 깬 그 한 방의 피해 + (0.8 = 80%, 0 = 끔)'),
+    ('Bolt_Shield_Bonus', 1, R9 + '0.8 → 1 · ' + R5 + '0.6 → 0.8 · ' + R4 + '0.35 → 0.6 · ' + R3 + '번개 속성이 보호막을 깬 그 한 방의 피해 + (1 = 100%, 0 = 끔)'),
     ('Drone_Slime_R', 1.35, R4 + '1.3 → 1.35 · ' + R3 + '1.5 → 1.3 (끈끈이 드론 원형 점액 반지름)'),
     ('Missile_Focus_Mul', 1.8, R3 + '1.3 → 1.8 (단일 집중 유도탄 직격 = (Rate + Rate2) x 이 값)'),
     ('Focus_Aoe_Mul', 0.35, R3 + '0.2 → 0.35 (집중 빔 B 원형 빔 공간 피해 배율)'),
@@ -198,8 +199,8 @@ ENEMY = [
     dict(Id='lava_slime', Resist='fire', Armor=0.1, Split='lava_mini', Split_N=2),
     dict(Id='cryo_golem', Resist='light', Armor=0.25, Trait='chill'),
     dict(Id='prism_core', Resist='light', Armor=0.1, Trait='dodge:0.4'),
-    dict(Id='frost_emperor', Resist='light', Armor=0.15, Trait='regen:1'),
-    dict(Id='mecha_crab', Resist='phys', Armor=0.14, Hp_Mul=0.94, Summon='shield_bot', Trait='shield'),
+    dict(Id='frost_emperor', Resist='light', Armor=0.15, Hp_Mul=0.9, Trait='regen:1'),
+    dict(Id='mecha_crab', Resist='phys', Armor=0.1, Hp_Mul=0.8, Summon='shield_bot', Trait='shield'),
     dict(Id='ring_wyrm', Resist='bolt', Armor=0.15, Summon='bomb_rock', Trait='dash'),
     dict(Id='jelly_king', Resist=None, Armor=0.1, Hp_Mul=0.78, Trait=None),
     # 12-01 3차 보정
@@ -227,8 +228,8 @@ S10 = {  # 이름 · 기믹 · 약점 · 저항 · 적 · 무리 · 엘리트 ·
     6: ('거대 운석 충돌구', 'meteor_rush', 'phys', 'bolt', 'crack,bomb_rock,pebble', 'pebble', 'magma_titan', 'ring_wyrm', 'cannon,rail'),
     7: ('타이탄 강림지', 'titan_boss', 'light', 'grav', 'jelly,ice,mirror_cube', 'jelly_mini', 'cryo_golem', 'jelly_king', 'focus,laser'),
     8: ('광학 점멸 함대', 'phase_blink', 'grav', 'phys', 'mirror_cube,blink_bug,sdrone', 'sdrone', 'prism_core', 'planet', 'vortex,hive,missile'),
-    9: ('혹한 재생 빙원', 'regen_swarm', 'fire', 'light', 'ice,frost_mite,heal_jelly', 'frost_mite', 'cryo_golem', 'frost_emperor', 'missile,vortex'),
-    10: ('강철 요새 관문', 'shield_wall', 'bolt', 'phys', 'iron,beetle,shield_bot', 'ufo', 'beetle_steel', 'mecha_crab', 'bolt,focus,cannon'),
+    9: ('혹한 재생 빙원', 'regen_swarm', 'fire', 'light', 'ice,frost_mite,heal_jelly', 'frost_mite', 'cryo_golem', 'frost_emperor', 'missile'),
+    10: ('강철 요새 관문', 'shield_wall', 'bolt', 'phys', 'iron,beetle,shield_bot', 'ufo', 'beetle_steel', 'mecha_crab', 'bolt'),
 }
 GIM = {  # 11 부터 쓰는 기믹 기본형: 이름 · 약점 · 저항 · 적 · 무리 · 카운터 · 더 섞는 적
     'meteor_rush': ('유성 폭격지대', 'phys', 'light', 'pebble,crack,bomb_rock', 'pebble', 'rail,cannon', ['fire', 'iron']),

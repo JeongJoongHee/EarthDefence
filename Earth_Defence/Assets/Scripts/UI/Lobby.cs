@@ -275,14 +275,15 @@ namespace EarthDef
         }
 
         /// <summary>적 그림 칸 + 아래에 약점 색 띠</summary>
-        static void EnemyTile(Transform p, EnemyRow e, float x, float size)
+        static void EnemyTile(Transform p, EnemyRow e, float x, float size, string stageWeak = null)
         {
             var t = UIKit.Img(p, Art.UI("slot"), "E_" + e.id); t.rectTransform.TL(x, 0, size, size); t.raycastTarget = false;
             var ic = UIKit.Img(t.transform, Art.Enemy(e), "Icon"); ic.preserveAspect = true; ic.raycastTarget = false; ic.rectTransform.Fill(8, 16, 8, 6);
             // 4차 수정안 "약점 색을 잘 보이게": 칸 아래 굵은 색 띠 + 그 밑에 약점 이름
-            var w = UIKit.Panel(p, "pill", "Weak"); w.color = Elem.Color(e.weak);
+            string wk = !string.IsNullOrEmpty(stageWeak) ? stageWeak : e.weak;     // 9차 보정: 스테이지 약점이 있으면 그것만 먹음 (Battle.Affinity 와 같게)
+            var w = UIKit.Panel(p, "pill", "Weak"); w.color = Elem.Color(wk);
             w.rectTransform.TL(x + size * 0.08f, size - 14, size * 0.84f, 40);
-            UIKit.Label(w.transform, Elem.Name(e.weak), 22, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 3, 0, 0);
+            UIKit.Label(w.transform, Elem.Name(wk), 22, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 3, 0, 0);
         }
 
         static void Arrow(Button b, bool left)
@@ -581,14 +582,14 @@ namespace EarthDef
                 UIKit.Fit(stageName, st.name, 50);
                 RefreshDungeon(st);
                 var weak = new List<string>();
-                if (!string.IsNullOrEmpty(st.weak)) weak.Add(st.weak);      // 밸런스 2차: 스테이지 약점을 맨 앞에
-                foreach (var id in st.enemies) if (Tables.Enemies.TryGetValue(id, out var e) && !weak.Contains(e.weak)) weak.Add(e.weak);
+                if (!string.IsNullOrEmpty(st.weak)) weak.Add(st.weak);      // 9차 보정: 스테이지 약점이 있으면 그것만 (전투와 같게)
+                else foreach (var id in st.enemies) if (Tables.Enemies.TryGetValue(id, out var e) && !weak.Contains(e.weak)) weak.Add(e.weak);
                 for (int c = weakRow.childCount - 1; c >= 0; c--) Destroy(weakRow.GetChild(c).gameObject);
                 for (int i = 0; i < weak.Count; i++) UIKit.ElemTag(weakRow, weak[i], i * 150, 2, 138, 56, 30);
                 for (int c = enemyRow.childCount - 1; c >= 0; c--) Destroy(enemyRow.GetChild(c).gameObject);
                 int ne = Mathf.Min(8, st.enemies.Length);
                 float sz = ne > 7 ? 102 : 110;
-                for (int i = 0; i < ne; i++) if (Tables.Enemies.TryGetValue(st.enemies[i], out var e2)) EnemyTile(enemyRow, e2, i * (sz + 12), sz);
+                for (int i = 0; i < ne; i++) if (Tables.Enemies.TryGetValue(st.enemies[i], out var e2)) EnemyTile(enemyRow, e2, i * (sz + 12), sz, st.weak);
                 UIKit.Fit(weakT, string.IsNullOrEmpty(st.weak) ? L.T("weak_hint") : L.F("stage_weak_hint", Elem.Name(st.weak), Tables.C("Weak_Mul", 1.5).ToString("0.#")), 26);
                 ddLabel.text = L.F(enemiesOpen ? "enemies_hide" : "enemies_show", st.enemies.Length);
                 ddArrow.rectTransform.localEulerAngles = new Vector3(0, 0, enemiesOpen ? 90 : -90);
