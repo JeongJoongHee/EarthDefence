@@ -484,7 +484,7 @@ namespace EarthDef
             sr = c.parent.GetComponent<ScrollRect>(); Canvas.ForceUpdateCanvases(); sr.verticalNormalizedPosition = scroll;
         }
 
-        /// <summary>능력치 한 줄 ("공격력 +5  체력 +3" · 표가 비어 있으면 "능력치 준비 중")</summary>
+        /// <summary>능력치 한 줄 ("공격력 +5  체력 +3" · 표가 비어 있으면 "능력치 없음")</summary>
         public static string StatLine(LookRow r)
         {
             if (r == null || !r.HasStat) return L.T("look_stat_none");

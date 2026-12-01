@@ -34,6 +34,8 @@ namespace EarthDef
         public bool Is(string k) => trait != null && trait.ContainsKey(k);
         public float T(string k, float def = 0f) => trait != null && trait.TryGetValue(k, out var v) ? v : def;
         public bool IsBoss => rank == "boss";
+        /// <summary>떨어지는 운석 (방어막에 부딪쳐 터지는 일반 적)</summary>
+        public bool Falling => crash && rank == "normal";
         public bool IsElite => rank == "elite";
     }
     public class StageRow { public int stage; public string name, swarm, elite, boss, weak; public string[] enemies; public float hpMul;

@@ -37,6 +37,7 @@ namespace EarthDef
         public static double Affinity(TurretInst t, Enemy e)
         {
             double k = Affinity(t.row.elem, e);
+            if (e.pour) k = System.Math.Max(k, Tables.C("Meteor_Pour_Min_Aff", 0));      // 쏟아지는 덤 운석은 약점이 아니어도 잘 부서짐
             if (t.row.id != "guardian") return k;
             double lo = Tables.C("Guardian_Min_Aff", 0.65), hi = Tables.C("Guardian_Max_Aff", 1.35);
             if (lo > 0) k = System.Math.Max(k, lo);
@@ -74,6 +75,33 @@ namespace EarthDef
             }
         }
 
+        // ---------- 12-01 사용자 요청: 운석은 절반 속도 · 갈수록 많아져 마지막엔 쏟아지는 느낌 (Meteor_*) ----------
+        float pourAcc;
+        /// <summary>지금 운석이 몇 배로 나오는지 (판 시작 1 → 보스 나올 때 Meteor_Pour_Mul, 뒤로 갈수록 가파르게)</summary>
+        public float PourMul => 1 + (Mathf.Max(1f, Tables.Cf("Meteor_Pour_Mul", 1f)) - 1) * Mathf.Pow(Mathf.Clamp01(time / Tables.Cf("Boss_Time", 210)), Tables.Cf("Meteor_Pour_Pow", 2f));
+        void PourStep(float rate, float dt)
+        {
+            float mul = PourMul; if (mul <= 1.001f) return;
+            int all = stage.enemies.Length, fall = 0;
+            foreach (var id in stage.enemies) if (Tables.Enemies[id].Falling) fall++;
+            if (fall == 0) return;
+            pourAcc += rate * fall / all * (mul - 1) * dt;
+            while (pourAcc >= 1)
+            {
+                pourAcc -= 1;
+                if (enemies.Count + addE.Count >= Tables.Ci("Meteor_Pour_Max", 130)) continue;
+                int at = rnd.Next(fall); string pick = null;
+                foreach (var id in stage.enemies) if (Tables.Enemies[id].Falling && at-- == 0) { pick = id; break; }
+                Pour(pick, SpawnPoint());
+            }
+        }
+        /// <summary>쏟아지는 운석: 본래 운석보다 약하고(체력 · 피해) 골드 · 경험치를 안 줌</summary>
+        void Pour(string id, Vector2 p)
+        {
+            var e = Spawn(id, p); if (!e) return;
+            e.pour = true; e.hp *= Tables.C("Meteor_Pour_HP", 1); e.maxHp *= Tables.C("Meteor_Pour_HP", 1); e.atk *= Tables.C("Meteor_Pour_Atk", 1);
+        }
+
         /// <summary>분열 증식: 분열 수 + · 분열하지 않는 일반 적도 가끔 꼬마 젤리</summary>
         void SplitKill(Enemy e)
         {
@@ -81,7 +109,7 @@ namespace EarthDef
             if (!string.IsNullOrEmpty(e.row.split))
             {
                 int n = e.row.splitN + (flood && !sup ? Tables.Ci("Gim_Split_Add", 1) : 0);
-                for (int i = 0; i < n; i++) Spawn(e.row.split, e.Pos + new Vector2((i - (n - 1) / 2f) * 0.6f, 0.1f), true);
+                for (int i = 0; i < n; i++) { var c = Spawn(e.row.split, e.Pos + new Vector2((i - (n - 1) / 2f) * 0.6f, 0.1f), true); if (c && e.pour) c.pour = true; }
             }
             else if (flood && !sup && !e.row.IsBoss && !e.row.IsElite && e.row.hpMul > 0.4f && rnd.NextDouble() < Tables.C("Gim_Split_Chance", 0.25))
             {   // 꼬마(체력 배율 0.4 아래)에서는 다시 안 나옴 — 끝없이 이어지지 않게
@@ -104,6 +132,8 @@ namespace EarthDef
         public double eShield, eShieldMax;
         float shieldT, shieldStop, blinkT, regenFx, dashT, dashGap, missT;
         bool hasShield, hasAura, canBlink, hasChill, chilled, hasDash, gimInit;
+        /// <summary>쏟아지는 운석(덤)</summary>
+        public bool pour;
         float regen, dodge, ranged;
         public bool Burning => burnT > 0;
         /// <summary>직선(비유도) 탄을 피할 확률</summary>
@@ -137,6 +167,7 @@ namespace EarthDef
             get
             {
                 float k = dashT > 0 ? Tables.Cf("Dash_Speed", 2.5f) : 1f;
+                if (row.Falling) k *= Tables.Cf("Meteor_Speed_Mul", 1f);      // 12-01 사용자 요청: 떨어지는 운석 x0.5 (중간 보스 · 보스는 그대로)
                 var b = Battle.I; if (!b) return k;
                 if (row.crash && b.Gim("meteor_rush")) k *= Tables.Cf("Gim_Rush_Speed", 1.25f);
                 if (b.Gim("hyper_rush")) k *= Tables.Cf("Gim_Hyper_Speed", 1.55f);

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>운석 · 능력치 · 스토리 적용 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  td.ok{background:#e4f2da} td.warn{background:#fff0c9} td.bad{background:#fbdcd6}
+  table td small{color:var(--soft)} .tablewrap{overflow-x:auto} .wide{width:100%;border:2px solid #d9cbb0;border-radius:10px;margin:6px 0}
+</style></head><body><main>
+</head><body><main>
+<h1>운석 · 코스튬/탈것 능력치 · 스토리 — 적용 결과</h1>
+<p class="note">2026-12-01 · 요청: "운석이 떨어지는 스피드를 0.5배로 · 노출되는 운석이 점차 많아져서 마지막엔 쏟아지는 듯한 느낌" · "카피 외형과 탈것 능력치 문서값이 올라오면 적용" · "스토리 넣어줘"</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+<div class="tip green"><b>셋 다 게임에 넣었고 밸런스 기준 7/7 통과</b><ul>
+<li><b>운석</b>: 속도 0.5배. 스테이지 1 화면의 운석 수가 예전 10 → 19 → 19 → 12 → 19 에서 <b>12 → 24 → 42 → 57 → 99</b> 로(15 · 60 · 110 · 160 · 205초).</li>
+<li><b>능력치</b>: 코스튬 26종 · 탈것 16종에 명세 값 그대로. 착용하면 바로 더해지고 벗으면 빠집니다.</li>
+<li><b>스토리</b>: 67편 349줄을 명세 그대로. 대화창 넘침 0 · 글꼴에 없는 글자 0.</li></ul></div>
+<h2>확인해 주세요</h2><ul class="todo">
+<li data-id="mt-feel"><label><input type="checkbox"><span><span class="tag">확인</span>운석이 쏟아지는 느낌이 원하신 대로인가요?<span class="why">더 많이/적게 = Config <code>Meteor_Pour_Mul</code>(지금 보스 때 3배) · 더 늦게 몰리게 = <code>Meteor_Pour_Pow</code>(지금 1.5, 클수록 마지막에 몰림) · 속도 = <code>Meteor_Speed_Mul</code> 0.5</span></span></label></li>
+<li data-id="mt-scope"><label><input type="checkbox"><span><span class="tag">해석</span>"운석" = 방어막에 부딪쳐 터지는 일반 운석 6종<span class="why">돌멩이 · 쪼개지는 · 불꼬리 · 화산 폭탄 · 쇠 운석 · 얼음 혜성. 유성 폭격이 아닌 스테이지에 섞여 나올 때도 적용. 중간 보스(큰 소행성 · 용암 거석)와 보스, 벌레 · 젤리 · 우주선은 그대로. 모든 적을 느리게 하려던 것이면 알려 주세요.</span></span></label></li>
+<li data-id="mt-extra"><label><input type="checkbox"><span><span class="tag">해석</span>늘어난 몫(덤 운석)은 골드 · 경험치를 안 줍니다<span class="why">처치 수가 크게 늘어도 판 보상과 레벨업 속도는 예전 그대로. 덤 운석은 체력 0.4배 · 피해 0.4배이고, 어떤 터렛으로도 잘 부서집니다(상성 하한 1.0). 보상을 주려면 <code>Meteor_Pour_Reward</code>.</span></span></label></li>
+<li data-id="mt-bal"><label><input type="checkbox"><span><span class="tag">알림</span>운석이 바뀌어 스테이지 1 만 다시 맞췄습니다<span class="why">떠돌이 행성 체력 2.2 → 1.45 · 스테이지 1 체력 0.7 → 1.33 · 대장 카피 약점 상한 1.3 → 1.12 · 유성 폭격 안내 글 "빠르게 떨어지며" → "갈수록 쏟아지며". 다른 스테이지는 값을 안 바꿔도 기준 안이었습니다.</span></span></label></li>
+<li data-id="st-s5"><label><input type="checkbox"><span><span class="tag">알림</span>스토리 s5 의 3번째 줄이 앞줄과 이어지지 않습니다 (고치지 않음)<span class="why">2번째 줄이 "꼬마 젤리로 불어나네? 정찰 드론까지"로 바뀌었는데, 3번째 줄은 옛 대사 "먹는 거 아니거든!" 그대로입니다. Gemini 에 확인이 필요합니다.</span></span></label></li>
+<li data-id="lk-play"><label><input type="checkbox"><span><span class="tag">확인</span>코스튬 · 탈것 능력치 화면<span class="why">아래 캡처 · 기본(우주 대원 · 탈것 없음)은 "능력치 없음"</span></span></label></li>
+</ul>
+<h2>운석 — 전 · 뒤 (스테이지 1 · 15 · 60 · 110 · 160 · 205초)</h2>
+<p class="note">위 = 전(속도 1배 · 늘어남 없음) / 아래 = 뒤. 같은 고르기 규칙으로 자동 플레이하며 찍었고, 방어막 체력은 시험이라 채워 두었습니다.</p>
+<img class="wide" src="캡쳐본 모음/운석_능력치_스토리/pour_before.png" alt=""><img class="wide" src="캡쳐본 모음/운석_능력치_스토리/pour_after.png" alt="">
+<h2>밸런스 판정 (운석을 바꾼 뒤)</h2><table><tr><th>기준 (공식 씨앗 18판)</th><th>실측</th><th>판정</th></tr><tr><td>스테이지 1 카운터 · 섞어 60~90% · 남은 체력 25~90%</td><td>16/18 (80%) · 13/18 (58%)</td><td class="ok">합격</td></tr><tr><td>스테이지 1 아무거나 · 안 고름 22% 이하</td><td>1/18 · 0/18</td><td class="ok">합격</td></tr><tr><td>스테이지 2~10 · 14 · 20 섞어 50% 이상</td><td>11/11</td><td class="ok">합격</td></tr><tr><td>스테이지 2~20 안 고름 22% 이하</td><td>19/19</td><td class="ok">합격</td></tr><tr><td>터렛 k50 격차 3.0배 이내</td><td>A 2.88 · B 2.88배</td><td class="ok">합격</td></tr><tr><td>돌파 A/B 차이 2.0배 이내</td><td>12/12</td><td class="ok">합격</td></tr><tr><td>자동 시험 오류 0</td><td>시험 16종 670줄 오류 0</td><td class="ok">합격</td></tr></table>
+<p class="note">k50 격차는 3.0배 기준에 가깝습니다(11차 1.97 · 2.05배). 운석이 느려지면서 꿰뚫는 관통포가 상대적으로 세진 탓입니다. 한 번 잰 값이라 ±17% 흔들릴 수 있습니다.</p>
+<div class="tablewrap"><table><tr><th>스테이지</th><th>던전</th><th>카운터</th><th>섞어</th><th>아무거나</th><th>안 고름</th></tr><tr><td>1</td><td>유성 폭격지대</td><td class="ok">16/18<br><small>새 씨앗 31/36 (86%)</small></td><td class="ok">13/18<br><small>새 씨앗 22/36 (61%)</small></td><td class="ok">1/18<br><small>새 씨앗 6/36 (17%)</small></td><td class="ok">0/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>2</td><td>재생 나방 둥지</td><td class="warn">8/18<br><small>새 씨앗 16/36 (44%)</small></td><td class="ok">13/18<br><small>새 씨앗 32/36 (89%)</small></td><td class="warn">12/18<br><small>새 씨앗 23/36 (64%)</small></td><td class="ok">2/18<br><small>새 씨앗 3/36 (8%)</small></td></tr><tr><td>3</td><td>초고속 거미 소굴</td><td class="ok">16/18<br><small>새 씨앗 17/36 (47%)</small></td><td class="ok">14/18<br><small>새 씨앗 29/36 (81%)</small></td><td class="ok">4/18<br><small>새 씨앗 6/36 (17%)</small></td><td class="ok">0/18<br><small>새 씨앗 2/36 (6%)</small></td></tr><tr><td>4</td><td>전파 방벽 궤도</td><td class="ok">11/18<br><small>새 씨앗 27/36 (75%)</small></td><td class="ok">11/18<br><small>새 씨앗 22/36 (61%)</small></td><td class="ok">4/18<br><small>새 씨앗 13/36 (36%)</small></td><td class="ok">3/18<br><small>새 씨앗 3/36 (8%)</small></td></tr><tr><td>5</td><td>분열 젤리 홍수</td><td class="ok">17/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="ok">16/18<br><small>새 씨앗 26/36 (72%)</small></td><td class="warn">7/18<br><small>새 씨앗 11/36 (31%)</small></td><td class="ok">3/18<br><small>새 씨앗 4/36 (11%)</small></td></tr><tr><td>6</td><td>거대 운석 충돌구</td><td class="ok">15/18<br><small>새 씨앗 30/36 (83%)</small></td><td class="ok">13/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="warn">8/18<br><small>새 씨앗 12/36 (33%)</small></td><td class="ok">3/18<br><small>새 씨앗 1/36 (3%)</small></td></tr><tr><td>7</td><td>타이탄 강림지</td><td class="ok">15/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="ok">13/18<br><small>새 씨앗 30/36 (83%)</small></td><td class="ok">3/18<br><small>새 씨앗 9/36 (25%)</small></td><td class="ok">2/18<br><small>새 씨앗 2/36 (6%)</small></td></tr><tr><td>8</td><td>광학 점멸 함대</td><td class="ok">12/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="ok">15/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="warn">7/18<br><small>새 씨앗 6/36 (17%)</small></td><td class="ok">0/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>9</td><td>혹한 재생 빙원</td><td class="ok">13/18<br><small>새 씨앗 18/36 (50%)</small></td><td class="ok">14/18<br><small>새 씨앗 28/36 (78%)</small></td><td class="warn">9/18<br><small>새 씨앗 20/36 (56%)</small></td><td class="ok">1/18<br><small>새 씨앗 4/36 (11%)</small></td></tr><tr><td>10</td><td>강철 요새 관문</td><td class="ok">17/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="ok">18/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="warn">5/18<br><small>새 씨앗 12/36 (33%)</small></td><td class="ok">1/18<br><small>새 씨앗 2/36 (6%)</small></td></tr><tr><td>11</td><td>유성 폭격지대 2</td><td class="ok">18/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="ok">18/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="warn">7/18<br><small>새 씨앗 15/36 (42%)</small></td><td class="ok">2/18<br><small>새 씨앗 1/36 (3%)</small></td></tr><tr><td>12</td><td>재생 나방 둥지 2</td><td class="ok">18/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="ok">18/18<br><small>새 씨앗 35/36 (97%)</small></td><td class="warn">10/18<br><small>새 씨앗 18/36 (50%)</small></td><td class="ok">0/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>13</td><td>초고속 거미 소굴 2</td><td class="ok">17/18<br><small>새 씨앗 29/36 (81%)</small></td><td class="ok">17/18<br><small>새 씨앗 31/36 (86%)</small></td><td class="warn">6/18<br><small>새 씨앗 10/36 (28%)</small></td><td class="ok">1/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>14</td><td>중장갑 요새 2</td><td class="ok">17/18<br><small>새 씨앗 35/36 (97%)</small></td><td class="ok">18/18<br><small>새 씨앗 35/36 (97%)</small></td><td class="warn">8/18<br><small>새 씨앗 14/36 (39%)</small></td><td class="ok">0/18<br><small>새 씨앗 1/36 (3%)</small></td></tr><tr><td>15</td><td>분열 젤리 홍수 2</td><td class="ok">18/18<br><small>새 씨앗 36/36 (100%)</small></td><td class="ok">13/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="warn">6/18<br><small>새 씨앗 10/36 (28%)</small></td><td class="ok">2/18<br><small>새 씨앗 3/36 (8%)</small></td></tr><tr><td>16</td><td>거대 운석 충돌구 2</td><td class="ok">18/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="ok">18/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="warn">12/18<br><small>새 씨앗 18/36 (50%)</small></td><td class="ok">0/18<br><small>새 씨앗 5/36 (14%)</small></td></tr><tr><td>17</td><td>타이탄 강림지 2</td><td class="ok">15/18<br><small>새 씨앗 35/36 (97%)</small></td><td class="ok">15/18<br><small>새 씨앗 29/36 (81%)</small></td><td class="ok">2/18<br><small>새 씨앗 8/36 (22%)</small></td><td class="ok">0/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>18</td><td>광학 점멸 함대 2</td><td class="ok">17/18<br><small>새 씨앗 32/36 (89%)</small></td><td class="ok">15/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="warn">6/18<br><small>새 씨앗 7/36 (19%)</small></td><td class="ok">1/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>19</td><td>혹한 재생 빙원 2</td><td class="ok">13/18<br><small>새 씨앗 32/36 (89%)</small></td><td class="ok">15/18<br><small>새 씨앗 34/36 (94%)</small></td><td class="warn">13/18<br><small>새 씨앗 17/36 (47%)</small></td><td class="ok">0/18<br><small>새 씨앗 0/36 (0%)</small></td></tr><tr><td>20</td><td>강철 요새 관문 2</td><td class="ok">18/18<br><small>새 씨앗 35/36 (97%)</small></td><td class="ok">16/18<br><small>새 씨앗 33/36 (92%)</small></td><td class="warn">6/18<br><small>새 씨앗 7/36 (19%)</small></td><td class="ok">0/18<br><small>새 씨앗 1/36 (3%)</small></td></tr></table></div>
+<p class="note">스테이지 1 은 새 씨앗 200판(900000 · 300000)도 함께 쟀습니다: 카운터 173 · 섞어 122 · 아무거나 19 · 안 고름 2 → 87% · 61% · 10% · 1%. 섞어가 하한 60% 에 가깝습니다.</p>
+<h2>코스튬 · 탈것 능력치</h2><img class="wide" src="캡쳐본 모음/운석_능력치_스토리/looks.png" alt="">
+<p>표 = <code>tools/look_stats_tables.py</code> (명세의 파이썬 블록을 그대로 읽음) · 시험: 전원 능력치 2개 · 키 7종 안 · 글자 = 명세 7종 · 착용/벗기 · 칸 폭 · 글꼴.</p>
+<h2>스토리 67편</h2><img class="wide" src="캡쳐본 모음/운석_능력치_스토리/story.png" alt="">
+<p>표 = <code>tools/story46_apply.py</code> · 스토리 원본(<code>완료 사항 모음_HTML/스토리_개편안</code>)에도 같이 · 시험: 대사 580줄 대화창 안 · 말하는 보스 = 그 스테이지 보스.</p>
+<h2>시험</h2><p>시험 16종 670줄 오류 0: RunRework 53 · 기본 137 · 카드 6축 48 · R12 38 · 시험장 23 · 발사체 6 · R11 11 · 확장 24 · 3차 107 · 9차 52 · Open 30 · Closed 24 · 탈것 34 · 코스튬 35 · 아트 4 · 인앱 44 (원본에서 RunR10 35 · RunRework 53 다시 통과)</p>
+<script>
+(function(){
+  var KEY='earthdef-meteor-1201', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

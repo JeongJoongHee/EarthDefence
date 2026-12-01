@@ -59,7 +59,19 @@ namespace EarthDef.EditorTools
             // ---------- 3) 사기 · 착용 · 능력치 ----------
             S.dia = 100000; S.best = Mathf.Max(S.best, 20); S.stage = 10; S.stamina = 99; S.gold = 1e9;
             var wiz = Tables.Costume("wizard"); var uni = Tables.Mount("unicorn");
-            Check(!wiz.HasStat && !uni.HasStat && Looks.StatLine(wiz) == L.T("look_stat_none"), "능력치 칸이 비어 있으면 \"능력치 준비 중\" (아직 미정)");
+            {   // 12-01 능력치 확정 (요청 사항/외형_탈것_능력치_적용명세.md)
+                var none = Tables.Costume("basic"); var walk = Tables.Mount("none"); var keys = new HashSet<string> { "base_atk", "base_hp", "shield_pct", "reduce", "crit", "crit_dmg", "cd" };
+                Check(!none.HasStat && !walk.HasStat && Looks.StatLine(none) == L.T("look_stat_none") && L.T("look_stat_none") == "능력치 없음", "우주 대원 · 탈것 없음 = 능력치 없음");
+                int nc = 0, nm = 0; var bad = new List<string>();
+                foreach (var r in Tables.Costumes) if (r.id != "basic") { nc++; if (!(keys.Contains(r.stat1) && keys.Contains(r.stat2) && r.stat1 != r.stat2 && r.val1 > 0 && r.val2 > 0)) bad.Add(r.id); }
+                foreach (var r in Tables.Mounts) if (r.id != "none") { nm++; if (!(keys.Contains(r.stat1) && keys.Contains(r.stat2) && r.stat1 != r.stat2 && r.val1 > 0 && r.val2 > 0)) bad.Add(r.id); }
+                Check(nc == 26 && nm == 16 && bad.Count == 0, $"코스튬 {nc} · 탈것 {nm} 모두 능력치 2개 (키 7종 안) {string.Join(" ", bad)}");
+                var want = new Dictionary<string, string> { ["rain"] = "기지 공격력 +4%   방어력 +5", ["detective"] = "치명 확률 +3.5%   치명 피해 +10%", ["king"] = "기지 공격력 +10%   공격 속도 +3.5%", ["onsen"] = "기지 체력 +4%   방어력 +4", ["pumpkin"] = "기지 공격력 +6%   시작 보호막 +4%" };
+                var wrong = new List<string>(); foreach (var kv in want) if (Looks.StatLine(Tables.Costume(kv.Key)) != kv.Value) wrong.Add(kv.Key + "=" + Looks.StatLine(Tables.Costume(kv.Key)));
+                if (Looks.StatLine(Tables.Mount("star")) != "시작 보호막 +9%   공격 속도 +5%") wrong.Add("star=" + Looks.StatLine(Tables.Mount("star")));
+                if (Looks.StatLine(Tables.Mount("hoverbike")) != "방어력 +20   공격 속도 +6%") wrong.Add("hoverbike=" + Looks.StatLine(Tables.Mount("hoverbike")));
+                Check(wrong.Count == 0, $"능력치 글자 = 명세 (7종) {string.Join(" · ", wrong)}");
+            }
             var lo0 = Loadout.Build(S);
             double d0 = S.dia;
             Check(Store.BuyLook(wiz, false) && S.HasCostume("wizard") && S.costume == "wizard" && S.dia == d0 - wiz.price && !Store.BuyLook(wiz, false),
@@ -69,16 +81,15 @@ namespace EarthDef.EditorTools
             Check(S.costume == "wizard", "안 가진 코스튬은 착용 안 됨");
             {
                 var lo1 = Loadout.Build(S);
-                Check(lo1.atkPct == lo0.atkPct && lo1.hp == lo0.hp, "능력치가 비어 있으면 착용해도 전투 값 그대로");
-                wiz.stat1 = "atk_pct"; wiz.val1 = 10; uni.stat1 = "hp"; uni.val1 = 500; uni.stat2 = "crit"; uni.val2 = 5;
-                var lo2 = Loadout.Build(S);
-                Check(System.Math.Abs(lo2.atkPct - lo0.atkPct - 10) < 1e-6 && System.Math.Abs(lo2.hp - lo0.hp - 500) < 1e-6 && System.Math.Abs(lo2.TS("*", "crit") - lo0.TS("*", "crit") - 5) < 1e-6,
-                      $"표에 능력치를 넣으면 착용 중일 때 더해짐 (공격력 % +{lo2.atkPct - lo0.atkPct} · 체력 +{lo2.hp - lo0.hp} · 치명 +{lo2.TS("*", "crit") - lo0.TS("*", "crit")})");
-                Check(Looks.StatLine(uni).Contains("+500"), $"능력치 글자: {Looks.StatLine(uni)}");
+                Check(System.Math.Abs(lo1.baseAtkPct - lo0.baseAtkPct - 9) < 1e-6 && System.Math.Abs(lo1.critDmg - lo0.critDmg - 32) < 1e-6 && System.Math.Abs(lo1.baseHpPct - lo0.baseHpPct - 10) < 1e-6 && System.Math.Abs(lo1.shieldPct - lo0.shieldPct - 8) < 1e-6,
+                      $"마법사 + 유니콘 착용 = 기지 공격력 +{lo1.baseAtkPct - lo0.baseAtkPct}% · 치명 피해 +{lo1.critDmg - lo0.critDmg}% · 기지 체력 +{lo1.baseHpPct - lo0.baseHpPct}% · 시작 보호막 +{lo1.shieldPct - lo0.shieldPct}%");
+                {   // 나머지 키(공속 · 치명 · 방어)도 착용하면 더해짐 — 카피 대왕 · 빗자루 · 나무 욕조
+                    string c0 = S.costume, m0 = S.mount; S.costume = "king"; S.mount = "broom"; var l2 = Loadout.Build(S); S.mount = "tub"; var l3 = Loadout.Build(S); S.costume = c0; S.mount = m0;
+                    Check(System.Math.Abs(l2.TS("*", "cd") - lo0.TS("*", "cd") - 3.5) < 1e-6 && System.Math.Abs(l2.TS("*", "crit") - lo0.TS("*", "crit") - 5) < 1e-6 && System.Math.Abs(l3.reduce - lo0.reduce - 12) < 1e-6, "공격 속도 · 치명 확률 · 방어력도 더해짐 (대왕 · 빗자루 · 욕조)");
+                }
                 Store.WearLook(Tables.Costume("basic"), false); Store.WearLook(Tables.Mount("none"), true);
                 var lo3 = Loadout.Build(S);
-                Check(lo3.atkPct == lo0.atkPct && lo3.hp == lo0.hp, "벗으면 능력치도 빠짐");
-                // 보고서 캡처용으로 능력치를 넣은 채 외형 탭을 한 번 찍고 비움
+                Check(lo3.baseAtkPct == lo0.baseAtkPct && lo3.critDmg == lo0.critDmg && lo3.baseHpPct == lo0.baseHpPct && lo3.shieldPct == lo0.shieldPct, "벗으면 능력치도 빠짐");
                 Store.WearLook(wiz, false); Store.WearLook(uni, true);
             }
 
@@ -110,9 +121,13 @@ namespace EarthDef.EditorTools
             Check(mRows == Tables.Mounts.Count(r => Store.ShowLook(r, true)) && rowIcon && rowIcon.sprite.name.EndsWith("wizard_float"), $"탈것 {mRows}줄 · 목록 그림 = 지금 코스튬을 태운 모습");
             Capture("r10_03_looks_mount");
             yield return ScrollLooksEnd("r10_03b_looks_mount_end");
-            wiz.stat1 = ""; wiz.val1 = 0; uni.stat1 = ""; uni.val1 = 0; uni.stat2 = ""; uni.val2 = 0;
-            Game.Lobby.SetTab(6); yield return Wait(0.3f);
-            Capture("r10_04_looks_mount_nostat");
+            {   // 능력치 글이 칸(440) 안 · 글꼴에 있음
+                var over = new List<string>(); var miss = new HashSet<char>(); Text probe = GameObject.Find("M_surf").GetComponentInChildren<Text>(); var ft = probe.font; int size0 = probe.fontSize; string t0 = probe.text; probe.fontSize = 26;
+                foreach (var r in Tables.Costumes) { probe.text = Looks.StatLine(r); if (probe.preferredWidth > 440) over.Add(r.id); foreach (char ch in probe.text) if (ch > ' ' && !ft.HasCharacter(ch)) miss.Add(ch); }
+                foreach (var r in Tables.Mounts) { probe.text = Looks.StatLine(r); if (probe.preferredWidth > 440) over.Add(r.id); foreach (char ch in probe.text) if (ch > ' ' && !ft.HasCharacter(ch)) miss.Add(ch); }
+                probe.fontSize = size0; probe.text = t0;
+                Check(over.Count == 0 && miss.Count == 0, $"능력치 글이 한 줄(440)에 들어감 · 글꼴에 있음 {string.Join(" ", over)} {string.Join("", miss)}");
+            }
 
             // ---------- 5) 장비 탭 ----------
             Game.Lobby.SetTab(2); yield return Wait(0.6f);

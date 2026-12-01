@@ -200,6 +200,7 @@ namespace EarthDef
                 string id = stage.enemies[rnd.Next(stage.enemies.Length)];
                 Spawn(id, SpawnPoint());
             }
+            PourStep(rate, dt);      // 12-01 사용자 요청: 운석이 갈수록 많아져 마지막엔 쏟아짐
             // 웨이브마다 몰려오기 (한 종류가 한 곳에 무리로)
             if (time >= nextWave && time < Tables.Cf("Boss_Time", 210))
             {
@@ -246,6 +247,9 @@ namespace EarthDef
                 var e = Spawn(stage.swarm, p);
                 if (!World.V) e?.Aim(tgt + new Vector2(0, (float)(rnd.NextDouble() - 0.5) * 1.2f));   // 무리는 같은 곳을 노림
             }
+            if (IsStage && Tables.Enemies.TryGetValue(stage.swarm, out var sw) && sw.Falling)      // 운석 무리도 갈수록 커짐
+                for (int i = Mathf.RoundToInt(n * (PourMul - 1) * Tables.Cf("Meteor_Pour_Swarm", 0.5f)); i > 0; i--)
+                    Pour(stage.swarm, c + new Vector2((float)(rnd.NextDouble() - 0.5) * 4.5f, i * 0.4f));
         }
         float RandX() => (float)(rnd.NextDouble() * 2 - 1) * (World.HalfW - 0.6f);
         /// <summary>겨누는 곳: 방어선 위 사령탑 높이 안에서, 내려오는 각도가 Approach_Min ~ Approach_Max 도인 곳 (무작위)</summary>
@@ -389,10 +393,11 @@ namespace EarthDef
             Combat.MarkPop(e);   // 11-22 표식 파열
             if (SlimePool.Live.Count > 0) SlimePool.OnKill(e);   // 11-29 점액 사폭
             Audio.Play(e.row.IsBoss || e.row.IsElite ? Audio.Sfx.BigBoom : Audio.Sfx.Kill);
-            goldGot += Tables.C("Kill_Gold", 1) * (1 + 0.1 * (stageNo - 1)) * (e.row.IsBoss ? 30 : e.row.IsElite ? 10 : 1);
+            double pay = e.pour ? Tables.C("Meteor_Pour_Reward", 0) : 1;      // 쏟아지는 운석은 골드 · 경험치 없음(Config) — 판 전체 보상은 그대로
+            goldGot += pay * Tables.C("Kill_Gold", 1) * (1 + 0.1 * (stageNo - 1)) * (e.row.IsBoss ? 30 : e.row.IsElite ? 10 : 1);
             Fx.Hit(e.Pos, e.size * 1.3f);
             SplitKill(e);      // 11-30 분열 (분열 증식이면 +1 · 가끔 꼬마)
-            GainExp(e.row.exp);
+            if (pay > 0) GainExp(e.row.exp * pay);
             if ((e.row.IsBoss || e.row.IsElite) && lo.B("heal_elite") > 0) Heal(lo.B("heal_elite") / 100.0);
             if (e.row.IsBoss && lab == null && IsStage) { if (e == boss || boss == null || boss.dead) End(true); return; }
             if (e.row.IsElite && lab == null && Tables.Ci("Boss_Extra_Card", 1) == 1) pendingBoss++;
