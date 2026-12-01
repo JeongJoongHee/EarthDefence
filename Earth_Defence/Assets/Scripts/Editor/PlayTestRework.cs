@@ -15,15 +15,15 @@ namespace EarthDef.EditorTools
     public partial class PlayTestRunner
     {
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
-        const string RwTurret = "guardian:18:0:0.3 rail:250:0:2.45 laser:58:0:5.5 drone:21:0:9.5 hive:80:0:11 missile:430:485:2.2 bolt:185:0:4.5 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
+        const string RwTurret = "guardian:18:0:0.3 rail:285:0:2.45 laser:58:0:5.5 drone:21:0:8.5 hive:80:0:11 missile:485:545:2.2 bolt:185:0:4 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
         const string RwConfig = "Meteor_Speed_Mul:0.5 Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:3.9 " +
             "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.34 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
             "Exp_Base:5 Exp_Growth:1.252 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
             "Gim_Shield_Gap:9 Gim_Shield_Pct:16 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:1.12 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1 Gim_Split_Slow_Amp:150 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Guardian_Max_Aff:1.12 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:180 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
-        const string RwCard = "b_cd:cd=20 r_dmg:dmg=95 r_dmg2:dmg=170 r_up:dmg=75,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
+        const string RwCard = "b_cd:cd=20 r_dmg:dmg=65 r_dmg2:dmg=110 r_up:dmg=55,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
 
         /// <summary>12-02 경험치 재산정 명세 2-3: 적 36종 Exp</summary>
@@ -92,10 +92,10 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.33 : kv.Key == 5 ? 0.9 : kv.Key == 10 ? 0.92 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
+                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.15 : kv.Key == 5 ? 0.78 : kv.Key == 10 ? 0.92 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
                     if (System.Math.Abs(hp / (kv.Value * Tables.C("Mon_HP_Base") / 210 * ten) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 11차 · 운석 1 x1.33, 5 x0.9, 10 x0.92 (8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-02 보정 1 x1.15, 5 x0.78, 10 x0.92 (8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------
