@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인앱 상품 적용 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  .cp{margin-left:5px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:12px;cursor:pointer;color:var(--soft)}
+  .shots figure{max-width:250px}
+</style>
+
+</head><body><main>
+<h1>인앱 상품 1단계 적용 결과</h1>
+<p class="note">2026-12-01 · 요청: "인앱 상품 적용해줘" · 기준 = <code>인앱_상품_기획서.html</code> (v1.1) 1단계 = 원화 15종 + 외형 다이아 가격표. 값은 기획서 그대로, 제가 바꾼 숫자는 없습니다.</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+
+<div class="tip blue"><b>먼저 알려 드릴 것 (제 해석)</b><ul>
+<li><b>기획서의 체크 칸은 비어 있었지만</b>, 직접 요청하셨으므로 1단계를 그대로 넣었습니다. 2단계(성장 기금 · 챕터 특가 · 시즌 패스 · 외형 번들)는 넣지 않았습니다.</li>
+<li><b>30일 상품은 산 날부터 딱 30번</b> 받습니다(산 순간 첫날 몫 포함 → 패스 합 4,200 다이아 = 기획서 값). 안 들어온 날 몫은 사라지고, 남았을 때 다시 사면 이어 붙습니다.</li>
+<li><b>주 2회는 월요일 0시, 월 1회는 1일 0시</b>(휴대폰 시각)에 새로 시작합니다.</li>
+<li><b>방위 특권 순찰 2배</b>는 순찰 보상에만 걸립니다(골드 주머니 · 묶음 골드는 그대로). 카드가 켜져 있던 시간만 2배로 치고, 그동안 쌓인 12시간 넘는 몫은 카드가 끝나도 남습니다. 광고 2배와는 곱해집니다(4배).</li>
+<li><b>광고 제거를 다시 설치해 되살릴 때</b>는 다이아 500을 또 주지 않습니다.</li>
+<li><b>[확률] 단추</b>는 상자뿐 아니라 터렛 조각(열린 터렛 중 무작위)이 든 상품에도 붙였고, 창에 "같은 확률" 한 줄을 더했습니다(기획서 밖).</li>
+<li>옛 골드 부스터를 쓰던 세이브는 방위 특권 카드로 이어집니다. 구매 기록은 기존 칸에 넣어 세이브 판 번호는 그대로입니다.</li>
+</ul></div>
+
+<div class="tip red"><b>지금 폰에서는 결제가 꺼져 있습니다</b> — 라이선스 키가 아직 없어 원화 단추가 회색입니다. 켜려면 아래 Play Console 작업이 필요합니다.
+<br><b>실제 클라우드 저장(남은 작업 C-4)보다 결제를 먼저 켜는 것은 권하지 않습니다.</b> 지금은 앱을 지우면 산 패스 남은 날 · 다이아가 사라지고, 되살아나는 것은 광고 제거뿐입니다.</div>
+
+<h2>확인 · 결정</h2>
+<ul class="todo">
+<li data-id="ip-look"><label><input type="checkbox"><span><span class="tag">확인</span>아래 상점 화면 — 배치 · 이름 · 설명<span class="why">고칠 카드 이름을 의견에 적어 주세요</span></span></label></li>
+
+<li data-id="ip-cosstat"><label><input type="checkbox"><span><span class="tag">결정</span>코스튬 · 탈것 능력치 (추천: Gemini 에 등급별 능력치 요청)<span class="why">가격은 300 → 900~3,200 · 500 → 1,200~3,800 으로 올랐는데 화면엔 아직 "능력치 준비 중" 입니다. 기획서도 능력치를 함께 채워야 한다고 적었지만 값이 없어 비워 두었습니다</span></span></label></li>
+
+<li data-id="ip-free"><label><input type="checkbox"><span><span class="tag">결정</span>무료 체험 (노란 우비 = 출석 7일 · 무당벌레 = 스테이지 10) — 아직 안 넣음<span class="why">기획서가 "포함할지 의견"으로 남겨 둔 것. 넣을까요?</span></span></label></li>
+
+<li data-id="ip-cloud"><label><input type="checkbox"><span><span class="tag">결정</span>결제 켜는 순서 (추천: C-4 클라우드 저장 → C-5 결제)<span class="why">위 빨간 칸의 이유</span></span></label></li>
+
+<li data-id="ip-miss"><label><input type="checkbox"><span><span class="tag">확인</span>패스를 사고 접속 안 한 날 몫은 사라짐 (기획서 "매일 접속 수령")<span class="why">모아서 주는 쪽을 원하시면 의견에</span></span></label></li>
+
+<li data-id="ip-icon"><label><input type="checkbox"><span><span class="tag">확인</span>다이아와 터렛 조각 그림이 둘 다 파란 보석이라 작은 칸에서 헷갈림<span class="why">그림은 고치지 않았습니다. 조각 그림 색을 바꿀지 Gemini 에 물을 거리</span></span></label></li>
+
+<li data-id="ip-balance"><label><input type="checkbox"><span><span class="tag">확인</span>과금 성장 속도는 다시 재지 않음<span class="why">밸런스 3차의 과금 측정은 옛 상품(9,900원에 다이아 10,000) 기준이라 이제 맞지 않습니다. 밸런스 합격 뒤 다시 재는 것을 권합니다</span></span></label></li>
+
+</ul>
+
+<h2>화면 (누르면 크게)</h2><div class="shots"><figure><a href="캡쳐본 모음/인앱_상품/iap_01_shop_top.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_01_shop_top.jpg" alt="상점 다이아 — 추천, 패스"></a><figcaption>상점 다이아 — 추천, 패스</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_02_shop_mid.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_02_shop_mid.jpg" alt="주간, 월간 패키지"></a><figcaption>주간, 월간 패키지</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_03_shop_dia.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_03_shop_dia.jpg" alt="일반 다이아 6종"></a><figcaption>일반 다이아 6종</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_04_shop_bought.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_04_shop_bought.jpg" alt="산 뒤 — 구매 완료 · 남은 날 · 주 1/2"></a><figcaption>산 뒤 — 구매 완료 · 남은 날 · 주 1/2</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_05_got_starter.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_05_got_starter.jpg" alt="스타터를 산 순간 (받은 것 창)"></a><figcaption>스타터를 산 순간 (받은 것 창)</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_08_got_pass.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_08_got_pass.jpg" alt="패스를 산 순간 — 바로 600 + 오늘 120"></a><figcaption>패스를 산 순간 — 바로 600 + 오늘 120</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_06_lobby_toast.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_06_lobby_toast.jpg" alt="로비에 오면 자동 (출석 + 패스 두 줄) · 순찰 24시간"></a><figcaption>로비에 오면 자동 (출석 + 패스 두 줄) · 순찰 24시간</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_07_rates.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_07_rates.jpg" alt="[확률] 창 — 터렛 조각 줄 추가"></a><figcaption>[확률] 창 — 터렛 조각 줄 추가</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_09_costume.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_09_costume.jpg" alt="코스튬 새 가격"></a><figcaption>코스튬 새 가격</figcaption></figure>
+<figure><a href="캡쳐본 모음/인앱_상품/iap_10_mount.jpg"><img loading="lazy" src="캡쳐본 모음/인앱_상품/iap_10_mount.jpg" alt="탈것 새 가격"></a><figcaption>탈것 새 가격</figcaption></figure>
+</div>
+
+<h2>직접 하실 것 — Play Console 상품 등록 (남은 작업 C-5, 약 60분)</h2>
+<div class="tip gray"><b>끝난 것부터 확인</b>: Play Console 에 이미 만든 상품이 있으면 ID 는 그대로 두고 이름 · 설명 · 가격만 아래로 고치면 됩니다. 제가 Play Console 을 열어 보지는 않았습니다.</div>
+<ol>
+<li><b>라이선스 키</b>: Play Console › 지구 방위대 앱 › 수익 창출 › 수익 창출 설정 → "Google Play 결제 › 라이선스" 의 긴 키(MIIB…) 복사 → <code>키 보관/google_play_license_key.txt</code> 로 저장 → "키 넣었어" 라고 알려 주세요.</li>
+<li><b>상품 만들기</b>: 수익 창출 › 제품 › 인앱 상품(화면에 따라 "일회성 제품") → [상품 만들기]. 아래 15줄을 [복사]로. <b>제품 ID 는 한 번 만들면 못 바꾸고 지워도 다시 못 씁니다.</b></li>
+<li>칸: 제품 ID → 이름 → 설명 → 가격(대한민국 원) → [저장] → <b>[활성화]</b>. 칸 이름이 다르면 캡처를 보내 주세요.</li>
+<li>만든 뒤 약 2시간 지나야 폰에 내려옵니다(카치건 실제 경험). 그 뒤 키 넣은 빌드로 시험 결제.</li>
+</ol>
+<table><tr><th>제품 ID</th><th>이름</th><th>가격(원)</th><th>설명</th><th>종류 (게임이 셈)</th></tr>
+<tr><td><code>earth_dia_80</code><button class="cp" data-t="earth_dia_80">복사</button></td><td>다이아 한 줌<button class="cp" data-t="다이아 한 줌">복사</button></td><td>1,500<button class="cp" data-t="1500">복사</button></td><td>다이아 200개 (첫 구매 2배)<button class="cp" data-t="다이아 200개 (첫 구매 2배)">복사</button></td><td>소모</td></tr>
+<tr><td><code>earth_dia_420</code><button class="cp" data-t="earth_dia_420">복사</button></td><td>다이아 주머니<button class="cp" data-t="다이아 주머니">복사</button></td><td>5,900<button class="cp" data-t="5900">복사</button></td><td>다이아 850개 (첫 구매 2배)<button class="cp" data-t="다이아 850개 (첫 구매 2배)">복사</button></td><td>소모</td></tr>
+<tr><td><code>earth_dia_900</code><button class="cp" data-t="earth_dia_900">복사</button></td><td>다이아 상자<button class="cp" data-t="다이아 상자">복사</button></td><td>12,000<button class="cp" data-t="12000">복사</button></td><td>다이아 1,800개 (첫 구매 2배)<button class="cp" data-t="다이아 1,800개 (첫 구매 2배)">복사</button></td><td>소모</td></tr>
+<tr><td><code>earth_dia_1900</code><button class="cp" data-t="earth_dia_1900">복사</button></td><td>다이아 궤짝<button class="cp" data-t="다이아 궤짝">복사</button></td><td>25,000<button class="cp" data-t="25000">복사</button></td><td>다이아 3,900개 (첫 구매 2배)<button class="cp" data-t="다이아 3,900개 (첫 구매 2배)">복사</button></td><td>소모</td></tr>
+<tr><td><code>earth_dia_5000</code><button class="cp" data-t="earth_dia_5000">복사</button></td><td>다이아 금고<button class="cp" data-t="다이아 금고">복사</button></td><td>59,000<button class="cp" data-t="59000">복사</button></td><td>다이아 9,500개 (첫 구매 2배)<button class="cp" data-t="다이아 9,500개 (첫 구매 2배)">복사</button></td><td>소모</td></tr>
+<tr><td><code>earth_dia_19000</code><button class="cp" data-t="earth_dia_19000">복사</button></td><td>다이아 산더미<button class="cp" data-t="다이아 산더미">복사</button></td><td>110,000<button class="cp" data-t="110000">복사</button></td><td>다이아 19,000개 (첫 구매 2배)<button class="cp" data-t="다이아 19,000개 (첫 구매 2배)">복사</button></td><td>소모</td></tr>
+<tr><td><code>earth_pack_welcome</code><button class="cp" data-t="earth_pack_welcome">복사</button></td><td>신입 대원 웰컴 팩<button class="cp" data-t="신입 대원 웰컴 팩">복사</button></td><td>1,500<button class="cp" data-t="1500">복사</button></td><td>영웅 무기 1개, 다이아 300개, 터렛 조각 30개, 스태미나 60 (1회 한정)<button class="cp" data-t="영웅 무기 1개, 다이아 300개, 터렛 조각 30개, 스태미나 60 (1회 한정)">복사</button></td><td>소모 · 1회</td></tr>
+<tr><td><code>earth_pack_starter</code><button class="cp" data-t="earth_pack_starter">복사</button></td><td>초보자 스타터 번들<button class="cp" data-t="초보자 스타터 번들">복사</button></td><td>5,900<button class="cp" data-t="5900">복사</button></td><td>장비 상자 11개, 회로 상자 5개, 다이아 1,000개, 부품 150개 (1회 한정)<button class="cp" data-t="장비 상자 11개, 회로 상자 5개, 다이아 1,000개, 부품 150개 (1회 한정)">복사</button></td><td>소모 · 1회</td></tr>
+<tr><td><code>earth_noads</code><button class="cp" data-t="earth_noads">복사</button></td><td>영구 광고 제거<button class="cp" data-t="영구 광고 제거">복사</button></td><td>7,900<button class="cp" data-t="7900">복사</button></td><td>모든 광고 보상을 광고 없이 바로 받고, 다이아 500개를 드려요 (영구)<button class="cp" data-t="모든 광고 보상을 광고 없이 바로 받고, 다이아 500개를 드려요 (영구)">복사</button></td><td>영구</td></tr>
+<tr><td><code>earth_pass_dia</code><button class="cp" data-t="earth_pass_dia">복사</button></td><td>월간 다이아 패스<button class="cp" data-t="월간 다이아 패스">복사</button></td><td>5,900<button class="cp" data-t="5900">복사</button></td><td>다이아 600개를 바로 받고, 30일 동안 매일 접속하면 다이아 120개<button class="cp" data-t="다이아 600개를 바로 받고, 30일 동안 매일 접속하면 다이아 120개">복사</button></td><td>소모 · 30일</td></tr>
+<tr><td><code>earth_gold_boost</code><button class="cp" data-t="earth_gold_boost">복사</button></td><td>월간 방위 특권 카드<button class="cp" data-t="월간 방위 특권 카드">복사</button></td><td>9,900<button class="cp" data-t="9900">복사</button></td><td>30일 동안 전투, 순찰 골드 2배, 순찰 최대 24시간, 스태미나 최대 +20, 매일 다이아 80개와 터렛 조각 5개<button class="cp" data-t="30일 동안 전투, 순찰 골드 2배, 순찰 최대 24시간, 스태미나 최대 +20, 매일 다이아 80개와 터렛 조각 5개">복사</button></td><td>소모 · 30일</td></tr>
+<tr><td><code>earth_week_shard</code><button class="cp" data-t="earth_week_shard">복사</button></td><td>주간 터렛 조각 팩<button class="cp" data-t="주간 터렛 조각 팩">복사</button></td><td>5,900<button class="cp" data-t="5900">복사</button></td><td>다이아 800개, 터렛 조각 80개, 순찰 12시간 골드 (매주 2회)<button class="cp" data-t="다이아 800개, 터렛 조각 80개, 순찰 12시간 골드 (매주 2회)">복사</button></td><td>소모 · 주 2회</td></tr>
+<tr><td><code>earth_week_box</code><button class="cp" data-t="earth_week_box">복사</button></td><td>주간 장비, 회로 팩<button class="cp" data-t="주간 장비, 회로 팩">복사</button></td><td>12,000<button class="cp" data-t="12000">복사</button></td><td>다이아 1,500개, 장비 상자 11개, 회로 상자 5개, 부품 200개 (매주 2회)<button class="cp" data-t="다이아 1,500개, 장비 상자 11개, 회로 상자 5개, 부품 200개 (매주 2회)">복사</button></td><td>소모 · 주 2회</td></tr>
+<tr><td><code>earth_week_parts</code><button class="cp" data-t="earth_week_parts">복사</button></td><td>주간 강화 보급 팩<button class="cp" data-t="주간 강화 보급 팩">복사</button></td><td>5,900<button class="cp" data-t="5900">복사</button></td><td>다이아 900개, 부품 350개, 순찰 20시간 골드 (매주 2회)<button class="cp" data-t="다이아 900개, 부품 350개, 순찰 20시간 골드 (매주 2회)">복사</button></td><td>소모 · 주 2회</td></tr>
+<tr><td><code>earth_dia_month</code><button class="cp" data-t="earth_dia_month">복사</button></td><td>월간 다이아 폭탄 팩<button class="cp" data-t="월간 다이아 폭탄 팩">복사</button></td><td>25,000<button class="cp" data-t="25000">복사</button></td><td>다이아 6,500개, 장비 상자 11개, 회로 상자 11개 (매월 1회)<button class="cp" data-t="다이아 6,500개, 장비 상자 11개, 회로 상자 11개 (매월 1회)">복사</button></td><td>소모 · 월 1회</td></tr>
+</table>
+<p class="note">1회 · 주 2회 · 월 1회 제한은 게임이 셉니다. Play 에서는 광고 제거만 "한 번 사면 계속"이고 나머지는 모두 다시 살 수 있는 상품입니다. ID 속 숫자(80 · 420 …)는 옛 개수라 지금 개수와 다르지만 사용자에겐 안 보입니다.</p>
+
+<h2>시험</h2><p>RunIap 44 · 기본 137 · 3차 107 · Closed 24 · 코스튬 33 · 오픈 스펙 30 · 7차 24 · 리밸런싱 49 = 448줄 오류 0. 안드로이드 컴파일(실제 광고 · 시험 광고) 성공.</p>
+<p class="note">새 시험 <code>PlayTest.RunIap</code> (Editor/PlayTestIap.cs). 표는 <code>tools/iap1_tables.py</code> 가 주인(다시 돌려도 같음) · 끄기: Boost_Patrol_Mul 1 · Boost_Patrol_Hours 12 · Boost_Stamina 0. 실제 폰 결제는 라이선스 키가 없어 아직 시험하지 못했습니다.</p>
+<script>
+(function(){
+  var KEY='earthdef-iap1-1201', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main><script>document.querySelectorAll('.cp').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.dataset.t).then(function(){b.textContent='됨';setTimeout(function(){b.textContent='복사'},1000)})})});</script></body></html>

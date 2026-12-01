@@ -70,7 +70,30 @@ namespace EarthDef
         public string Desc(int star) { double v = Val(star); return desc.Replace("{0}", v.ToString(v == Math.Floor(v) ? "0" : "0.##")).Replace("{1}", cd.ToString("0")); }
     }
     public class SkinRow { public string id, turret, name, ult, ultName, ultDesc; public float hue, sat; public int ultCharge, price; public double ultRate, dmg; }
-    public class ProductRow { public string id, name, productId, kind; public int dia, krw; public bool firstDouble; }
+    /// <summary>묶음 보상 한 칸 (Product 표 Rewards · Daily_Rewards "kind:값[:부위]")</summary>
+    public class RewardPart { public string kind, arg; public double v; }
+    public class ProductRow
+    {
+        public string id, name, productId, kind; public int dia, krw; public bool firstDouble;
+        // 12-01 인앱 상품 1단계: 묶음 보상 · 구매 제한 · 기간 상품의 매일 보상
+        /// <summary>group = pick(추천 · 패스) · pack(주간 · 월간) · dia(일반 다이아) · limit = once · week · month · days (limitN = 횟수 · 일수)</summary>
+        public string group, icon, desc, limit; public int limitN;
+        public List<RewardPart> rewards = new(), daily = new();
+        /// <summary>무작위가 들어 있는지 (상자 · 터렛 조각) → [확률] 단추</summary>
+        public bool HasRandom => rewards.Exists(IsRandom) || daily.Exists(IsRandom);
+        static bool IsRandom(RewardPart r) => r.kind is "gear_box" or "chip_box" or "shards";
+        public static List<RewardPart> Parse(string s)
+        {
+            var l = new List<RewardPart>();
+            foreach (var q in s.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var a = q.Trim().Split(':');
+                if (a.Length >= 2 && double.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) l.Add(new RewardPart { kind = a[0].Trim(), v = v, arg = a.Length > 2 ? a[2].Trim() : null });
+                else Debug.LogError("Product 보상 글자가 잘못됨: " + q);
+            }
+            return l;
+        }
+    }
     /// <summary>9차 스토리 한 줄 (Story.xlsx Story 시트): id = prologue · s&lt;스테이지&gt; · who = capy · rabbit · queen · planet · narr</summary>
     public class StoryRow { public string id, who, text; public int seq; }
     /// <summary>9차 로비 대장 카피 말풍선 (Story.xlsx Lobby_Talk 시트)</summary>
@@ -233,7 +256,16 @@ namespace EarthDef
                     ultName = r.S("Ult_Name"), ultDesc = r.S("Ult_Desc"), ultCharge = Mathf.Max(1, r.I("Ult_Charge")), ultRate = r.D("Ult_Rate"), dmg = r.D("Dmg"), price = r.I("Price_Dia"),
                 });
             foreach (var r in Read("Product"))
-                Products.Add(new ProductRow { id = r.S("Id"), name = r.S("Name"), productId = r.S("Product_Id"), dia = r.I("Dia"), krw = r.I("Price_KRW"), firstDouble = r.I("First_Double") == 1, kind = string.IsNullOrEmpty(r.S("Kind")) ? "dia" : r.S("Kind") });
+            {
+                var p = new ProductRow
+                {
+                    id = r.S("Id"), name = r.S("Name"), productId = r.S("Product_Id"), dia = r.I("Dia"), krw = r.I("Price_KRW"), firstDouble = r.I("First_Double") == 1, kind = string.IsNullOrEmpty(r.S("Kind")) ? "dia" : r.S("Kind"),
+                    group = string.IsNullOrEmpty(r.S("Group")) ? "dia" : r.S("Group"), icon = r.S("Icon"), desc = r.S("Desc"), rewards = ProductRow.Parse(r.S("Rewards")), daily = ProductRow.Parse(r.S("Daily_Rewards")),
+                };
+                var lim = r.S("Limit").Split(':'); p.limit = lim[0].Trim(); p.limitN = lim.Length > 1 && int.TryParse(lim[1], out var ln) ? ln : 1;
+                if (p.dia == 0) foreach (var q in p.rewards) if (q.kind == "dia") p.dia += (int)q.v;
+                Products.Add(p);
+            }
             foreach (var r in Read("Item"))
                 ShopItems.Add(new ShopItemRow { id = r.S("Id"), name = r.S("Name"), kind = r.S("Kind"), desc = r.S("Desc"), costDia = r.I("Cost_Dia"), perDay = r.I("Per_Day"), value = r.D("Value") });
             foreach (var r in Read("Box_Rate")) BoxRates.Add((r.I("Grade"), r.D("Rate")));

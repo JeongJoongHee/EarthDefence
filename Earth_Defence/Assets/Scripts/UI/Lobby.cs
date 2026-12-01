@@ -322,7 +322,7 @@ namespace EarthDef
             var p = Popup.Make(L.T("patrol"), 860, 800);
             var ic = UIKit.Img(p.win, Art.Icon("patrol"), "PatrolIcon"); ic.raycastTarget = false; ic.rectTransform.Place(0.5f, 1, new Vector2(0, -116), new Vector2(120, 120), new Vector2(0.5f, 1));
             p.Text(L.F("patrol_popup", Num.Dur(S.PatrolSec)), 246, 40, Art.Ink, 60);
-            p.Text(L.F("patrol_max", Tables.Ci("Patrol_Max_Hours", 12)), 306, 26, Art.Soft, 40);
+            p.Text(L.F("patrol_max", S.PatrolMaxHours), 306, 26, Art.Soft, 40);
             void Got(float x, string icon, string amt, string name)
             {
                 var t = UIKit.Tile(p.win, "slot", Color.white, Art.Icon(icon), 0.66f, "Got_" + icon); t.rectTransform.Place(0.5f, 1, new Vector2(x, -362), new Vector2(170, 170), new Vector2(0.5f, 1));
@@ -563,7 +563,7 @@ namespace EarthDef
 
         void RefreshPatrol()
         {
-            patrolT.text = L.F("patrol_desc", Num.Dur(S.PatrolSec), Tables.Ci("Patrol_Max_Hours", 12));
+            patrolT.text = L.F("patrol_desc", Num.Dur(S.PatrolSec), S.PatrolMaxHours);
             bool can = Meta.CanClaimPatrol;
             UIKit.SetKind(patrolB, can ? "btn_orange" : "btn_gray");
             patrolDot.enabled = can;
@@ -652,6 +652,7 @@ namespace EarthDef
         }
 
         // ---------- 들어올 때 한 번씩: 출석 → 새 터렛 → 도움말 ----------
+        string attendMsg;
         void Intro()
         {
             if (NoIntro || Popup.Open != null || Game.Lobby != this || this == null) return;
@@ -659,8 +660,13 @@ namespace EarthDef
             {
                 if (Tables.Ci("Attend_Auto", 1) != 1) { MissionTab.ShowAttend(Intro); return; }
                 var got = Meta.AttendClaim();   // 4차 수정안 "출석 보상 획득은 토스트 메시지로"
-                if (got != null) { Toast.Show(L.F("attend_toast", (S.attendN - 1) % Meta.AttendDays + 1, got), 2.6f); Refresh(); }
+                if (got != null) attendMsg = L.F("attend_toast", (S.attendN - 1) % Meta.AttendDays + 1, got);
             }
+            // 12-01 기간 상품(다이아 패스 · 방위 특권)의 오늘 몫 — 출석처럼 자동으로 받고 토스트 (출석과 겹치면 두 줄)
+            var pass = Store.ClaimPasses();
+            string msg = attendMsg; attendMsg = null;
+            if (pass != null) { Audio.Play(Audio.Sfx.Coin); msg = (msg != null ? msg + "\n" : "") + L.F("pass_toast", pass); }
+            if (msg != null) { Toast.Show(msg, pass != null ? 3.2f : 2.6f); Refresh(); }
             var nt = Meta.NewUnlock();
             if (nt != null) { Meta.Seen("t:" + nt.id); ShowUnlock(nt, Intro); return; }
             Hints();

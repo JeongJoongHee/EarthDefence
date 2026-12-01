@@ -120,42 +120,26 @@ namespace EarthDef
             list.anchoredPosition = new Vector2(0, keep);
         }
 
+        /// <summary>12-01 인앱 상품 1단계: 추천 · 패스 → 주간 · 월간 패키지 → 일반 다이아 (3칸씩)</summary>
         float DiaPanel(float y)
         {
-            // ---- 다이아 (결제 [초안])
-            Head(ref y, L.T("shop_dia"));
+            Head(ref y, L.T("shop_pick"));
             var note = UIKit.Label(list, Iap.Note, 22, Art.Soft, TextAnchor.MiddleRight, false); note.rectTransform.TL(380, y - 72, 620, 40);
-            // 월 1회 패키지는 맨 위에 넓은 띠로 (참고영상.txt 메모 "월 1회 구매 9,900원 다이아 폭탄 패키지 10,000")
-            foreach (var mp in Tables.Products) if (mp.kind == "monthly") y = MonthlyCard(mp, y);
-            foreach (var bp in Tables.Products) if (bp.kind == "boost") y = BoostCard(bp, y);
+            foreach (var p in Tables.Products) if (p.group == "pick") y = ProductCard(p, y);
+            y += 16; Head(ref y, L.T("shop_pack"));
+            foreach (var p in Tables.Products) if (p.group == "pack") y = ProductCard(p, y);
+            y += 16; Head(ref y, L.T("shop_dia"));
             int idx = 0;
-            for (int i = 0; i < Tables.Products.Count; i++)
+            foreach (var p in Tables.Products)
             {
-                var p = Tables.Products[i];
-                if (p.kind is "monthly" or "boost") continue;
+                if (p.group != "dia") continue;
                 int slot = idx++;
                 float x = 20 + slot % 3 * 330, yy = y + slot / 3 * 300;
                 var card = UIKit.Panel(list, "card", "P_" + p.id); card.rectTransform.TL(x, yy, 316, 286);
-                var pp = p; bool noads = p.kind == "noads", done = noads && Store.NoAds;
-                var ic = UIKit.Img(card.transform, Art.Icon(noads ? "ad" : "diamond"), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(108, 18, 100, 100);
-                if (noads)
-                {   // 요청 사항_05 "상품 판매에 광고 제거 추가" [초안]: 광고 그림 위에 빨간 금지 표시
-                    var no = UIKit.Img(card.transform, Art.Fx("ring"), "No"); no.color = Art.Red; no.raycastTarget = false; no.rectTransform.Place(0, 1, new Vector2(158, -68), new Vector2(124, 124), new Vector2(0.5f, 0.5f));
-                    var sl = UIKit.Plain(card.transform, Art.Red, "Slash"); sl.rectTransform.Place(0, 1, new Vector2(158, -68), new Vector2(104, 10), new Vector2(0.5f, 0.5f)); sl.rectTransform.localEulerAngles = new Vector3(0, 0, -45);
-                    UIKit.Label(card.transform, L.T("noads_name"), 38, Art.Red).rectTransform.TL(0, 116, 316, 56);
-                    UIKit.Label(card.transform, L.T("noads_desc"), 22, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 166, 316, 32);
-                }
-                else
-                {
-                    UIKit.Label(card.transform, Num.Comma(p.dia), 44, Art.Sky).rectTransform.TL(0, 116, 316, 56);
-                    UIKit.Label(card.transform, p.name, 24, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 166, 316, 32);
-                }
-                var b = UIKit.Btn(card.transform, done ? "btn_gray" : Iap.CanSell(p) ? "btn_green" : "btn_gray", done ? L.T("noads_done") : Iap.PriceText(p), 32, () =>
-                {
-                    if (done) return;
-                    Iap.Buy(pp, n => { if (n > 0) Toast.Show(noads ? $"{L.T("noads_name")} {L.T("noads_done")}" : $"{L.T("dia")} +{Num.Comma(n)}"); lobby.Refresh(); });
-                }, "Buy");
-                ((RectTransform)b.transform).TL(28, 200, 260, 74);
+                var ic = UIKit.Img(card.transform, Art.Icon("diamond"), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(108, 18, 100, 100);
+                UIKit.Label(card.transform, Num.Comma(p.dia), 44, Art.Sky).rectTransform.TL(0, 116, 316, 56);
+                UIKit.Label(card.transform, p.name, 24, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 166, 316, 32);
+                BuyBtn(card.transform, p, 28, 200, 260, 74, 32);
                 if (Store.FirstDouble(p))
                 {
                     var tag = UIKit.Panel(card.transform, "pill", "First"); tag.color = Art.Red; tag.rectTransform.TL(-8, -10, 170, 52);
@@ -165,50 +149,99 @@ namespace EarthDef
             return y + Mathf.CeilToInt(idx / 3f) * 300 + 10;
         }
 
-        /// <summary>밸런스 3차: 골드 부스터 (30일 · 판 골드 2배) — 쓰는 중이면 남은 날, 다시 사면 이어 붙음</summary>
-        float BoostCard(ProductRow p, float y)
+        /// <summary>원화 [구매] 단추 (이미 샀거나 제한까지 샀으면 회색 글자)</summary>
+        void BuyBtn(Transform card, ProductRow p, float x, float y, float w, float h, int size)
         {
-            bool on = Store.GoldBoostOn;
-            var card = UIKit.Panel(list, "card", "P_" + p.id); card.rectTransform.TL(20, y, 980, 200);
-            card.color = Art.Hex("#fff0c4");
-            var ic = UIKit.Img(card.transform, Art.Icon("coin"), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(44, 34, 132, 132);
-            var x2 = UIKit.Panel(card.transform, "pill", "X2"); x2.color = Art.Red; x2.rectTransform.TL(124, 118, 96, 50);
-            UIKit.Label(x2.transform, "x" + Tables.C("Gold_Boost_Mul", 2).ToString("0.#"), 30).rectTransform.Fill(0, 4, 0, 0);
-            UIKit.Label(card.transform, p.name, 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(250, 24, 440, 56);
-            UIKit.Label(card.transform, L.F("boost_desc", Tables.Ci("Gold_Boost_Days", 30), Tables.C("Gold_Boost_Mul", 2).ToString("0.#")), 26, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(250, 82, 440, 44);
-            if (on)
+            bool own = Iap.Owned(p), sold = Store.SoldOut(p);
+            string txt = own ? L.T("noads_done") : sold ? Store.SoldOutText(p) : Iap.PriceText(p);
+            var b = UIKit.Btn(card, !own && !sold && Iap.CanSell(p) ? "btn_green" : "btn_gray", null, size, () =>
             {
-                var tag = UIKit.Panel(card.transform, "pill", "Left"); tag.color = Art.Hex("#a9d68c"); tag.rectTransform.TL(250, 134, 220, 46);
-                UIKit.Label(tag.transform, L.F("boost_left", Store.GoldBoostDaysLeft), 26, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
-            }
-            var pp = p;
-            var b = UIKit.Btn(card.transform, Iap.CanSell(p) ? "btn_green" : "btn_gray", Iap.PriceText(p), 38, () =>
-            {
-                Iap.Buy(pp, n => { if (n > 0) Toast.Show(L.F("boost_left", Store.GoldBoostDaysLeft)); lobby.Refresh(); });
+                if (Iap.Owned(p) || Store.SoldOut(p)) return;
+                Iap.Buy(p, n => { if (n > 0) Bought(p, n); Game.Lobby?.Refresh(); });
             }, "Buy");
-            ((RectTransform)b.transform).TL(700, 52, 250, 100);
-            return y + 216;
+            ((RectTransform)b.transform).TL(x, y, w, h);
+            var t = UIKit.Label(b.transform, "", size); t.name = "Label"; t.rectTransform.Fill(12, 14, 12, 4);
+            UIKit.Fit(t, txt, size);
         }
 
-        float MonthlyCard(ProductRow p, float y)
+        /// <summary>산 뒤: 다이아만이면 토스트, 묶음 · 기간 상품은 받은 것을 아이콘 창으로</summary>
+        static void Bought(ProductRow p, int n)
         {
-            bool done = Store.MonthDone(p);
-            var card = UIKit.Panel(list, "card", "P_" + p.id); card.rectTransform.TL(20, y, 980, 230);
+            if (p.kind == "dia") Toast.Show($"{L.T("dia")} +{Num.Comma(n)}");
+            else if (Store.LastGot.Count > 0) GotPopup(new List<GotItem>(Store.LastGot), p.name);
+            else Toast.Show(L.F("iap_done", p.name));
+        }
+
+        /// <summary>넓은 상품 카드: 그림 · 이름 · 설명 · 받는 것 칸 · 제한/남은 날 딱지 · 원화 단추 · [확률]</summary>
+        float ProductCard(ProductRow p, float y)
+        {
+            const float H = 240;
+            var card = UIKit.Panel(list, "card", "P_" + p.id); card.rectTransform.TL(20, y, 980, H);
             card.color = Art.Hex("#fff0c4");
-            var ic = UIKit.Img(card.transform, Art.Icon("diamond"), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(40, 40, 150, 150);
-            var ic2 = UIKit.Img(card.transform, Art.Icon("diamond"), "Icon2"); ic2.raycastTarget = false; ic2.rectTransform.TL(120, 86, 100, 100);
-            UIKit.Label(card.transform, p.name, 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(250, 26, 440, 56);
-            UIKit.Label(card.transform, Num.Comma(p.dia), 56, Art.Sky, TextAnchor.MiddleLeft).rectTransform.TL(250, 86, 440, 76);
-            var tag = UIKit.Panel(card.transform, "pill", "Month"); tag.color = Art.Red; tag.rectTransform.TL(250, 166, 170, 46);
-            UIKit.Label(tag.transform, L.T("month_limit"), 26).rectTransform.Fill(0, 4, 0, 0);
-            var pp = p;
-            var b = UIKit.Btn(card.transform, done ? "btn_gray" : Iap.CanSell(p) ? "btn_green" : "btn_gray", done ? L.T("month_done") : Iap.PriceText(p), done ? 26 : 38, () =>
+            var tile = UIKit.Tile(card.transform, "slot", Color.white, Art.Icon(string.IsNullOrEmpty(p.icon) ? "chest" : p.icon), 0.74f, "Tile"); tile.rectTransform.TL(26, 40, 160, 160);
+            if (p.kind == "noads")
+            {   // 요청 사항_05: 광고 그림 위에 빨간 금지 표시
+                var no = UIKit.Img(tile.transform, Art.Fx("ring"), "No"); no.color = Art.Red; no.raycastTarget = false; no.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 6), new Vector2(140, 140), new Vector2(0.5f, 0.5f));
+                var sl = UIKit.Plain(tile.transform, Art.Red, "Slash"); sl.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 6), new Vector2(116, 11), new Vector2(0.5f, 0.5f)); sl.rectTransform.localEulerAngles = new Vector3(0, 0, -45);
+            }
+            if (p.kind == "boost")
             {
-                if (Store.MonthDone(pp)) return;
-                Iap.Buy(pp, n => { if (n > 0) Toast.Show($"{L.T("dia")} +{Num.Comma(n)}"); lobby.Refresh(); });
-            }, "Buy");
-            ((RectTransform)b.transform).TL(700, 66, 250, 100);
-            return y + 246;
+                var x2 = UIKit.Panel(tile.transform, "pill", "X2"); x2.color = Art.Red; x2.rectTransform.TL(78, 112, 92, 48);
+                UIKit.Label(x2.transform, "x" + Tables.C("Gold_Boost_Mul", 2).ToString("0.#"), 28).rectTransform.Fill(0, 4, 0, 0);
+            }
+            UIKit.Label(card.transform, p.name, 36, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(206, 14, 480, 50);
+            float ry;
+            if (p.kind == "boost")
+            {
+                Line(L.F("boost_desc", Tables.Ci("Gold_Boost_Days", 30), Tables.C("Gold_Boost_Mul", 2).ToString("0.#")), 62);
+                Line(L.F("boost_desc2", Tables.Ci("Boost_Patrol_Hours", 24), Tables.Ci("Boost_Stamina", 20)), 94);
+                ry = 132;
+            }
+            else { Line(p.desc, 64); ry = 112; }
+            void Line(string s, float ly)
+            {
+                var t = UIKit.Label(card.transform, "", 24, Art.Soft, TextAnchor.MiddleLeft, false); t.rectTransform.TL(206, ly, 480, 34);
+                UIKit.Fit(t, s, 24);
+            }
+            // 받는 것: [바로] … [매일] …
+            float x = 206, cell = p.kind == "boost" ? 84 : 96;
+            bool both = p.rewards.Count > 0 && p.daily.Count > 0;
+            if (both) Tag(L.T("pass_now"));
+            foreach (var r in p.rewards) Cell(r);
+            if (p.daily.Count > 0) { if (both) x += 10; Tag(L.T("pass_daily")); foreach (var r in p.daily) Cell(r); }
+            void Tag(string s)
+            {
+                UIKit.Label(card.transform, s, 24, Art.Brown, TextAnchor.MiddleLeft, false).rectTransform.TL(x, ry, 60, cell); x += 60;
+            }
+            void Cell(RewardPart r)
+            {
+                string icon = r.kind switch { "dia" => "diamond", "gear_box" => "g_suit_4", "chip_box" => "chip_4", "gear_grade" => "g_" + (r.arg ?? "weapon") + "_" + (int)r.v, "shards" => "shard", "parts" => "parts", "stamina" => "energy", "gold_h" => "coin", _ => "chest" };
+                string amt = r.kind switch { "gear_grade" => Tables.Grade((int)r.v).name, "gear_box" or "chip_box" => "x" + (int)r.v, "gold_h" => L.F("rw_hours", (int)r.v), _ => Num.Comma(r.v) };
+                var t = UIKit.Tile(card.transform, "slot", r.kind == "gear_grade" ? Color.Lerp(Color.white, Tables.Grade((int)r.v).color, 0.8f) : Color.white, Art.Icon(icon), 0.66f, "Rw_" + r.kind); t.rectTransform.TL(x, ry, cell, cell);
+                t.raycastTarget = false;
+                UIKit.Label(t.transform, amt, 24, Color.white, TextAnchor.LowerCenter).rectTransform.Fill(-10, 2, -10, 0);
+                x += cell + 8;
+            }
+            // 제한 · 남은 날
+            string lim = null; bool on = false;
+            switch (p.limit)
+            {
+                case "once": lim = L.T("limit_once"); break;
+                case "week": lim = L.F("limit_week", Store.WeekCount(p), p.limitN); break;
+                case "month": lim = L.T("month_limit"); break;
+                case "days": on = Store.PassOn(p); lim = on ? L.F("boost_left", Store.PassDaysLeft(p)) : L.F("pass_days", p.kind == "boost" ? Tables.Ci("Gold_Boost_Days", 30) : p.limitN); break;
+            }
+            if (lim != null)
+            {
+                var tag = UIKit.Panel(card.transform, "pill", "Limit"); tag.color = on ? Art.Hex("#a9d68c") : Art.Hex("#f0d9b0"); tag.rectTransform.TL(706, 16, 248, 46);
+                UIKit.Label(tag.transform, lim, 25, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
+            }
+            BuyBtn(card.transform, p, 700, p.HasRandom ? 68 : 84, 260, 94, 36);
+            if (p.HasRandom)
+            {
+                var rb = UIKit.Btn(card.transform, "btn_cream", L.T("rates"), 24, RatePopup, "Rates"); ((RectTransform)rb.transform).TL(770, 168, 120, 58);
+            }
+            return y + H + 14;
         }
 
         float ItemRow(ShopItemRow it, float y)
@@ -289,7 +322,7 @@ namespace EarthDef
         {   // 11-22 오픈 스펙: 장비 상자(전설까지) · 회로 상자(영웅까지)의 최대 등급이 달라 확률도 상자마다 따로 보임
             int top = Mathf.Max(Store.BoxMaxFor(true), Store.BoxMaxFor(false));
             int shown = 0; foreach (var (g, r) in Tables.BoxRates) if (g <= top && r > 0) shown++;
-            var p = Popup.Make(L.T("rate_title"), 760, 520 + shown * 70);
+            var p = Popup.Make(L.T("rate_title"), 760, 560 + shown * 70);
             float y = 128;
             UIKit.Label(p.win, L.T("rate_gear"), 28, Art.Brown, TextAnchor.MiddleRight, false).rectTransform.TL(300, y, 190, 50);
             UIKit.Label(p.win, L.T("rate_chip"), 28, Art.Brown, TextAnchor.MiddleRight, false).rectTransform.TL(510, y, 190, 50);
@@ -310,6 +343,7 @@ namespace EarthDef
             }
             p.Text(BoxMaxNote, y + 6, 26, Art.Purple, 40);
             if (Store.PityN > 0) p.Text(L.F("pity_note", Store.PityN, Tables.Grade(Store.PityTargetFor(true)).name, Tables.Grade(Store.PityTargetFor(false)).name), y + 50, 26, Art.Purple, 40);
+            p.Text(L.T("shard_rate_note"), y + 94, 26, Art.Purple, 40);   // 12-01: 묶음 상품에 터렛 조각(무작위)이 들어감
             p.Btn("btn_green", L.T("ok"), 0, 40, 300, p.Close, 100);
         }
 

@@ -11,9 +11,9 @@ namespace EarthDef
 {
     /// <summary>
     /// 인앱 결제 (11-21 비공개 테스트 준비 — 카치건 Iap 를 가져옴 · Unity In-App Purchasing 5.4.4 · 구글 결제 라이브러리).
-    /// 상품 = Product 표 8줄. 구글 상품 ID = Product_Id 칸 그대로 (Play Console 인앱 상품 ID 와 똑같아야 함).
+    /// 상품 = Product 표 15줄 (12-01 인앱 상품 1단계). 구글 상품 ID = Product_Id 칸 그대로 (Play Console 인앱 상품 ID 와 똑같아야 함).
     ///  - 영구(한 번 사면 계속): Kind noads (광고 제거) — 앱을 지웠다 다시 깔아도 구글 구매 기록으로 되살림
-    ///  - 소모: Kind dia (다이아) · monthly (월 1회 다이아 폭탄) · boost (골드 부스터 30일)
+    ///  - 소모: Kind dia (다이아) · pack (1회 · 주 2회 묶음) · monthly (월 1회) · pass (다이아 패스 30일) · boost (방위 특권 카드 30일) — 1회 · 주 · 월 제한은 게임이 셈 (Store.SoldOut)
     ///  - 지급 내용은 Store.Grant 하나 (에디터 가짜 결제 · 폰 결제 · 되살리기 공통)
     ///
     ///  [구매] → 구글 결제창 → OnPurchasePending → 앱 안에서 구글 서명 확인 (CrossPlatformValidator, 라이선스 키)
@@ -60,7 +60,7 @@ namespace EarthDef
         {
             if (p == null) return;
             if (Owned(p)) { Toast.Show(L.T("noads_done")); return; }
-            if (Store.MonthDone(p)) { Toast.Show(L.T("month_done")); return; }
+            if (Store.SoldOut(p)) { Toast.Show(Store.SoldOutText(p)); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR
             switch (Purchase(p))
             {

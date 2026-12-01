@@ -118,7 +118,8 @@ namespace EarthDef
         }
 
         /// <summary>오늘 날짜 번호 (기기 시간대 기준 · 시험에서 NowOffset 으로 넘김)</summary>
-        public static int Today => (int)(DateTimeOffset.FromUnixTimeSeconds(Clock).ToLocalTime().Date - new DateTime(2020, 1, 1)).TotalDays;
+        public static int Today => DayOf(Clock);
+        public static int DayOf(long unix) => (int)(DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime().Date - new DateTime(2020, 1, 1)).TotalDays;
         public bool Unlocked(TurretRow t) => t.enabled && (t.unlock <= 0 || best >= t.unlock);   // 11-23: 숨긴 터렛은 안 열림 (카드 · 조각 · 회로 · 알림)
         public bool Tut(string key) => tut.Contains(key);
 
@@ -173,10 +174,28 @@ namespace EarthDef
         public bool BaseMax => baseLv >= Tables.Ci("Base_Max_Lv", 300);
 
         /// <summary>순찰: 시간당 골드 · 조각 (깬 최고 스테이지 기준), 최대 시간까지</summary>
-        public double PatrolSec => Math.Max(0, Math.Min(Clock - patrolFrom, Tables.C("Patrol_Max_Hours") * 3600));
+        public double PatrolSec => Math.Max(0, Math.Min(Clock - patrolFrom, PatrolMaxSec));
+        /// <summary>순찰이 쌓이는 최대 시간 — 12-01 방위 특권 카드면 Boost_Patrol_Hours 까지 (카드가 끝나도 끝나기 전까지 쌓인 시간은 그대로)</summary>
+        public double PatrolMaxSec
+        {
+            get
+            {
+                double max = Tables.C("Patrol_Max_Hours") * 3600, until = Store.GoldBoostUntil;
+                return until <= patrolFrom ? max : Math.Max(max, Math.Min(Tables.C("Boost_Patrol_Hours", 24) * 3600, until - patrolFrom));
+            }
+        }
+        /// <summary>화면에 보이는 "최대 N시간"</summary>
+        public int PatrolMaxHours => (int)Math.Floor(PatrolMaxSec / 3600 + 1e-6);
         /// <summary>순찰 시간당 골드 (깬 최고 스테이지 기준) — 순찰 · 상점 골드 주머니가 같이 씀</summary>
         public double PatrolGoldHour => (Tables.C("Patrol_Gold_Hour") + Tables.C("Patrol_Gold_Per_Stage") * Math.Max(0, best - 1)) * Math.Pow(Tables.C("Patrol_Gold_Growth", 1), Math.Max(0, best - 1));
-        public double PatrolGold => PatrolSec / 3600.0 * PatrolGoldHour;
+        public double PatrolGold
+        {
+            get
+            {   // 12-01 방위 특권 카드: 카드가 켜져 있던 만큼 x Boost_Patrol_Mul (PatrolGoldHour 는 그대로 — 골드 주머니 · 묶음 골드는 두 배가 안 됨)
+                double sec = PatrolSec, boosted = Math.Max(0, Math.Min(sec, Store.GoldBoostUntil - patrolFrom));
+                return (sec + boosted * (Tables.C("Boost_Patrol_Mul", 2) - 1)) / 3600.0 * PatrolGoldHour;
+            }
+        }
         public int PatrolShards => (int)Math.Floor(PatrolSec / 3600.0 * Tables.C("Patrol_Shards_Hour"));
     }
 }

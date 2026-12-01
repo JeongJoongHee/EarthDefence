@@ -40,8 +40,7 @@ namespace EarthDef
         {
             switch (it.kind)
             {
-                case "gear_box": for (int i = 0; i < n; i++) { var g = Gear.NewGear(PityGrade(ref S.pityGear, rnd, true), null, rnd); got.Add(GotItem.Of(g)); } break;
-                case "chip_box": for (int i = 0; i < n; i++) { var c = Gear.NewChip(PityGrade(ref S.chipPity, rnd, false), null, rnd); got.Add(GotItem.Of(c)); } break;
+                case "gear_box": case "chip_box": GiveOne(it.kind, n, null, rnd, got); break;
                 case "free_box":
                 case "ad_box":
                     for (int i = 0; i < n; i++)
@@ -51,22 +50,40 @@ namespace EarthDef
                         else { var c = Gear.NewChip(Mathf.Min(BoxMaxFor(false), g), null, rnd); got.Add(GotItem.Of(c)); }
                     }
                     break;
-                case "stamina": Meta.AddStamina((int)it.value); got.Add(GotItem.Res("energy", $"{L.T("r_stamina")} +{it.value:0}")); break;
+                case "stamina": GiveOne("stamina", it.value, null, rnd, got); break;
                 // 요청 사항_05: 강화 재료(부품) 상자 · 터렛 조각 상자 (다이아 · 하루 10번)
-                case "parts_box": S.parts += it.value; got.Add(GotItem.Res("parts", $"{L.T("r_parts")} +{it.value:0}")); break;
-                case "shard_box":
+                case "parts_box": GiveOne("parts", it.value, null, rnd, got); break;
+                case "shard_box": GiveOne("shards", it.value, null, rnd, got); break;
+                case "gold": GiveOne("gold_h", it.value, null, rnd, got); break;
+            }
+        }
+
+        /// <summary>보상 한 칸 주기 (상점 물건 · 원화 상품 묶음이 같이 씀). kind = gear_box · chip_box · gear_grade(arg 부위) · dia · stamina · parts · shards · gold_h(순찰 몇 시간치)</summary>
+        static void GiveOne(string kind, double v, string arg, System.Random rnd, List<GotItem> got)
+        {
+            int n = Mathf.Max(1, (int)v);
+            switch (kind)
+            {
+                case "gear_box": for (int i = 0; i < n; i++) { var g = Gear.NewGear(PityGrade(ref S.pityGear, rnd, true), null, rnd); got.Add(GotItem.Of(g)); } break;
+                case "chip_box": for (int i = 0; i < n; i++) { var c = Gear.NewChip(PityGrade(ref S.chipPity, rnd, false), null, rnd); got.Add(GotItem.Of(c)); } break;
+                case "gear_grade": { var g = Gear.NewGear(n, arg, rnd); got.Add(GotItem.Of(g)); break; }
+                case "dia": S.dia += v; got.Add(GotItem.Res("diamond", $"{L.T("dia")} +{Num.Comma(v)}")); break;
+                case "stamina": Meta.AddStamina((int)v); got.Add(GotItem.Res("energy", $"{L.T("r_stamina")} +{v:0}")); break;
+                case "parts": S.parts += v; got.Add(GotItem.Res("parts", $"{L.T("r_parts")} +{v:0}")); break;
+                case "shards":
                 {
                     var open = Tables.Turrets.FindAll(t => S.Unlocked(t));
                     var cnt = new Dictionary<string, int>();
-                    for (int i = 0; i < (int)it.value; i++) { var t = open[rnd.Next(open.Count)]; S.shards[S.TIdx(t.id)]++; cnt[t.id] = cnt.TryGetValue(t.id, out var k) ? k + 1 : 1; }
+                    for (int i = 0; i < (int)v; i++) { var t = open[rnd.Next(open.Count)]; S.shards[S.TIdx(t.id)]++; cnt[t.id] = cnt.TryGetValue(t.id, out var k) ? k + 1 : 1; }
                     foreach (var kv in cnt) got.Add(new GotItem { name = $"{Tables.TurretById[kv.Key].name} {L.T("r_shards")} +{kv.Value}", icon = "shard", turret = kv.Key });
                     break;
                 }
-                case "gold":
+                case "gold_h":
                 {
-                    double g = Math.Floor(it.value * S.PatrolGoldHour);     // 밸런스 2차: 순찰과 같은 식 (예전엔 스테이지 곱 성장이 빠져 후반에 아주 작았음)
+                    double g = Math.Floor(v * S.PatrolGoldHour);     // 밸런스 2차: 순찰과 같은 식 (예전엔 스테이지 곱 성장이 빠져 후반에 아주 작았음)
                     S.gold += g; got.Add(GotItem.Res("coin", $"{L.T("r_gold")} +{Num.F(g)}")); break;
                 }
+                default: Debug.LogError("모르는 보상: " + kind); break;
             }
         }
 
@@ -106,8 +123,90 @@ namespace EarthDef
         }
 
         // 월 1회 상품 (6차: 다이아 폭탄 패키지) — 세이브 칸을 새로 만들지 않고 iapOnce 에 "month:상품:연월"
-        static string MonthKey(ProductRow p) => "month:" + p.id + ":" + DateTimeOffset.FromUnixTimeSeconds(SaveData.Clock).ToLocalTime().ToString("yyyyMM");
-        public static bool MonthDone(ProductRow p) => p.kind == "monthly" && S.iapOnce.Contains(MonthKey(p));
+        static DateTime LocalNow => DateTimeOffset.FromUnixTimeSeconds(SaveData.Clock).ToLocalTime().DateTime;
+        static string MonthKey(ProductRow p) => "month:" + p.id + ":" + LocalNow.ToString("yyyyMM");
+        public static bool MonthDone(ProductRow p) => p.limit == "month" && S.iapOnce.Contains(MonthKey(p));
+
+        // 12-01 구매 제한 — 새 세이브 칸 없이 iapOnce 에: once:<id> · week:<id>:<연도주>:<횟수> (주 = 월요일부터) · month:<id>:<연월>
+        static string OnceKey(ProductRow p) => "once:" + p.id;
+        static string WeekPre(ProductRow p) => "week:" + p.id + ":";
+        static string WeekNow { get { var d = LocalNow; return System.Globalization.ISOWeek.GetYear(d).ToString("0000") + System.Globalization.ISOWeek.GetWeekOfYear(d).ToString("00") + ":"; } }
+        static string FindKey(string pre) { if (S != null) foreach (var k in S.iapOnce) if (k.StartsWith(pre, StringComparison.Ordinal)) return k; return null; }
+        /// <summary>이번 주에 산 횟수</summary>
+        public static int WeekCount(ProductRow p)
+        {
+            string pre = WeekPre(p) + WeekNow, k = FindKey(pre);
+            return k != null && int.TryParse(k.Substring(pre.Length), out var n) ? n : 0;
+        }
+        /// <summary>제한까지 다 샀는지 (광고 제거는 Iap.Owned)</summary>
+        public static bool SoldOut(ProductRow p) => p != null && p.limit switch
+        {
+            "once" => S.iapOnce.Contains(OnceKey(p)),
+            "week" => WeekCount(p) >= p.limitN,
+            "month" => MonthDone(p),
+            _ => false,
+        };
+        public static string SoldOutText(ProductRow p) => L.T(p.limit switch { "once" => "limit_once_done", "week" => "limit_week_done", _ => "month_done" });
+        /// <summary>샀다고 적기 — 결제가 이미 끝났으면(돈을 냈으면) 횟수가 넘어도 주고 적음</summary>
+        static void CountLimit(ProductRow p)
+        {
+            switch (p.limit)
+            {
+                case "once": if (!S.iapOnce.Contains(OnceKey(p))) S.iapOnce.Add(OnceKey(p)); break;
+                case "month": if (!S.iapOnce.Contains(MonthKey(p))) S.iapOnce.Add(MonthKey(p)); break;
+                case "week":
+                {
+                    int n = WeekCount(p) + 1; string pre = WeekPre(p);
+                    S.iapOnce.RemoveAll(k => k.StartsWith(pre, StringComparison.Ordinal));   // 지난 주 기록은 지움
+                    S.iapOnce.Add(pre + WeekNow + n); break;
+                }
+            }
+        }
+
+        // ---------- 12-01 기간 상품 (월간 다이아 패스 · 방위 특권 카드): pass:<id>:<끝나는 시각> · passday:<id>:<마지막으로 받은 날> ----------
+        static string PassPre(ProductRow p) => p.kind == "boost" ? BoostKey : "pass:" + p.id + ":";
+        public static long PassUntil(ProductRow p) { string pre = PassPre(p), k = FindKey(pre); return k != null && long.TryParse(k.Substring(pre.Length), out var t) ? t : 0; }
+        public static bool PassOn(ProductRow p) => SaveData.Clock < PassUntil(p);
+        public static int PassDaysLeft(ProductRow p) => (int)Math.Ceiling(Math.Max(0, PassUntil(p) - SaveData.Clock) / 86400.0);
+        /// <summary>남은 기간이 있으면 이어 붙임</summary>
+        static void ExtendPass(ProductRow p, int days)
+        {
+            long until = Math.Max(SaveData.Clock, PassUntil(p)) + (long)days * 86400; string pre = PassPre(p);
+            S.iapOnce.RemoveAll(k => k.StartsWith(pre, StringComparison.Ordinal)); S.iapOnce.Add(pre + until);
+        }
+        static int PassLastDay(ProductRow p) { string pre = "passday:" + p.id + ":", k = FindKey(pre); return k != null && int.TryParse(k.Substring(pre.Length), out var d) ? d : -1; }
+        /// <summary>오늘 몫이 남았는지. 산 날부터 30번째 날까지 딱 30번 (끝나는 시각이 든 날은 안 줌) · 기기 시계를 뒤로 돌려 또 받지 못하게 앞으로 간 날만</summary>
+        public static bool PassDue(ProductRow p) => p.daily.Count > 0 && SaveData.Today < SaveData.DayOf(PassUntil(p)) && SaveData.Today > PassLastDay(p);
+        /// <summary>매일 보상 받기 (로비에 올 때 자동 · 산 순간엔 only 로 그 상품만) → 받은 것 글자 ("다이아 +200, 조각 +5"), 없으면 null</summary>
+        public static string ClaimPasses(ProductRow only = null, List<GotItem> got = null, System.Random rnd = null)
+        {
+            rnd ??= new System.Random(Environment.TickCount); got ??= new List<GotItem>();
+            var sum = new List<(string kind, double v)>();
+            SaveData.BeginBatch();
+            try
+            {
+                foreach (var p in Tables.Products)
+                {
+                    if (only != null && p != only) continue;
+                    if (!PassDue(p)) continue;
+                    string pre = "passday:" + p.id + ":";
+                    S.iapOnce.RemoveAll(k => k.StartsWith(pre, StringComparison.Ordinal)); S.iapOnce.Add(pre + SaveData.Today);
+                    foreach (var r in p.daily)
+                    {
+                        GiveOne(r.kind, r.v, r.arg, rnd, got);
+                        int i = sum.FindIndex(x => x.kind == r.kind); if (i < 0) sum.Add((r.kind, r.v)); else sum[i] = (r.kind, sum[i].v + r.v);
+                    }
+                    S.Save();
+                }
+            }
+            finally { SaveData.EndBatch(); }
+            if (sum.Count == 0) return null;
+            var txt = new List<string>(); foreach (var (k, v) in sum) txt.Add($"{RewardName(k)} +{Num.Comma(v)}");
+            return string.Join(", ", txt);
+        }
+        static string RewardName(string kind) => kind == "dia" ? L.T("dia") : L.T("r_" + kind);
+        /// <summary>방금 원화 상품으로 받은 것 (획득 창)</summary>
+        public static readonly List<GotItem> LastGot = new();
 
         // ---------- 결제 [초안] ----------
         /// <summary>에디터 가짜 결제가 되는지 (폰은 Iap.CanSell — 라이선스 키 · 상품이 갖춰져야 켜짐)</summary>
@@ -127,31 +226,48 @@ namespace EarthDef
         /// <summary>에디터 가짜 결제 (예전 시험이 부름) — 실제 결제는 Iap.Buy → Grant</summary>
         public static int Purchase(ProductRow p) => IapReady ? Grant(p) : 0;
 
-        /// <summary>11-21 결제한 상품 주기 (Iap 가 서명 확인 뒤 부름 · 에디터 가짜 결제도). 받은 다이아 수 (광고 제거 · 부스터는 1, 이미 가진 광고 제거면 0)</summary>
+        /// <summary>11-21 결제한 상품 주기 (Iap 가 서명 확인 뒤 부름 · 에디터 가짜 결제도). 받은 다이아 수 (광고 제거 · 기간 상품은 1, 이미 가진 광고 제거면 0)
+        /// 12-01: 받은 것 하나하나는 LastGot · 묶음 보상 Rewards · 구매 제한 Limit · 기간 상품은 오늘 몫까지 바로 줌</summary>
         public static int Grant(ProductRow p, bool restore = false)
         {
-            if (p.kind == "boost")
-            {   // 남은 기간이 있으면 이어 붙임
-                long until = Math.Max(SaveData.Clock, GoldBoostUntil) + (long)Tables.Ci("Gold_Boost_Days", 30) * 86400;
-                S.iapOnce.RemoveAll(k => k.StartsWith(BoostKey)); S.iapOnce.Add(BoostKey + until);
-                Audio.Play(Audio.Sfx.Coin); S.Save(); return 1;
-            }
-            if (p.kind == "noads")
+            LastGot.Clear();
+            var rnd = new System.Random(Environment.TickCount);
+            int n;
+            SaveData.BeginBatch();
+            try
             {
-                if (NoAds) return 0;
-                S.iapOnce.Add("noads"); Audio.Play(Audio.Sfx.Coin); S.Save(); return 1;
+                switch (p.kind)
+                {
+                    case "noads":
+                        if (NoAds) return 0;
+                        S.iapOnce.Add("noads"); n = 1;
+                        LastGot.Add(GotItem.Res("ad", p.name));
+                        if (!restore) GiveAll(p, rnd);   // 다시 설치해 되살릴 땐 다이아를 또 주지 않음
+                        break;
+                    case "boost":
+                    case "pass":
+                        ExtendPass(p, p.kind == "boost" ? Tables.Ci("Gold_Boost_Days", 30) : p.limitN); n = 1;
+                        GiveAll(p, rnd);
+                        ClaimPasses(p, LastGot, rnd);
+                        break;
+                    case "dia":
+                        n = p.dia * (FirstDouble(p) ? 2 : 1);
+                        if (FirstDouble(p)) S.iapOnce.Add("first2x:" + p.id);
+                        S.dia += n; LastGot.Add(GotItem.Res("diamond", $"{L.T("dia")} +{Num.Comma(n)}"));
+                        break;
+                    default:    // pack · monthly
+                        n = Mathf.Max(1, p.dia);
+                        CountLimit(p);
+                        GiveAll(p, rnd);
+                        break;
+                }
+                S.Save();
             }
-            if (p.kind == "monthly")
-            {   // 한 달 한 번 — 결제가 이미 끝났으면(돈을 냈으면) 횟수가 넘어도 줌
-                if (!S.iapOnce.Contains(MonthKey(p))) S.iapOnce.Add(MonthKey(p));
-            }
-            int n = p.dia * (FirstDouble(p) ? 2 : 1);
-            if (FirstDouble(p)) S.iapOnce.Add("first2x:" + p.id);
-            S.dia += n;
+            finally { SaveData.EndBatch(); }
             Audio.Play(Audio.Sfx.Coin);
-            S.Save();
             return n;
         }
+        static void GiveAll(ProductRow p, System.Random rnd) { foreach (var r in p.rewards) GiveOne(r.kind, r.v, r.arg, rnd, LastGot); }
 
         // ---------- 기지 외형 ----------
         public static FrameRow Frame => Tables.Frame(S.frame);

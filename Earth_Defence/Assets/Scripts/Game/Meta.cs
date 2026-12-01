@@ -59,7 +59,8 @@ namespace EarthDef
         // ---------- 스태미나 (기획서 2장: 전투마다 씀 · 시간으로 참) ----------
         public static bool StaminaOn => Tables.Ci("Stamina_On", 1) == 1;
         /// <summary>11-16 저녁 사용자 "시작 30, 스테이지를 깰 때마다 +1, 최대 80"</summary>
-        public static int StaminaMax => Mathf.Min(Tables.Ci("Stamina_Cap", 80), Tables.Ci("Stamina_Base", 30) + Tables.Ci("Stamina_Per_Stage", 1) * (S != null ? S.best : 0));
+        public static int StaminaMax => Mathf.Min(Tables.Ci("Stamina_Cap", 80), Tables.Ci("Stamina_Base", 30) + Tables.Ci("Stamina_Per_Stage", 1) * (S != null ? S.best : 0))
+            + (S != null && Store.GoldBoostOn ? Tables.Ci("Boost_Stamina", 20) : 0);   // 12-01 방위 특권 카드 (상한 위로도 더함)
         static long RegenSec => Math.Max(1, (long)Tables.C("Stamina_Regen_Sec", 360));
         /// <summary>지금 스태미나 (흐른 시간만큼 채워서 돌려줌 · 최대 넘게 받은 것은 그대로 둠)</summary>
         public static int Stamina

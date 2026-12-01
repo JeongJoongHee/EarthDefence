@@ -37,7 +37,7 @@ namespace EarthDef.EditorTools
             var boost = Tables.Products.Find(p => p.kind == "boost");
             Check(dia1 != null && noads != null && month != null && boost != null && Tables.Products.TrueForAll(p => !string.IsNullOrEmpty(p.productId)),
                   $"상품 {Tables.Products.Count}개 모두 Play Console 상품 ID 있음");
-            S.iapOnce.RemoveAll(k => k.StartsWith("first2x:") || k.StartsWith("month:") || k.StartsWith("goldboost:"));
+            S.iapOnce.RemoveAll(k => k.StartsWith("first2x:") || k.StartsWith("month:") || k.StartsWith("goldboost:") || k.StartsWith("passday:"));
             double d0 = S.dia; int got1 = -1, got2 = -1;
             Iap.Buy(dia1, n => got1 = n);
             Iap.Buy(dia1, n => got2 = n);
@@ -49,7 +49,7 @@ namespace EarthDef.EditorTools
             Check(adCalled, "광고 제거를 사면 광고 없이 바로 보상");
             S.iapOnce.Remove("noads");
             double dm = S.dia; int gm = -1, gm2 = -1;
-            Iap.Buy(month, n => gm = n); Iap.Buy(month, n => gm2 = n);
+            Iap.Buy(month, n => gm = n); Iap.Buy(month, n => gm2 = n); Popup.CloseAll();
             Check(gm == month.dia && gm2 == -1 && Store.MonthDone(month) && S.dia == dm + month.dia, "월 1회 패키지: 이번 달 한 번만");
             int gb = -1; Iap.Buy(boost, n => gb = n);
             Check(gb == 1 && Store.GoldBoostOn && Store.GoldBoostDaysLeft == Tables.Ci("Gold_Boost_Days", 30), $"골드 부스터 {Store.GoldBoostDaysLeft}일");
@@ -58,7 +58,7 @@ namespace EarthDef.EditorTools
             Popup.CloseAll(); Lobby.NoIntro = true; Game.ToLobby(); yield return Wait(0.2f);
             ShopTab.sub = 0; Game.Lobby.SetTab(5); yield return Wait(0.4f);
             var buy = GameObject.Find("P_" + dia1.id + "/Buy");
-            Check(buy && UIKit.LabelOf(buy.GetComponent<Button>()).text == Iap.PriceText(dia1) && Iap.PriceText(dia1) == "1,200원", $"단추 가격 글자 = 스토어 가격 → 없으면 표 원화 ({Iap.PriceText(dia1)})");
+            Check(buy && UIKit.LabelOf(buy.GetComponent<Button>()).text == Iap.PriceText(dia1) && Iap.PriceText(dia1) == "1,500원", $"단추 가격 글자 = 스토어 가격 → 없으면 표 원화 ({Iap.PriceText(dia1)})");
             Capture("cl_01_shop_editor");
             Iap.SimulateNoStore = true;
             Game.Lobby.SetTab(5); yield return Wait(0.3f);

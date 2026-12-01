@@ -1,5 +1,14 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-01 오후 — 인앱 상품 1단계 적용)
+- 요청 = "인앱 상품 적용해줘" = `인앱_상품_기획서.html` (Antigravity v1.1) 1단계: 원화 15종 + 외형 다이아 가격표. 보고 = **`인앱_상품_적용_결과.html`** (키 earthdef-iap1-1201, 캡처 `캡쳐본 모음/인앱_상품/`, Play Console 15종 [복사] 표 포함) — 확인 칸 7개(ip-look · ip-cosstat · ip-free · ip-cloud · ip-miss · ip-icon · ip-balance). `남은_작업.html` C-5 상품 표도 15개로 고침.
+- 표 = `tools/iap1_tables.py` (Shop.xlsx Product 시트 주인 — 새 칸 Group · Icon · Limit · Rewards · Daily_Rewards · Desc / Skin · Frame · Look 가격 / Config Boost_Patrol_Mul · Boost_Patrol_Hours · Boost_Stamina / String 17) → `TableConverter.RunBatch`. 보고서 = `tools/report_iap1.py <캡처 폴더> "<시험>"`.
+- 코드: Tables.ProductRow(rewards · daily · limit) · Store(GiveOne · SoldOut · WeekCount · PassUntil/PassDue/ClaimPasses · LastGot · Grant) · SaveData.PatrolMaxSec/PatrolGold(방위 특권은 켜져 있던 만큼 2배) · Meta.StaminaMax · Lobby.Intro(출석 뒤 패스 자동 받기) · ShopTab.ProductCard. 구매 기록 = iapOnce "once: · week: · month: · pass: · passday: · goldboost:" (세이브 판 그대로).
+- 해석(보고 첫머리): 30일 상품 = 산 날 포함 딱 30번, 접속 안 한 날은 사라짐 · 주 = 월요일 · 순찰 2배는 골드 주머니에 안 걸림 · 광고 제거 되살리기 땐 다이아 안 줌 · 터렛 조각 든 상품에도 [확률]. 안 넣음: 2단계 · 코스튬/탈것 능력치 · 무료 체험(노란 우비 · 무당벌레).
+- 폰 결제는 아직 꺼짐(라이선스 키 없음) — 실제 결제 시험 못 함. 추천 = 클라우드 저장(C-4) 먼저, 그다음 결제(C-5).
+- 시험: 새 `PlayTest.RunIap`(Editor/PlayTestIap.cs) 44 · 기본 137 · 3차 107 · Closed 24 · R10 33 · Open 30 · 7차 24 · 리밸런싱 49 = 448줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 인앱_상품_적용_결과.html` ② 라이선스 키가 오면 IapTools.SetKeyFromFileBatch → 시험 결제 ③ 밸런스 메모 순서.
+
 ## ▶ 재개 메모 [Claude] (밸런스 합격 반복 — 12-01 9차 반영 = 7개 중 6개 통과(St.4 섞어 한 판 모자람) · 10차 명세 기다림, 10차 뒤엔 Claude 가 직접)
 - **사용자 지시(12-01)**: 4차 ~ 10차 명세가 들어올 때마다 묻지 말고 반영 → 시험 → 재측정 → 불합격이면 다음 차 Gemini 요청서 → 다음 명세 감시. **10차까지 재고도 불합격이 남으면 그때까지 자료로 Claude 가 값을 직접 바꿔 합격까지 마무리**(기준은 안 낮춤 · 바꾼 값 표로 · 새 씨앗으로 재현 확인). 합격하면 스토리 46편. **합격 전 AAB 굽지 말 것.** 감시는 세션이 끝나면 꺼짐 → 재개 때 다시 켜기.
 - **9차**: 명세 전부 넣음(표 R9 · 추천 St.9 missile · St.10 bolt · `Lobby.EnemyTile` 약점 표시 = 스테이지 약점). 6/7 — 섞어 St.4 만 8/18. 72판 합: St.10 65%(풀림) · St.4 57% · St.9 54%(그대로) · St.1 카운터 89% · 섞어 64%. 진단: Stage 4 · 9 `Hp_Mul` x0.9 가 섞어 12~14 · 9~14. 측정 도구 `set=Stage.4.hp:0.9 · Enemy.<id>.hp/armor/speed/atk · Turret.<id>.cd`(RwOver). 시험 619줄. 보고 = `밸런스_9차_보정_반영_결과.html` · 전달 = `요청 사항/밸런스_10차_보정_Gemini_요청서.md`.

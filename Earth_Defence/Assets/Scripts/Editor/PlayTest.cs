@@ -70,6 +70,8 @@ namespace EarthDef.EditorTools
         public static void RunArt() => Start("art");
         /// <summary>11-21 스토어 스크린샷 촬영 (Editor/PlayTestStore.cs → tools/store_graphics.py)</summary>
         public static void RunStore() => Start("store");
+        /// <summary>12-01 인앱 상품 1단계 — 15종 · 제한 · 기간 상품 · 외형 가격 (Editor/PlayTestIap.cs)</summary>
+        public static void RunIap() => Start("iap");
 
         static void Start(string mode)
         {
@@ -113,7 +115,7 @@ namespace EarthDef.EditorTools
             float timeout = Time.realtimeSinceStartup + (mode == "bal" ? 7000f : 420f);
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && mode != "art" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
-            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
+            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
             while (running && Time.realtimeSinceStartup < timeout) yield return null;
             if (running) { errors++; Log("FAIL 시간 초과"); StopCoroutine(main); }
             Log($"DONE errors={errors}");
@@ -130,7 +132,7 @@ namespace EarthDef.EditorTools
             Directory.CreateDirectory(OutDir);
             SetupCapture();
             yield return Wait(0.5f);
-            Check(Tables.Frames.Count == 7 && Tables.Skins.Count == 17 && Tables.Products.FindAll(x => x.kind == "dia").Count == 5 && Tables.ShopItems.Count >= 8, $"3차 표: 외형 {Tables.Frames.Count} · 스킨 {Tables.Skins.Count} · 상품 {Tables.Products.Count} · 상점 {Tables.ShopItems.Count}");
+            Check(Tables.Frames.Count == 7 && Tables.Skins.Count == 17 && Tables.Products.FindAll(x => x.kind == "dia").Count == 6 && Tables.Products.Count == 15 && Tables.ShopItems.Count >= 8, $"3차 표: 외형 {Tables.Frames.Count} · 스킨 {Tables.Skins.Count} · 상품 {Tables.Products.Count} · 상점 {Tables.ShopItems.Count}");
             double rsum = 0; foreach (var (_, r) in Tables.BoxRates) rsum += r;
             Check(System.Math.Abs(rsum - 100) < 0.01, $"상자 확률 합 {rsum}%");
             Check(Art.HueMat != null && Art.HueMat.HasProperty("_Hue") && Art.HueMat.HasProperty("_RendererColor"), "스킨 색 돌리기 셰이더 (EarthDef/SpriteHue)");
@@ -290,7 +292,7 @@ namespace EarthDef.EditorTools
                     Game.ToLobby(); yield return null; Popup.CloseAll();
                     ShopTab.sub = 0; Game.Lobby.SetTab(5); yield return Wait(0.3f);
                     Store.Purchase(boost); Game.Lobby.SetTab(5); yield return Wait(0.3f);
-                    Check(GameObject.Find("P_p_boost") != null, "상점 다이아 패널에 골드 부스터");
+                    Check(GameObject.Find("P_p_boost") != null, "상점 다이아 패널에 방위 특권 카드(예전 골드 부스터)");
                     Capture("92_shop_boost");
                     S.iapOnce.RemoveAll(k => k.StartsWith("goldboost:"));
                     Game.Lobby.SetTab(0);
@@ -474,7 +476,7 @@ namespace EarthDef.EditorTools
                 // 6) 월 1회 다이아 폭탄 패키지
                 var mp = Tables.Products.Find(x => x.kind == "monthly"); double dm = S.dia;
                 int m1 = mp != null ? Store.Purchase(mp) : 0, m2 = mp != null ? Store.Purchase(mp) : -1;
-                Check(mp != null && mp.krw == 9900 && m1 == 10000 && Store.MonthDone(mp) && S.dia == dm + m1 + m2, $"월 1회 패키지: {m1} → 같은 달 표시 {Store.MonthDone(mp)} (11-21 규칙: 결제 창 전에 막고, 이미 낸 결제는 그대로 줌)");
+                Check(mp != null && mp.krw == 25000 && m1 == 6500 && Store.MonthDone(mp) && S.dia == dm + m1 + m2, $"월 1회 패키지: {m1} → 같은 달 표시 {Store.MonthDone(mp)} (11-21 규칙: 결제 창 전에 막고, 이미 낸 결제는 그대로 줌)");
                 // 7) 상자: 전설까지 · 55번 천장
                 {
                     var rnd = new System.Random(9); int top = 0;
