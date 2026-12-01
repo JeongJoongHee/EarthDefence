@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-01 마무리 — 내일 이어서)
+- **상태**: 하다 만 작업 없음 · 974b4ec 까지 push 끝(이 메모 커밋만 남음, push 는 사용자) · Earth_Defence · tools 작업본 깨끗. 오늘 커밋 = 인앱 1차 · 2차 · 밸런스 10 · 11차 · 스토리 67편 · 운석 개편 · 외형/탈것 능력치.
+- **사용자 확인 대기 (마무리 때 모두 비어 있음)**: `인앱_상품_적용_결과_2.html` 4칸 · `운석_능력치_스토리_결과.html` 6칸 · `외형_탈것_능력치_기획서.html` 4칸.
+- **안 한 것**: 폰 실기기 확인 · 능력치를 입은 상태의 승률 · 과금 성장 속도 다시 재기 · 21 스테이지부터 측정 · 새 AAB (지난 AAB 는 2번 1.0.2, 오늘 변경은 안 들어감 — 구울지는 사용자가 정함).
+- **재개 첫 순서**: ① `git status -sb` 와 다른 세션 확인 ② 위 세 문서를 `PYTHONUTF8=1 python tools/todo_checks.py <문서>` 로 읽어 반영 (비어 있으면 "세 문서 보셨나요?" 하고 물음) ③ 추천 = 직접 플레이 의견 → 밸런스 손보기 → 새 AAB 여부 결정 ④ 클라우드 저장(C-4, 사용자 Play 게임즈 설정) → 결제(C-5).
+- 커밋 안 된 것(제 것 아님): CLAUDE.md 협업 규칙 · [Antigravity] 메모 · GEMINI.md · 옮겨진 옛 보고서 등 Antigravity · 사용자 파일.
+
 ## ▶ 재개 메모 [Claude] (2026-12-01 저녁 — 인앱 2차(의견 7개) 옮김 · 외형/탈것 능력치 대조)
 - 요청 = "외형 탈것 능력치 기획서 적용" (다른 세션 bin-2b 가 4c2d4a8 에서 이미 넣음 → 표 44줄을 명세와 대조 = 모두 같음, 다시 안 함) + "인앱 2차도 이어서 옮겨줘" (앞 세션이 시험 뒤 멈춘 것을 지금 HEAD 위에 합침). 보고 = **`인앱_상품_적용_결과_2.html`** (키 earthdef-iap2-1201, 캡처 `캡쳐본 모음/인앱_상품_2/`) — 확인 칸 4개(i2-tabs · i2-icon · i2-free · i2-cloud).
 - 바뀐 것: 상점 4칸(ShopTab.sub 0 패키지 · 1 장비 · 2 재화 · 3 다이아) · 무료 외형 Look 표 Free 칸(rain attend:7 · ladybug stage:10, 다이아로 안 팖 · 영구) = Store.ClaimFreeLook/FreeText · Lobby.Intro → ShowFreeLook([착용]/[나중에]) · 조각 아이콘 초록 퍼즐(`tools/shard_icon.py`, earth_export.py icon 을 다시 돌리면 덮임). 표 = `tools/iap1_tables.py`(FREE · STRINGS) · 보고서 `tools/report_iap2.py`.
