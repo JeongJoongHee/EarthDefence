@@ -1,7 +1,7 @@
-﻿Id,Name,Desc,Price_Dia,Stat1,Val1,Stat2,Val2,Enabled,,"메모: 착용 중인 코스튬 · 탈것의 Stat1/Val1 · Stat2/Val2 가 능력치로 더해짐 (비우면 없음 = ""능력치 없음""). 키 = atk · atk_pct · hp · base_atk · base_hp · shield_pct · reduce · crit · crit_dmg · cd (장비와 같음). Price_Dia = 다이아 가격 (tools/iap1_tables.py) · 능력치 = tools/look_stats_tables.py"
+﻿Id,Name,Desc,Price_Dia,Stat1,Val1,Stat2,Val2,Enabled,Free,"메모: 착용 중인 코스튬 · 탈것의 Stat1/Val1 · Stat2/Val2 가 능력치로 더해짐 (비우면 없음 = ""능력치 없음""). 키 = atk · atk_pct · hp · base_atk · base_hp · shield_pct · reduce · crit · crit_dmg · cd (장비와 같음). Price_Dia = 다이아 가격 (tools/iap1_tables.py) · 능력치 = tools/look_stats_tables.py"
 basic,우주 대원,,0,,,,,1,,
 wizard,별빛 마법사,,3200,base_atk,9,crit_dmg,32,0,,
-rain,노란 우비,,900,base_atk,4,reduce,5,1,,
+rain,노란 우비,,900,base_atk,4,reduce,5,1,attend:7,
 gnome,숲 요정,,1800,cd,3,base_hp,5,0,,
 pirate,해적 선장,,1800,base_atk,6,crit,4.5,0,,
 lion,사자 잠옷,,1800,base_atk,7,crit_dmg,18,1,,

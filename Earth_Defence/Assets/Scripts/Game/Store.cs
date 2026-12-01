@@ -294,10 +294,28 @@ namespace EarthDef
         public static bool Wearing(LookRow r, bool mount) => (mount ? S.mount : S.costume) == r.id;
         public static bool BuyLook(LookRow r, bool mount)
         {
-            if (Owns(r, mount) || !Pay(r.price)) return false;
+            if (Owns(r, mount) || r.free != "" || !Pay(r.price)) return false;
             (mount ? S.mounts : S.costumes).Add(r.id);
             WearLook(r, mount);
             Audio.Play(Audio.Sfx.Merge); return true;
+        }
+        // ---------- 12-01 무료 외형 (노란 우비 = 출석 7번 · 무당벌레 = 스테이지 10) ----------
+        static int FreeNow(LookRow r) => r.free == "attend" ? S.attendN : r.free == "stage" ? S.best : 0;
+        /// <summary>"출석 7번에 받아요 (3/7)"</summary>
+        public static string FreeText(LookRow r) => L.F("free_" + r.free, r.freeN, Mathf.Min(FreeNow(r), r.freeN));
+        /// <summary>조건을 채운 무료 외형 하나를 주고 돌려줌 (로비에 올 때 · 없으면 null). 착용은 사용자가</summary>
+        public static LookRow ClaimFreeLook(out bool mount)
+        {
+            mount = false;
+            for (int k = 0; k < 2; k++)
+                foreach (var r in k == 1 ? Tables.Mounts : Tables.Costumes)
+                {
+                    if (r.free == "" || !r.enabled || r.freeN <= 0 || Owns(r, k == 1) || FreeNow(r) < r.freeN) continue;
+                    mount = k == 1;
+                    (mount ? S.mounts : S.costumes).Add(r.id); S.Save();
+                    return r;
+                }
+            return null;
         }
         public static void WearLook(LookRow r, bool mount)
         {

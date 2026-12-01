@@ -108,6 +108,8 @@ namespace EarthDef
         public bool enabled = true;
         /// <summary>11-29 탈것 이동 효과 방식 (Mount 시트 Move_Fx: quad · short_quad · bug · jet · star · broom · boat · swim · steam — 비우면 예전 그대로)</summary>
         public string moveFx;
+        /// <summary>12-01 무료로 받는 외형 (Look 표 Free 칸 "attend:7" = 출석 7번 · "stage:10" = 스테이지 10 클리어 — 비우면 다이아로 삼). 무료인 것은 팔지 않음</summary>
+        public string free = ""; public int freeN;
         public bool HasStat => (!string.IsNullOrEmpty(stat1) && val1 != 0) || (!string.IsNullOrEmpty(stat2) && val2 != 0);
     }
     public class ShopItemRow { public string id, name, kind, desc; public int costDia, perDay; public double value; }
@@ -281,11 +283,15 @@ namespace EarthDef
             foreach (var l in Story.Values) l.Sort((a, b) => a.seq.CompareTo(b.seq));
             foreach (var (sheet, list) in new[] { ("Costume", Costumes), ("Mount", Mounts) })
                 foreach (var r in Read(sheet, true))
+                {
+                    var fr = r.S("Free").Split(':');
                     list.Add(new LookRow
                     {
+                        free = fr.Length == 2 ? fr[0].Trim() : "", freeN = fr.Length == 2 && int.TryParse(fr[1], out var fn) ? fn : 0,
                         id = r.S("Id"), name = r.S("Name"), desc = r.S("Desc"), price = r.I("Price_Dia"), stat1 = r.S("Stat1"), val1 = r.D("Val1"), stat2 = r.S("Stat2"), val2 = r.D("Val2"),
                         bob = r.I("Bob") == 1, lift = r.F("Lift"), scale = r.F("Scale") > 0 ? r.F("Scale") : 1f, enabled = r.S("Enabled") != "0", moveFx = r.S("Move_Fx"),
                     });
+                }
             foreach (var r in Read("Lobby_Talk", true)) if (!string.IsNullOrEmpty(r.S("Text"))) LobbyTalk.Add(new TalkRow { id = r.S("Id"), text = r.S("Text"), weight = Mathf.Max(1, r.I("Weight")) });
         }
 

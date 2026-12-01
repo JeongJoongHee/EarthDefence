@@ -54,7 +54,7 @@ namespace EarthDef.EditorTools
             foreach (var f in Tables.OpenFrames) fo += f.price;
             foreach (var c in Tables.OpenLooks(false)) co += c.price;
             foreach (var m in Tables.OpenLooks(true)) mo += m.price;
-            Check(so == 16200 && fo == 7500 && co == 14000 && mo == 20000, $"외형 가격(열린 것): 스킨 {so} · 돔 {fo} · 코스튬 {co} · 탈것 {mo} (합 57,700)");
+            Check(so == 16200 && fo == 7500 && co == 14000 && mo == 20000 && Tables.Costume("rain").free == "attend" && Tables.Costume("rain").freeN == 7 && Tables.Mount("ladybug").free == "stage" && Tables.Mount("ladybug").freeN == 10, $"외형 가격(열린 것): 스킨 {so} · 돔 {fo} · 코스튬 {co} · 탈것 {mo} (합 57,700)");
             S.best = 20;
 
             // ---------- 2) 일반 다이아 ----------
@@ -187,17 +187,38 @@ namespace EarthDef.EditorTools
                 Lobby.NoIntro = true; Popup.CloseAll();
             }
 
+            // ---------- 9b) 무료 외형 (12-01 의견): 노란 우비 = 출석 7번 · 무당벌레 = 스테이지 10 ----------
+            {
+                var rain = Tables.Costume("rain"); var bug = Tables.Mount("ladybug");
+                S.costumes.Remove("rain"); S.mounts.Remove("ladybug"); S.costume = "basic"; S.mount = "none"; S.attendN = 3; S.best = 9; S.dia += 10000; double d0 = S.dia;
+                Check(!Store.BuyLook(rain, false) && !Store.BuyLook(bug, true) && S.dia == d0 && Store.ClaimFreeLook(out _) == null, "무료 외형은 다이아로 못 삼 · 조건 전엔 안 줌");
+                Popup.CloseAll(); Looks.sub = 2; Game.ToLobby(); Game.Lobby.SetTab(6); yield return Wait(0.4f); NoToast();
+                var ft = GameObject.Find("C_rain/FreeText");
+                Check(ft != null && ft.GetComponent<Text>().text.Contains("3/7") && GameObject.Find("C_rain/Buy") == null && GameObject.Find("C_duck/Buy") != null, "코스튬 목록: 노란 우비는 값 대신 조건 (" + (ft ? ft.GetComponent<Text>().text : "없음") + ")");
+                Capture("iap_11_free_costume");
+                S.attendN = 6; S.attendLast = -1; S.best = 10; foreach (var t in Tables.Turrets) Meta.Seen("t:" + t.id);
+                Lobby.lastTab = 0; Lobby.NoIntro = false; Game.ToLobby(); yield return Wait(0.8f);      // 출석 7번째를 받으며 바로
+                Check(S.attendN == 7 && S.HasCostume("rain") && S.costume == "basic" && GameObject.Find("FreeWear") != null, "출석 7번째: 노란 우비 창 (아직 안 입음)");
+                Capture("iap_12_free_rain");
+                GameObject.Find("FreeLater").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.8f);
+                Check(S.HasMount("ladybug") && S.costume == "basic" && GameObject.Find("FreeWear") != null, "닫으면 이어서 무당벌레 창 (스테이지 10)"); NoToast();
+                Capture("iap_13_free_ladybug");
+                GameObject.Find("FreeWear").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.6f);
+                Check(S.mount == "ladybug" && Store.ClaimFreeLook(out _) == null, "[착용] 누르면 바로 탐 · 두 번 안 줌");
+                Lobby.NoIntro = true; Popup.CloseAll(); S.mount = "none"; S.best = 20;
+            }
+
             // ---------- 10) 상점 화면 ----------
             {
                 S.iapOnce.Clear(); Popup.CloseAll(); Game.ToLobby(); yield return Wait(0.2f);
                 ShopTab.sub = 0; Game.Lobby.SetTab(5); yield return Wait(0.4f);
-                foreach (var p in Tables.Products) if (GameObject.Find("P_" + p.id + "/Buy") == null) bad.Add(p.id);
-                Check(bad.Count == 0, "상점 다이아 칸에 15종 모두 · 구매 단추 " + string.Join(", ", bad)); bad.Clear();
-                foreach (var p in Tables.Products) if (p.HasRandom != (GameObject.Find("P_" + p.id + "/Rates") != null)) bad.Add(p.id);
+                foreach (var p in Tables.Products) if ((GameObject.Find("P_" + p.id + "/Buy") != null) != (p.group != "dia")) bad.Add(p.id);
+                Check(bad.Count == 0, "상점 패키지 칸에 9종 " + string.Join(", ", bad)); bad.Clear();
+                foreach (var p in Tables.Products) if (p.group != "dia" && p.HasRandom != (GameObject.Find("P_" + p.id + "/Rates") != null)) bad.Add(p.id);
                 Check(bad.Count == 0, "무작위(상자 · 조각)가 든 상품마다 [확률] 단추 " + string.Join(", ", bad)); bad.Clear();
                 var font = UnityEngine.Object.FindAnyObjectByType<Text>()?.font; var miss = new HashSet<char>();
                 foreach (var p in Tables.Products)
-                    foreach (var t in GameObject.Find("P_" + p.id).GetComponentsInChildren<Text>())
+                    if (p.group != "dia") foreach (var t in GameObject.Find("P_" + p.id).GetComponentsInChildren<Text>())
                     {
                         if (t.alignment == TextAnchor.MiddleLeft && t.text.Length > 3 && t.preferredWidth > t.rectTransform.rect.width + 1) bad.Add($"{p.id} [{t.text}] {t.preferredWidth:0}/{t.rectTransform.rect.width:0}");
                         foreach (char ch in t.text) if (ch > ' ' && font != null && !font.HasCharacter(ch)) miss.Add(ch);
@@ -206,8 +227,12 @@ namespace EarthDef.EditorTools
                 var list = (RectTransform)GameObject.Find("P_p_welcome").transform.parent;
                 NoToast(); Capture("iap_01_shop_top");
                 list.anchoredPosition = new Vector2(0, 1100); yield return Wait(0.2f); Capture("iap_02_shop_mid");
-                list.anchoredPosition = new Vector2(0, 1900); yield return Wait(0.4f); Capture("iap_03_shop_dia");
-                list.anchoredPosition = Vector2.zero;
+                GameObject.Find("ShopSub3").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
+                foreach (var p in Tables.Products) if ((GameObject.Find("P_" + p.id + "/Buy") != null) != (p.group == "dia")) bad.Add(p.id);
+                Check(bad.Count == 0 && GameObject.Find("ShopSub4") == null, "상점 다이아 칸에 일반 다이아 6종만 " + string.Join(", ", bad)); bad.Clear();
+                Capture("iap_03_shop_dia");
+                GameObject.Find("ShopSub2").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f); Capture("iap_03b_shop_res");
+                GameObject.Find("ShopSub0").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
                 foreach (var id in new[] { "earth_pack_welcome", "earth_noads", "earth_pass_dia", "earth_gold_boost", "earth_week_shard", "earth_week_box", "earth_week_box", "earth_dia_month" }) { Buy(P(id)); Popup.CloseAll(); }
                 Game.Lobby.Refresh(); NoToast(); yield return Wait(0.3f);
                 string L1(string id) => UIKit.LabelOf(GameObject.Find("P_" + id + "/Buy").GetComponent<Button>()).text;

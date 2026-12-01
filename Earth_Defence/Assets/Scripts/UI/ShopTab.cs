@@ -69,7 +69,7 @@ namespace EarthDef
             {
                 int k = i;
                 var b = UIKit.Btn(panel.transform, i == sub ? "btn_orange" : "btn_cream", L.T(SubKeys[i]), 34, () => { if (sub == k) return; sub = k; scrollY = 0; SetSub(); }, "ShopSub" + i);
-                ((RectTransform)b.transform).TL(22 + i * 336, 20, 320, 96);
+                ((RectTransform)b.transform).TL(20 + i * 248, 20, 236, 96);
                 subBtns.Add(b);
             }
             var area = UIKit.Rect(panel.transform, "Area"); area.Fill(8, 12, 8, 128);
@@ -77,9 +77,9 @@ namespace EarthDef
             Refresh();
         }
 
-        /// <summary>6차: 0 = 다이아 · 1 = 장비(상자) · 2 = 재화(스태미나 · 골드 · 강화 재료 · 터렛 조각)</summary>
+        /// <summary>12-01 의견 "패키지, 장비, 재화, 다이아 4개로": 0 = 패키지(추천 · 패스 · 주간 · 월간) · 1 = 장비(상자) · 2 = 재화(스태미나 · 골드 · 강화 재료 · 터렛 조각) · 3 = 일반 다이아</summary>
         public static int sub;
-        public static readonly string[] SubKeys = { "shop_tab_dia", "shop_tab_gear", "shop_tab_res" };
+        public static readonly string[] SubKeys = { "shop_tab_pack", "shop_tab_gear", "shop_tab_res", "shop_tab_dia" };
         readonly List<Button> subBtns = new();
         public static int SubOf(ShopItemRow it) => it.kind is "free_box" or "ad_box" or "gear_box" or "chip_box" ? 1 : 2;
         void SetSub()
@@ -102,7 +102,8 @@ namespace EarthDef
             float keep = list.anchoredPosition.y;
             for (int c = list.childCount - 1; c >= 0; c--) Destroy(list.GetChild(c).gameObject);
             float y = 14;
-            if (sub == 0) y = DiaPanel(y);
+            if (sub == 0) y = PackPanel(y);
+            else if (sub == 3) y = DiaPanel(y);
             else if (sub == 1)
             {   // ---- 상자 (장비 · 회로)
                 Head(ref y, L.T("shop_box"));
@@ -120,15 +121,20 @@ namespace EarthDef
             list.anchoredPosition = new Vector2(0, keep);
         }
 
-        /// <summary>12-01 인앱 상품 1단계: 추천 · 패스 → 주간 · 월간 패키지 → 일반 다이아 (3칸씩)</summary>
-        float DiaPanel(float y)
+        void IapNote(float y) => UIKit.Label(list, Iap.Note, 22, Art.Soft, TextAnchor.MiddleRight, false).rectTransform.TL(380, y - 72, 620, 40);
+        /// <summary>12-01 패키지 칸: 추천 · 패스 → 주간 · 월간 패키지</summary>
+        float PackPanel(float y)
         {
-            Head(ref y, L.T("shop_pick"));
-            var note = UIKit.Label(list, Iap.Note, 22, Art.Soft, TextAnchor.MiddleRight, false); note.rectTransform.TL(380, y - 72, 620, 40);
+            Head(ref y, L.T("shop_pick")); IapNote(y);
             foreach (var p in Tables.Products) if (p.group == "pick") y = ProductCard(p, y);
             y += 16; Head(ref y, L.T("shop_pack"));
             foreach (var p in Tables.Products) if (p.group == "pack") y = ProductCard(p, y);
-            y += 16; Head(ref y, L.T("shop_dia"));
+            return y;
+        }
+        /// <summary>일반 다이아 (3칸씩)</summary>
+        float DiaPanel(float y)
+        {
+            Head(ref y, L.T("shop_dia")); IapNote(y);
             int idx = 0;
             foreach (var p in Tables.Products)
             {
@@ -539,7 +545,12 @@ namespace EarthDef
             var d = UIKit.Label(card.transform, line, 26, Art.Soft, TextAnchor.UpperLeft, false);
             d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(270, 76, 440, 80);
             Button btn;
-            if (!has)
+            if (!has && r.free != "")
+            {   // 12-01 무료 외형: 파는 대신 받는 조건
+                btn = UIKit.Btn(card.transform, "btn_gray", L.T("free_tag"), 32, () => Toast.Show(Store.FreeText(r)), "Free");
+                var ft = UIKit.Label(card.transform, Store.FreeText(r), 26, Art.Purple, TextAnchor.MiddleLeft, false); ft.rectTransform.TL(270, 114, 440, 40); ft.name = "FreeText";
+            }
+            else if (!has)
             {
                 btn = UIKit.Btn(card.transform, S.dia >= r.price ? "btn_green" : "btn_gray", null, 30, () =>
                 {

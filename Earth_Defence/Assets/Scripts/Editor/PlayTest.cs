@@ -292,7 +292,7 @@ namespace EarthDef.EditorTools
                     Game.ToLobby(); yield return null; Popup.CloseAll();
                     ShopTab.sub = 0; Game.Lobby.SetTab(5); yield return Wait(0.3f);
                     Store.Purchase(boost); Game.Lobby.SetTab(5); yield return Wait(0.3f);
-                    Check(GameObject.Find("P_p_boost") != null, "상점 다이아 패널에 방위 특권 카드(예전 골드 부스터)");
+                    Check(GameObject.Find("P_p_boost") != null, "상점 패키지 칸에 방위 특권 카드(예전 골드 부스터)");
                     Capture("92_shop_boost");
                     S.iapOnce.RemoveAll(k => k.StartsWith("goldboost:"));
                     Game.Lobby.SetTab(0);
@@ -463,8 +463,10 @@ namespace EarthDef.EditorTools
                 Popup.CloseAll();
                 // 5) 상점 패널 3개: 다이아 · 장비 · 재화
                 ShopTab.sub = 0; Game.Lobby.SetTab(5); yield return Wait(0.3f);
-                bool pDia = GameObject.Find("P_p_month") != null && GameObject.Find("P_p_dia1") != null && GameObject.Find("I_i_gear") == null;
+                bool pDia = GameObject.Find("P_p_month") != null && GameObject.Find("P_p_dia1") == null && GameObject.Find("I_i_gear") == null;
                 Capture("83_shop_dia");
+                GameObject.Find("ShopSub3").GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return Wait(0.3f);
+                pDia &= GameObject.Find("P_p_dia1") != null && GameObject.Find("P_p_month") == null;
                 GameObject.Find("ShopSub1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return Wait(0.3f);
                 bool pGear = GameObject.Find("I_i_gear") != null && GameObject.Find("I_i_free") != null && GameObject.Find("Rates") != null && GameObject.Find("P_p_dia1") == null && GameObject.Find("I_i_stamina") == null;
                 bool pityT = false; foreach (var tx in Game.Lobby.shopTab.GetComponentsInChildren<UnityEngine.UI.Text>()) if (tx.text == Store.PityText("gear_box")) pityT = true;
@@ -472,7 +474,7 @@ namespace EarthDef.EditorTools
                 GameObject.Find("ShopSub2").GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return Wait(0.3f);
                 bool pRes = GameObject.Find("I_i_stamina") != null && GameObject.Find("I_i_parts") != null && GameObject.Find("I_i_gear") == null;
                 Capture("85_shop_res");
-                Check(pDia && pGear && pRes && pityT, $"상점 패널: 다이아 {pDia} · 장비 {pGear} · 재화 {pRes} · 천장 표시 {pityT}");
+                Check(pDia && pGear && pRes && pityT, $"상점 패널 4칸: 패키지 · 다이아 {pDia} · 장비 {pGear} · 재화 {pRes} · 천장 표시 {pityT}");
                 // 6) 월 1회 다이아 폭탄 패키지
                 var mp = Tables.Products.Find(x => x.kind == "monthly"); double dm = S.dia;
                 int m1 = mp != null ? Store.Purchase(mp) : 0, m2 = mp != null ? Store.Purchase(mp) : -1;

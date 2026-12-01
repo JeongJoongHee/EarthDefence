@@ -1,5 +1,11 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-01 저녁 — 인앱 2차(의견 7개) 옮김 · 외형/탈것 능력치 대조)
+- 요청 = "외형 탈것 능력치 기획서 적용" (다른 세션 bin-2b 가 4c2d4a8 에서 이미 넣음 → 표 44줄을 명세와 대조 = 모두 같음, 다시 안 함) + "인앱 2차도 이어서 옮겨줘" (앞 세션이 시험 뒤 멈춘 것을 지금 HEAD 위에 합침). 보고 = **`인앱_상품_적용_결과_2.html`** (키 earthdef-iap2-1201, 캡처 `캡쳐본 모음/인앱_상품_2/`) — 확인 칸 4개(i2-tabs · i2-icon · i2-free · i2-cloud).
+- 바뀐 것: 상점 4칸(ShopTab.sub 0 패키지 · 1 장비 · 2 재화 · 3 다이아) · 무료 외형 Look 표 Free 칸(rain attend:7 · ladybug stage:10, 다이아로 안 팖 · 영구) = Store.ClaimFreeLook/FreeText · Lobby.Intro → ShowFreeLook([착용]/[나중에]) · 조각 아이콘 초록 퍼즐(`tools/shard_icon.py`, earth_export.py icon 을 다시 돌리면 덮임). 표 = `tools/iap1_tables.py`(FREE · STRINGS) · 보고서 `tools/report_iap2.py`.
+- 시험: RunIap 50 · R10 35 · 기본 137 · 3차 107 · Closed 24 · Open 30 · MountFx 34 · Rework 53 · 9차 52 · 7차 24 · 확장 24 · 아트 4 = 574줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공. 폰에서는 아직 안 봄.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 인앱_상품_적용_결과_2.html` · `운석_능력치_스토리_결과.html` · `외형_탈것_능력치_기획서.html` → 반영 ② 클라우드 저장(C-4, 사용자 Play 게임즈 설정) → 결제(C-5) ③ 아래 밸런스 메모.
+
 ## ▶ 재개 메모 [Claude] (밸런스 합격 반복 — 12-01 운석 개편 · 코스튬/탈것 능력치 · 스토리 67편 적용, 7/7)
 - **12-01 저녁 사용자 요청 3가지 적용 · 커밋**: ① 운석 속도 0.5배 + 갈수록 쏟아짐 (Config Meteor_* · `Battle.PourStep/Pour/PourMul` · `EnemyRow.Falling` · `Enemy.pour` — 끄기 Meteor_Speed_Mul 1 · Meteor_Pour_Mul 1) ② 코스튬 26 · 탈것 16 능력치 (`tools/look_stats_tables.py` 가 `요청 사항/외형_탈것_능력치_적용명세.md` 의 파이썬 블록을 읽음) ③ 스토리 67편 349줄 (`tools/story46_apply.py` + 원본 `스토리_개정_1201.csv`). 보고 = **`운석_능력치_스토리_결과.html`**(키 earthdef-meteor-1201, `tools/report_meteor.py`) — 확인 칸 mt-feel · mt-scope · mt-extra · mt-bal · st-s5 · lk-play. 운석 뒤 다시 맞춘 값 = planet 1.45 · STAGE_X 1: 1.33 · Guardian_Max_Aff 1.12 (공식 18판 7/7, k50 2.88 로 빠듯). 시험 16종 670줄.
 - **사용자 결정(12-01)**: "일단 이대로 확정 후, 직접 플레이를 해보고 나중에 수정할 것인지 결정 // 스토리 46편에 대한 대사는 gemini에서 요청" → 11차 확정(21 스테이지부터는 안 잼) · 사용자가 직접 플레이 · Claude 는 대사를 쓰지 않음. 전달 = **`요청 사항/스토리_46편_Gemini_요청서.md`**(`tools/story46_request.py`, 46편 + 어긋난 18편 + 정할 것 4가지). 돌아올 파일 = `요청 사항/스토리_46편_대사.csv` + `스토리_46편_적용명세.md`(마지막 줄 `<!-- 작성 완료 -->`).
@@ -15,7 +21,7 @@
 - **4차(명세 = `요청 사항/밸런스_4차_보정_적용명세.md`)**: 전부 넣음(표 R4 · 게임 코드 0줄 · 측정 `RwPick` avoid = 대장 카피 카드도 피함, 예전 방식은 avoidold). 통과 = St.1 아무거나/안 고름 · k50 1.87/2.79배 · A/B 12/12 · 시험 15종 614줄. 불합격 = St.1(카운터 14/18 · 섞어 10/18, 이긴 판 체력 75 · 70%) · 섞어 4(8/18) · 5(3/18) · 안 고름 5 · 7 · 11 · 17 · 18. 보고 = `밸런스_4차_보정_반영_결과.html` · 전달 = `요청 사항/밸런스_5차_보정_Gemini_요청서.md`.
 - 도구: `tools/report_bal.py N "<시험 한 줄>" [진단.md]` (차수 공용 보고서 + N+1차 요청서) · 자료 `Earth_Defence/Logs/Bal/rework_vN_{3000,5000,7000} · turret_vN · feature_vN · rework_vN_r_*`(진단) · 시험 검사 줄은 이제 표 값을 읽어 비교(명세 값은 RwTurret · RwConfig · RwCard 줄만 고치면 됨).
 - 주의: 시험용 복사본은 xlsx 가 csv 를 다시 만들므로 **xlsx 도 같이 복사**(csv 만 복사했다가 3차 값으로 진단을 재고 버림).
-- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 운석_능력치_스토리_결과.html` → 반영 ② 플레이 의견 → 값 조정(rework1130_tables.py RM · R11 · STAGE_X, 측정 `seed=3 probeN=18`) ③ 작업본의 인앱 2차 미커밋 변경(iap1_tables.py · Shop/Skin/Frame/Look/String/Config xlsx 의 Free · 글자)은 다른 세션 것 — 건드리지 않음 ④ 21 스테이지부터 측정 · AAB 는 사용자가 정하면.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 운석_능력치_스토리_결과.html` → 반영 ② 플레이 의견 → 값 조정(rework1130_tables.py RM · R11 · STAGE_X, 측정 `seed=3 probeN=18`) ③ (인앱 2차는 12-01 저녁 커밋함 — 위 메모) ④ 21 스테이지부터 측정 · AAB 는 사용자가 정하면.
 
 ## ▶ 재개 메모 [Claude] (2026-12-01 오후 — 인앱 상품 1단계 적용)
 - 요청 = "인앱 상품 적용해줘" = `인앱_상품_기획서.html` (Antigravity v1.1) 1단계: 원화 15종 + 외형 다이아 가격표. 보고 = **`인앱_상품_적용_결과.html`** (키 earthdef-iap1-1201, 캡처 `캡쳐본 모음/인앱_상품/`, Play Console 15종 [복사] 표 포함) — 확인 칸 7개(ip-look · ip-cosstat · ip-free · ip-cloud · ip-miss · ip-icon · ip-balance). `남은_작업.html` C-5 상품 표도 15개로 고침.

@@ -56,7 +56,7 @@ namespace EarthDef.EditorTools
             S.iapOnce.RemoveAll(k => k.StartsWith("goldboost:") || k.StartsWith("month:"));
             // 상점 화면: 에디터 = 초록 단추 · 결제 키 없는 폰처럼(SimulateNoStore) = 회색 + 사도 안 줌
             Popup.CloseAll(); Lobby.NoIntro = true; Game.ToLobby(); yield return Wait(0.2f);
-            ShopTab.sub = 0; Game.Lobby.SetTab(5); yield return Wait(0.4f);
+            ShopTab.sub = 3; Game.Lobby.SetTab(5); yield return Wait(0.4f);
             var buy = GameObject.Find("P_" + dia1.id + "/Buy");
             Check(buy && UIKit.LabelOf(buy.GetComponent<Button>()).text == Iap.PriceText(dia1) && Iap.PriceText(dia1) == "1,500원", $"단추 가격 글자 = 스토어 가격 → 없으면 표 원화 ({Iap.PriceText(dia1)})");
             Capture("cl_01_shop_editor");

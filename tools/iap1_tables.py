@@ -10,7 +10,7 @@
 주아 글꼴에 · × → 없음 → 안 씀. fix10_tables.py · phase3_tables.py 는 없는 줄만 더하므로 이 가격을 되돌리지 않음."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from phase2_tables import TB, ensure_col, head_style
+from phase2_tables import TB, head_style
 from fix9_tables import upsert
 from openpyxl import load_workbook
 
@@ -45,6 +45,8 @@ COSTUME.update(dict.fromkeys('king wizard hero angel'.split(), 3200))
 MOUNT = dict.fromkeys('ladybug duckboat corgi cloud'.split(), 1200)
 MOUNT.update(dict.fromkeys('surf broom tub seahorse carpet plane whale'.split(), 2200))
 MOUNT.update(dict.fromkeys('unicorn star hoverbike trex ufo'.split(), 3800))
+# 무료로 받는 외형 (12-01 의견 "넣음"): Look 표 Free 칸 — 무료인 것은 팔지 않음 (Price_Dia 는 남겨 둠)
+FREE = dict(Costume=dict(rain='attend:7'), Mount=dict(ladybug='stage:10'))
 # 기획서 3장 합계 (오픈, 비축)
 TOTAL = dict(Skin=(16200, 10800), Frame=(7500, 4000), Costume=(14000, 27600), Mount=(20000, 19200))
 
@@ -65,6 +67,11 @@ STRINGS = [
     ('rw_hours', '{0}시간'), ('rw_gold_h', '순찰 {0}시간 골드'),
     ('shard_rate_note', '터렛 조각은 열린 터렛 가운데 같은 확률로 나와요'),
     ('noads_name', '영구 광고 제거'),
+    # 12-01 의견: 상점 4칸 · 무료 외형
+    ('shop_tab_pack', '패키지'), ('free_tag', '무료'), ('later', '나중에'),
+    ('free_attend', '출석 {0}번에 받아요 ({1}/{0})'), ('free_stage', '스테이지 {0} 클리어 ({1}/{0})'),
+    ('free_why_attend', '출석 {0}번 선물이에요'), ('free_why_stage', '스테이지 {0} 클리어 선물이에요'),
+    ('free_got_costume', '새 코스튬'), ('free_got_mount', '새 탈것'),
 ]
 
 
@@ -99,6 +106,11 @@ def price(file, sheet, key, prices):
         elif k not in (None, 'basic', 'none'): raise SystemExit(f'{sheet}: 가격 없는 줄 {k}')
     assert done == set(prices), (sheet, set(prices) - done)
     assert (op, rs) == TOTAL[sheet], (sheet, op, rs, TOTAL[sheet])
+    if sheet in FREE:
+        head = [c.value for c in ws[1]]
+        fi = (head.index('Free') if 'Free' in head else head.index(None)) + 1     # 메모 앞 빈 칸을 씀
+        ws.cell(1, fi).value = 'Free'; head_style(ws)
+        for r in range(2, ws.max_row + 1): ws.cell(r, fi).value = FREE[sheet].get(ws.cell(r, ki).value)
     wb.save(p); print(sheet, len(done), '줄 · 오픈', op, '· 비축', rs, '= 기획서 합계와 같음')
 
 

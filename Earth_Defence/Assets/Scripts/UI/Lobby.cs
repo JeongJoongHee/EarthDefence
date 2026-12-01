@@ -54,7 +54,7 @@ namespace EarthDef
             var dp = UIKit.Panel(top, "pill", "Dia"); dp.rectTransform.TL(600, 26, 300, 84);
             var di = UIKit.Img(dp.transform, Art.Icon("diamond"), "Dia"); di.rectTransform.Place(0, 0.5f, new Vector2(10, 0), new Vector2(70, 70), new Vector2(0, 0.5f));
             diaT = UIKit.Label(dp.transform, "", 38, Art.Ink, TextAnchor.MiddleRight, false); diaT.rectTransform.Fill(90, 6, 26, 0);
-            UIKit.Clickable(dp, () => { ShopTab.sub = 0; SetTab(5); });   // 6차: 다이아 칸을 누르면 상점의 다이아 패널
+            UIKit.Clickable(dp, () => { ShopTab.sub = 3; SetTab(5); });   // 6차: 다이아 칸을 누르면 상점의 다이아 패널
             var set = UIKit.Tile(top, "btn_orange", Color.white, Art.Icon("gear"), 0.6f, "Settings"); set.rectTransform.TL(954, 20, 100, 100);
             UIKit.Clickable(set, Settings.Open);
 
@@ -669,6 +669,8 @@ namespace EarthDef
             if (msg != null) { Toast.Show(msg, pass != null ? 3.2f : 2.6f); Refresh(); }
             var nt = Meta.NewUnlock();
             if (nt != null) { Meta.Seen("t:" + nt.id); ShowUnlock(nt, Intro); return; }
+            var fl = Store.ClaimFreeLook(out bool flm);     // 12-01 무료 외형
+            if (fl != null) { ShowFreeLook(fl, flm, Intro); return; }
             Hints();
         }
 
@@ -680,6 +682,22 @@ namespace EarthDef
             p.Text(t.name, 430, 52, Art.Ink, 70);
             p.Text($"{Elem.Name(t.elem)}, {t.desc.Replace(" · ", ", ")}", 500, 30, Art.Soft, 50);
             p.Btn("btn_green", L.T("ok"), 0, 50, 360, p.Close);
+        }
+
+        /// <summary>12-01 무료 외형을 받은 창: 그 모습 · 이름 · [착용] / [나중에]</summary>
+        static void ShowFreeLook(LookRow r, bool mount, System.Action next)
+        {
+            Audio.Play(Audio.Sfx.Merge);
+            var p = Popup.Make(L.T(mount ? "free_got_mount" : "free_got_costume"), 820, 800, next);
+            var tile = UIKit.Tile(p.win, "slot", Color.white, null, 0.9f, "Pic"); tile.rectTransform.Place(0.5f, 1, new Vector2(0, -130), new Vector2(420, 320), new Vector2(0.5f, 1));
+            var icon = tile.transform.Find("Icon"); if (icon) icon.gameObject.SetActive(false);
+            var lv = LookView.Build(tile.transform, mount ? S.costume : r.id, mount ? r.id : "none", new Vector2(380, 280), 0.95f, "Look", true);
+            lv.anchorMin = lv.anchorMax = new Vector2(0.5f, 0.5f); lv.anchoredPosition = Vector2.zero;
+            tile.gameObject.AddComponent<PopIn>();
+            p.Text(r.name, 466, 50, Art.Ink, 66);
+            p.Text(L.F("free_why_" + r.free, r.freeN), 534, 30, Art.Soft, 46);
+            p.Btn("btn_cream", L.T("later"), -190, 46, 340, p.Close, 110).name = "FreeLater";
+            p.Btn("btn_green", L.T("equip"), 190, 46, 340, () => { Store.WearLook(r, mount); p.Close(); }, 110).name = "FreeWear";
         }
 
         /// <summary>로비 도움말 (튜토리얼): 하나만, 처음 한 번씩</summary>
