@@ -145,6 +145,32 @@ namespace EarthDef.EditorTools
                     if (StoryView.Cur) Object.Destroy(StoryView.Cur.gameObject);
                 }
                 Check(spoke, $"새 보스가 스토리에서 말함 ({sid} · {bossWho})");
+                // 12-01 대사 개정 67편: 모든 대사가 대화창 안에 들어가는지 (글자 높이를 실제 칸에서 잼) · 바뀐 편 화면
+                {
+                    var v = StoryView.Play("s4", 4, null); yield return Wait(0.3f);
+                    Text tx = null; foreach (var t in v.GetComponentsInChildren<Text>()) if (t.name == "Text") tx = t;
+                    var over = new List<string>(); int lines = 0; float most = 0; string mostId = "";
+                    foreach (var kv in Tables.Story) foreach (var r in kv.Value)
+                    {
+                        lines++; tx.text = r.text; float h = tx.preferredHeight / tx.rectTransform.rect.height;
+                        if (h > most) { most = h; mostId = kv.Key; }
+                        if (h > 1f) over.Add(kv.Key + ":" + r.text.Length);
+                    }
+                    Check(over.Count == 0 && tx.rectTransform.rect.height > 60, $"대사 {lines}줄 모두 대화창 안 (가장 큰 것 {mostId} {most * 100:0}%) {string.Join(" ", over)}");
+                    if (StoryView.Cur) Object.Destroy(StoryView.Cur.gameObject); yield return Wait(0.1f);
+                    bool bossOk = true;      // 스테이지 대사에서 말하는 보스 = 그 스테이지 보스 (여왕은 이야기 인물)
+                    for (int s = 1; s <= 100; s++) foreach (var r in Tables.StoryOf("s" + s)) if (Tables.Enemies.TryGetValue(r.who, out var be) && r.who != "queen" && r.who != Tables.Stage(s).boss) { bossOk = false; Log("보스 다름 s" + s + " " + r.who); }
+                    Check(bossOk, "말하는 보스 = 그 스테이지 보스 (젤리 여왕은 빼고)");
+                    foreach (var id in new[] { "s4", "s5", "s6", "s10", "s11", "s84", "s99" })
+                    {
+                        var l = Tables.StoryOf(id); int at = 0; for (int i = 0; i < l.Count; i++) if (l[i].text.Length > l[at].text.Length) at = i;
+                        if (id == "s10") at = l.FindIndex(r => r.who == "mecha_crab");
+                        v = StoryView.Play(id, int.Parse(id.Substring(1)), null); yield return Wait(0.2f);
+                        for (int i = 0; i < at; i++) { if (v.Typing) v.Next(); v.Next(); yield return null; }
+                        if (v.Typing) v.Next(); yield return Wait(0.5f); Capture("ex_9_story_" + id);
+                        if (StoryView.Cur) Object.Destroy(StoryView.Cur.gameObject); yield return Wait(0.1f);
+                    }
+                }
                 // 엔딩: 마지막 스테이지를 깨고 로비로 오면 한 번
                 StoryView.Off = false;      // 시험은 평소 스토리를 끔 (PlayTest.cs) — 엔딩 검사만 켬
                 S.best = 100; S.storySkip = false; S.seen.Remove("story:epilogue");

@@ -1278,7 +1278,21 @@ def write_guide(total_lines):
         f.write(guide)
 
 
+OVERRIDE = os.path.join(OUT_DIR, '스토리_개정_1201.csv')      # 12-01 Gemini 개정 67편 — 있으면 그 편을 통째로 바꿈 (명세 = 요청 사항/스토리_46편_적용명세.md)
+
+
+def apply_override():
+    if not os.path.exists(OVERRIDE): return
+    new = {}
+    with open(OVERRIDE, encoding='utf-8-sig') as f:
+        for r in csv.DictReader(f): new.setdefault(int(r['Id'][1:]), []).append((r['Who'], r['Text']))
+    for n, rows in new.items():
+        STAGES[n] = (STAGES[n][0], rows); EXPECTED_LEN[n] = len(rows)
+    print(f'개정 {len(new)}편 {sum(map(len, new.values()))}줄 덮어씀')
+
+
 def main():
+    apply_override()
     assert set(STAGES.keys()) == set(range(1, 101)), f'스테이지 누락: {set(range(1, 101)) - set(STAGES.keys())}'
     # 모든 102편이 정확히 +2줄 확장되었는지 검증
     assert len(PROLOGUE) == EXPECTED_LEN['prologue'], f"prologue: {len(PROLOGUE)} != {EXPECTED_LEN['prologue']}"
