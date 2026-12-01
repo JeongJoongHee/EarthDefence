@@ -11,7 +11,8 @@ for r in R('Story'): SO.setdefault(r['Id'], []).append(r)
 EL = dict(phys='물리', fire='불', bolt='번개', grav='중력', light='빛')
 # 약점이 바뀐 46편: 옛 약점 (11-30 리밸런싱 보고서 rw-story) — 새 약점은 지금 Stage 표
 OLD = {}
-src = open(os.path.join(ROOT, '밸런스_리밸런싱_반영_결과.html'), encoding='utf-8').read()
+src = next(os.path.join(ROOT, d, '밸런스_리밸런싱_반영_결과.html') for d in ('', '완료 사항 모음_HTML') if os.path.exists(os.path.join(ROOT, d, '밸런스_리밸런싱_반영_결과.html')))      # 끝난 보고서는 폴더로 옮겨짐
+src = open(src, encoding='utf-8').read()
 for n, a, b in re.findall(r'(\d+)\((물리|불|번개|중력|빛)→(물리|불|번개|중력|빛)\)', src[src.index('rw-story'):src.index('rw-story') + 3000]): OLD[int(n)] = (a, b)
 assert len(OLD) == 46, len(OLD)
 for n, (a, b) in OLD.items(): assert EL[ST[n]['Weak']] == b, (n, b, ST[n]['Weak'])
