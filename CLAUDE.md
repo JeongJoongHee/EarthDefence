@@ -1,16 +1,10 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
-## ▶ 재개 메모 [Claude] (2026-12-01 오후 — 인앱 상품 1단계 적용)
-- 요청 = "인앱 상품 적용해줘" = `인앱_상품_기획서.html` (Antigravity v1.1) 1단계: 원화 15종 + 외형 다이아 가격표. 보고 = **`인앱_상품_적용_결과.html`** (키 earthdef-iap1-1201, 캡처 `캡쳐본 모음/인앱_상품/`, Play Console 15종 [복사] 표 포함) — 확인 칸 7개(ip-look · ip-cosstat · ip-free · ip-cloud · ip-miss · ip-icon · ip-balance). `남은_작업.html` C-5 상품 표도 15개로 고침.
-- 표 = `tools/iap1_tables.py` (Shop.xlsx Product 시트 주인 — 새 칸 Group · Icon · Limit · Rewards · Daily_Rewards · Desc / Skin · Frame · Look 가격 / Config Boost_Patrol_Mul · Boost_Patrol_Hours · Boost_Stamina / String 17) → `TableConverter.RunBatch`. 보고서 = `tools/report_iap1.py <캡처 폴더> "<시험>"`.
-- 코드: Tables.ProductRow(rewards · daily · limit) · Store(GiveOne · SoldOut · WeekCount · PassUntil/PassDue/ClaimPasses · LastGot · Grant) · SaveData.PatrolMaxSec/PatrolGold(방위 특권은 켜져 있던 만큼 2배) · Meta.StaminaMax · Lobby.Intro(출석 뒤 패스 자동 받기) · ShopTab.ProductCard. 구매 기록 = iapOnce "once: · week: · month: · pass: · passday: · goldboost:" (세이브 판 그대로).
-- 해석(보고 첫머리): 30일 상품 = 산 날 포함 딱 30번, 접속 안 한 날은 사라짐 · 주 = 월요일 · 순찰 2배는 골드 주머니에 안 걸림 · 광고 제거 되살리기 땐 다이아 안 줌 · 터렛 조각 든 상품에도 [확률]. 안 넣음: 2단계 · 코스튬/탈것 능력치 · 무료 체험(노란 우비 · 무당벌레).
-- 폰 결제는 아직 꺼짐(라이선스 키 없음) — 실제 결제 시험 못 함. 추천 = 클라우드 저장(C-4) 먼저, 그다음 결제(C-5).
-- 시험: 새 `PlayTest.RunIap`(Editor/PlayTestIap.cs) 44 · 기본 137 · 3차 107 · Closed 24 · R10 33 · Open 30 · 7차 24 · 리밸런싱 49 = 448줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공.
-- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 인앱_상품_적용_결과.html` ② 라이선스 키가 오면 IapTools.SetKeyFromFileBatch → 시험 결제 ③ 밸런스 메모 순서.
-
-## ▶ 재개 메모 [Claude] (밸런스 합격 반복 — 12-01 9차 반영 = 7개 중 6개 통과(St.4 섞어 한 판 모자람) · 10차 명세 기다림, 10차 뒤엔 Claude 가 직접)
+## ▶ 재개 메모 [Claude] (밸런스 합격 반복 — 12-01 11차 직접 조정 = **7/7 합격 + 새 씨앗 재현** · 다음 = 스토리 46편)
 - **사용자 지시(12-01)**: 4차 ~ 10차 명세가 들어올 때마다 묻지 말고 반영 → 시험 → 재측정 → 불합격이면 다음 차 Gemini 요청서 → 다음 명세 감시. **10차까지 재고도 불합격이 남으면 그때까지 자료로 Claude 가 값을 직접 바꿔 합격까지 마무리**(기준은 안 낮춤 · 바꾼 값 표로 · 새 씨앗으로 재현 확인). 합격하면 스토리 46편. **합격 전 AAB 굽지 말 것.** 감시는 세션이 끝나면 꺼짐 → 재개 때 다시 켜기.
+- **11차(Claude 직접 조정, 사용자 허락)**: 공식 18판 7/7(St.1 16 · 11 · 1 · 0 · 섞어 11/11 · 안 고름 19/19 · k50 1.97/2.05 · A/B 12/12 · 시험 619줄) + 새 씨앗 54판(St.1 254판)도 모두 기준 안. 보고 = **`밸런스_11차_직접조정_결과.html`**(바꾼 값 전부). 표 = rework1130_tables.py R11 · STAGE_X · r_dmg/r_dmg2/r_up · planet 2.2 · jelly_king 1.3. **측정이 이제 같은 씨앗 = 같은 결과**(ReworkMeasure: b.enabled=false · captureDeltaTime · InitState) · `seed=3 probeN=18` = 공식 씨앗 한 번에 · RwOver(Card/Enemy/Stage/Turret). 10차까지 숫자는 옛 방법이라 그대로 비교 못 함.
+- **10차**: 명세 3건 반영, 공식 5/7(St.6 섞어 8/18 · 탈것 시험 1줄 흔들림). 보고 = `밸런스_10차_보정_반영_결과.html`.
+- **같은 날 다른 세션(bin-a9)이 인앱 상품을 원본에 커밋**(2106a91) — 표는 파일째 복사하지 말고 도구를 원본에서 돌릴 것.
 - **9차**: 명세 전부 넣음(표 R9 · 추천 St.9 missile · St.10 bolt · `Lobby.EnemyTile` 약점 표시 = 스테이지 약점). 6/7 — 섞어 St.4 만 8/18. 72판 합: St.10 65%(풀림) · St.4 57% · St.9 54%(그대로) · St.1 카운터 89% · 섞어 64%. 진단: Stage 4 · 9 `Hp_Mul` x0.9 가 섞어 12~14 · 9~14. 측정 도구 `set=Stage.4.hp:0.9 · Enemy.<id>.hp/armor/speed/atk · Turret.<id>.cd`(RwOver). 시험 619줄. 보고 = `밸런스_9차_보정_반영_결과.html` · 전달 = `요청 사항/밸런스_10차_보정_Gemini_요청서.md`.
 - **8차**: 명세 전부 넣음(표 R8 2줄 · `Battle.Affinity` = 스테이지 약점이 있으면 적 고유 약점은 안 먹음). 공식 18판 **7/7 합격**(St.1 14 · 14 · 2 · 1 · 섞어 11/11 · 안 고름 19/19 · k50 2.27/2.26 · A/B 12/12 · 시험 618줄). **새 씨앗 54판까지 합치면 St.10 섞어 27/72(38%) 미달** · St.4 51% · St.9 54% · St.1 아무거나 22% 경계 → 9차 요청서를 따로 씀. 8차 커밋이 합격판(돌아올 자리). 로비 [적 정보]의 적마다 약점 표시가 이제 스테이지 안에선 안 맞음(Gemini 에 물음). 보고 = `밸런스_8차_보정_반영_결과.html` · 전달 = `요청 사항/밸런스_9차_보정_Gemini_요청서.md`.
 - **7차**: 명세 전부 넣음(표 R7 · 게임 코드 0줄 · St.15 추천에 drone). 통과 = **섞어 11/11** · k50 1.86/2.47배 · A/B 12/12 · 시험 617줄. 불합격 = St.1(카운터 16/18 · 섞어 10/18 = 한 판 모자람) · St.1 아무거나 5/18(한 판 넘음) · 안 고름 11(5) · 15(5). 54판 합 St.1 = 76 · 67 · 28 · 6%, St.11 안 고름 31%(확실), St.15 11%(우연). 보고 = `밸런스_7차_보정_반영_결과.html` · 전달 = `요청 사항/밸런스_8차_보정_Gemini_요청서.md`.
@@ -19,7 +13,16 @@
 - **4차(명세 = `요청 사항/밸런스_4차_보정_적용명세.md`)**: 전부 넣음(표 R4 · 게임 코드 0줄 · 측정 `RwPick` avoid = 대장 카피 카드도 피함, 예전 방식은 avoidold). 통과 = St.1 아무거나/안 고름 · k50 1.87/2.79배 · A/B 12/12 · 시험 15종 614줄. 불합격 = St.1(카운터 14/18 · 섞어 10/18, 이긴 판 체력 75 · 70%) · 섞어 4(8/18) · 5(3/18) · 안 고름 5 · 7 · 11 · 17 · 18. 보고 = `밸런스_4차_보정_반영_결과.html` · 전달 = `요청 사항/밸런스_5차_보정_Gemini_요청서.md`.
 - 도구: `tools/report_bal.py N "<시험 한 줄>" [진단.md]` (차수 공용 보고서 + N+1차 요청서) · 자료 `Earth_Defence/Logs/Bal/rework_vN_{3000,5000,7000} · turret_vN · feature_vN · rework_vN_r_*`(진단) · 시험 검사 줄은 이제 표 값을 읽어 비교(명세 값은 RwTurret · RwConfig · RwCard 줄만 고치면 됨).
 - 주의: 시험용 복사본은 xlsx 가 csv 를 다시 만들므로 **xlsx 도 같이 복사**(csv 만 복사했다가 3차 값으로 진단을 재고 버림).
-- **재개 첫 순서**: ① `요청 사항/밸런스_10차_보정_적용명세.md`(이후 차수도) 마지막 줄 `<!-- 작성 완료 -->` 확인 → 있으면 바로 반영 ② 없으면 감시 켜기.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_11차_직접조정_결과.html` 의견 ② 스토리 46편(약점이 바뀐 스테이지 대사, `밸런스_리밸런싱_반영_결과.html` rw-story 목록 · 원본 `완료 사항 모음_HTML/스토리_개편안/generate_story_data.py`) ③ 그 뒤 AAB 는 사용자가 정하면.
+
+## ▶ 재개 메모 [Claude] (2026-12-01 오후 — 인앱 상품 1단계 적용)
+- 요청 = "인앱 상품 적용해줘" = `인앱_상품_기획서.html` (Antigravity v1.1) 1단계: 원화 15종 + 외형 다이아 가격표. 보고 = **`인앱_상품_적용_결과.html`** (키 earthdef-iap1-1201, 캡처 `캡쳐본 모음/인앱_상품/`, Play Console 15종 [복사] 표 포함) — 확인 칸 7개(ip-look · ip-cosstat · ip-free · ip-cloud · ip-miss · ip-icon · ip-balance). `남은_작업.html` C-5 상품 표도 15개로 고침.
+- 표 = `tools/iap1_tables.py` (Shop.xlsx Product 시트 주인 — 새 칸 Group · Icon · Limit · Rewards · Daily_Rewards · Desc / Skin · Frame · Look 가격 / Config Boost_Patrol_Mul · Boost_Patrol_Hours · Boost_Stamina / String 17) → `TableConverter.RunBatch`. 보고서 = `tools/report_iap1.py <캡처 폴더> "<시험>"`.
+- 코드: Tables.ProductRow(rewards · daily · limit) · Store(GiveOne · SoldOut · WeekCount · PassUntil/PassDue/ClaimPasses · LastGot · Grant) · SaveData.PatrolMaxSec/PatrolGold(방위 특권은 켜져 있던 만큼 2배) · Meta.StaminaMax · Lobby.Intro(출석 뒤 패스 자동 받기) · ShopTab.ProductCard. 구매 기록 = iapOnce "once: · week: · month: · pass: · passday: · goldboost:" (세이브 판 그대로).
+- 해석(보고 첫머리): 30일 상품 = 산 날 포함 딱 30번, 접속 안 한 날은 사라짐 · 주 = 월요일 · 순찰 2배는 골드 주머니에 안 걸림 · 광고 제거 되살리기 땐 다이아 안 줌 · 터렛 조각 든 상품에도 [확률]. 안 넣음: 2단계 · 코스튬/탈것 능력치 · 무료 체험(노란 우비 · 무당벌레).
+- 폰 결제는 아직 꺼짐(라이선스 키 없음) — 실제 결제 시험 못 함. 추천 = 클라우드 저장(C-4) 먼저, 그다음 결제(C-5).
+- 시험: 새 `PlayTest.RunIap`(Editor/PlayTestIap.cs) 44 · 기본 137 · 3차 107 · Closed 24 · R10 33 · Open 30 · 7차 24 · 리밸런싱 49 = 448줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 인앱_상품_적용_결과.html` ② 라이선스 키가 오면 IapTools.SetKeyFromFileBatch → 시험 결제 ③ 밸런스 메모 순서.
 
 ## ▶ 재개 메모 [Claude] (2026-12-01 새벽 — 밸런스 3차 보정 반영 · 다시 측정 = 7개 중 2개 통과 · 4차 명세 기다림)
 - 요청 = `요청 사항/밸런스_3차_보정_적용명세.md` (사용자 "Gemini 가 3차 문서를 넣으면 이어서 작업"). 보고 = **`밸런스_3차_보정_반영_결과.html`** (키 earthdef-bal3-result-1201, 결정 b3r-next 대기) · Gemini 전달 = **`요청 사항/밸런스_4차_보정_Gemini_요청서.md`** (둘 다 `tools/report_rework3.py "<시험>"` 이 만듦).

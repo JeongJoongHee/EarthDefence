@@ -8,7 +8,7 @@ import os, sys, re, json, html, csv, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = int(sys.argv[1]); P0, P2 = N - 1, N + 1
-OUT = os.path.join(ROOT, f'밸런스_{N}차_보정_반영_결과.html')
+OUT = os.path.join(ROOT, f'밸런스_{N}차_보정_반영_결과.html' if N < 11 else f'밸런스_{N}차_직접조정_결과.html')
 REQ = os.path.join(ROOT, '요청 사항', f'밸런스_{P2}차_보정_Gemini_요청서.md')
 BAL = os.path.join(ROOT, 'Earth_Defence', 'Logs', 'Bal')
 TESTS = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -46,6 +46,8 @@ st = list(csv.DictReader(open(os.path.join(ROOT, 'Earth_Defence/Assets/Resources
 CRIT = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20]
 HP1 = (.2, .55) if N < 5 else (.25, .80) if N < 6 else (.25, .90)      # St.1 이긴 판 남은 체력 기준 (5차 명세 25~80% · 6차 명세 25~90%)
 HPT = f'{HP1[0]:.0%}~{HP1[1]:.0%}'.replace('%~', '~')
+DIRECT = N >= 11      # 11차 = 사용자 허락으로 Claude 가 값을 직접 맞춤
+SPEC = '사용자 지시(12-01): 10차 뒤에도 불합격이면 Claude 가 값을 직접 조정' if DIRECT else f'<code>요청 사항/밸런스_{N}차_보정_적용명세.md</code> (Antigravity)'
 LIM = .2223       # 명세 0~22% (18판에서 4판 = 22.2%)
 
 
@@ -140,14 +142,14 @@ def md(t):      # 진단 글(md) → 간단한 HTML
     flush(); return ''.join(out)
 
 
-body = f"""<h1>밸런스 {N}차 보정 — 게임 반영 · 다시 측정</h1>
-<p class="note">2026-12-01 · 명세 = <code>요청 사항/밸런스_{N}차_보정_적용명세.md</code> (Antigravity) · 앞 문서 = <code>밸런스_{P0}차_보정_반영_결과.html</code></p>
+body = f"""<h1>밸런스 {N}차 {'직접 조정 — 값 맞춤 · 측정' if DIRECT else '보정 — 게임 반영 · 다시 측정'}</h1>
+<p class="note">2026-12-01 · {SPEC} · 앞 문서 = <code>밸런스_{P0}차_보정_반영_결과.html</code></p>
 <div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
-<div class="tip {'green' if passed else 'red'}"><b>결론: 명세는 모두 넣었고 기준 {npass}/{len(CK)} 통과 → {'합격' if passed else '아직 불합격'}</b><ul>
+<div class="tip {'green' if passed else 'red'}"><b>결론: {'값을 직접 맞췄고' if DIRECT else '명세는 모두 넣었고'} 기준 {npass}/{len(CK)} 통과 → {'합격' if passed else '아직 불합격'}</b><ul>
 <li><b>새로 통과</b>: 섞어 {js(up)} · 안 고름 {js(au)}{' · <b>다시 나빠짐</b>: 섞어 ' + js(dn) if dn else ''}</li>
 <li><b>남은 곳</b>: 섞어로 절반을 못 이김 {js(fm)} · 안 골라도 22% 넘게 이김 {js(fa)}</li>
 <li>스테이지 1: 카운터 {s1['counter']['win']}/18(체력 {s1['counter']['hp']:.0%}) · 섞어 {s1['mixed']['win']}/18({s1['mixed']['hp']:.0%}) · 아무거나 {s1['random']['win']}/18 · 안 고름 {s1['avoid']['win']}/18</li>
-{f'<li><b>다만</b>: {E(MORE)}</li>' if MORE else ''}<li>값은 명세 그대로이고 제가 바꾸지 않았습니다.{'' if passed and not MORE else ' <b>이 상태로 AAB 를 굽지 마세요.</b>'}</li></ul></div>
+{f'<li><b>다만</b>: {E(MORE)}</li>' if MORE else ''}<li>{'바꾼 값은 아래 표에 모두 적었습니다 (판정 기준은 안 낮춤).' if DIRECT else '값은 명세 그대로이고 제가 바꾸지 않았습니다.'}{'' if passed and not MORE else ' <b>이 상태로 AAB 를 굽지 마세요.</b>'}</li></ul></div>
 <h2>합격 기준 판정</h2>{crit}
 <h2>의견</h2><ul class="todo"><li data-id="b{N}-note"><label><input type="checkbox"><span><span class="tag">의견</span>따로 하실 말씀이 있으면 여기에 (없으면 비워 두세요 — 다음 차수 명세를 기다려 이어 갑니다)</span></label></li></ul>
 <h2>스테이지 1~20 (18판씩)</h2>

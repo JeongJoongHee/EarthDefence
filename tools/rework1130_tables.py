@@ -2,7 +2,7 @@
 """11-30 「밸런스_검증_및_리밸런싱_기획명세.html」(Antigravity, 키 earthdef-bal-rework-1130) 게임 반영 — 표 쪽
  사용자 결정: 방안 B(첫 레벨업 약점 보장 + 무료 새로고침 1) · 곱연산 분리 추천대로 · 스테이지 1 제안대로 · 타워/카드 채택 · 상성/기믹 채택
  11-30 밤 2차 보정 값(요청 사항/밸런스_2차_보정_적용명세.md)을 같은 표에 합침 — 바뀐 Config 는 R2 · 터렛 6종 · 카드 3장 · 적 2종
- 12-01 9차 보정 값(요청 사항/밸런스_9차_보정_적용명세.md) — 바뀐 Config 는 R9 (8차 R8 · 7차 R7 · 6차 R6 · 5차 R5 · 4차 R4 · 3차 R3) · 터렛 9종 · 카드 15장 · 적 11종
+ 12-01 11차 = Claude 직접 조정(사용자 허락, 밸런스_11차_직접조정_결과.html) — 바뀐 Config 는 R11 (10차 R10 · 9차 R9 · 8차 R8 · 7차 R7 · 6차 R6 · 5차 R5 · 4차 R4 · 3차 R3) · 터렛 9종 · 카드 15장 · 적 11종
  문서에 숫자 · 배치가 없는 것은 처음 값 (주석 "처음 값" — Gemini 검토용, 보고서에 적음)
 사용: PYTHONUTF8=1 python tools/rework1130_tables.py   (다시 돌려도 같은 값 — Id 기준으로 덮어씀) → 표 변환 TableConverter.RunBatch
 주의: 이 뒤로 balance2_apply.py(Hp_Mul) · expansion_tables.py · balance2_tables.py · card6_tables.py 를 다시 돌리면 이 값이 되돌아감"""
@@ -17,12 +17,12 @@ BAD = set('…·—×→∞◀▶')
 # ------------------------------------------------------------------ Turret (2.1절)
 TURRET = [
     dict(Id='guardian', Rate=18),
-    dict(Id='rail', Rate=230, Cooldown=2.45),
+    dict(Id='rail', Rate=250, Cooldown=2.45),
     dict(Id='laser', Rate=58, Cooldown=5.5, Radius=0.35),
     dict(Id='drone', Rate=21, Cooldown=9.5, Duration=7),
     dict(Id='hive', Rate=80, Cooldown=11, Speed=7.5),
-    dict(Id='missile', Rate=375, Rate2=420, Cooldown=2.2, Radius=1.55, Speed=13),
-    dict(Id='bolt', Rate=175, Cooldown=4.5, Radius=0.62),
+    dict(Id='missile', Rate=430, Rate2=485, Cooldown=2.2, Radius=1.55, Speed=13),
+    dict(Id='bolt', Rate=185, Cooldown=4.5, Radius=0.62),
     dict(Id='cannon', Rate=360, Rate2=320, Cooldown=2.8, Range=9.5, Radius=1.45, Speed=16, Knock=1.1),
     dict(Id='focus', Rate=36),
     dict(Id='vortex', Rate=82, Cooldown=5.3, Duration=2.8, Range=8.5, Radius=1.25),
@@ -82,6 +82,10 @@ CARD = [
     ce('w_cB1', None, '방어력 감소 55%로', None, ('shred', 20)),
     ce('t_bA', None, '35% 확률로 작은 번개 1개 더 (60% 피해)', None, ('mini_bolt', 0.35)),
     ce('t_cB2', None, '번개에 맞은 적 방어력 40% 감소', None, ('shred', 40)),
+    # 12-01 11차 직접 조정: 관통포는 카드를 고를수록 세지게 (기본 피해는 조금 낮춤)
+    ce('r_dmg', None, '포탄 피해 +95%', None, ('dmg', 95)),
+    ce('r_dmg2', None, '포탄 피해 +170%', None, ('dmg', 170)),
+    ce('r_up', None, '포탄 피해 +75%, 관통 +3', None, ('dmg', 75), ('pierce', 3)),
     # 11-30 2차 보정
     ce('g_pierce', None, None, 2, ('pierce', 1)),
     ce('r_cB2', None, '작은 포탄 피해 +30%, 관통 +1', None, ('split_dmg', 30), ('split_pierce', 1)),
@@ -97,6 +101,10 @@ R6 = '12-01 6차 보정: '
 R7 = '12-01 7차 보정: '
 R8 = '12-01 8차 보정: '
 R9 = '12-01 9차 보정: '
+R10 = '12-01 10차 보정: '
+R11 = '12-01 11차 직접 조정: '
+# 12-01 11차 직접 조정: 스테이지 체력 x (기준 곡선에 곱함, 4 · 9 는 10차의 x0.9 포함) — 명세 3.2 기준점은 1 · 5 · 10 이 이 배율만큼 낮음 (4 · 9 는 10차 x0.9 를 다시 정한 값)
+STAGE_X = {1: .7, 2: .88, 3: .9, 4: .99, 5: .9, 6: .83, 7: .66, 8: .76, 9: .666, 10: .92, 11: .95, 13: .8, 15: .85, 16: 1.05, 17: .75, 19: .9}
 CONFIG = [
     ('Early_Stage_N', 0, R + '10 → 0 (초저난이도 구간 폐지)'),
     ('Early_HP_Mul', 1, R + '0.03 → 1'),
@@ -141,7 +149,7 @@ CONFIG = [
     ('Bolt_Break_Shield', 1, R2 + '1 = 번개 속성 터렛이 맞으면 에너지 보호막이 바로 깨짐 · 0 = 끔'),
     ('Wheel_Trail_Rate', 8, R4 + '11 → 8 · ' + R3 + '16 → 11 · ' + R2 + '25 → 16 (불바퀴 자국 틱 %ATK)'),
     # 3차 보정 (요청 사항/밸런스_3차_보정_적용명세.md) 새 값 · 예전 작업의 키
-    ('Guardian_Max_Aff', 1.62, R8 + '1.65 → 1.62 · ' + R7 + '1.72 → 1.65 · ' + R6 + '1.68 → 1.72 · ' + R5 + '1.6 → 1.68 · ' + R4 + '1.35 → 1.6 · ' + R3 + '대장 카피 상성 최대 배율 (0 = 상한 없음)'),
+    ('Guardian_Max_Aff', 1.3, R11 + '1.62 → 1.3 · ' + R8 + '1.65 → 1.62 · ' + R7 + '1.72 → 1.65 · ' + R6 + '1.68 → 1.72 · ' + R5 + '1.6 → 1.68 · ' + R4 + '1.35 → 1.6 · ' + R3 + '대장 카피 상성 최대 배율 (0 = 상한 없음)'),
     ('Bolt_Shield_Bonus', 1, R9 + '0.8 → 1 · ' + R5 + '0.6 → 0.8 · ' + R4 + '0.35 → 0.6 · ' + R3 + '번개 속성이 보호막을 깬 그 한 방의 피해 + (1 = 100%, 0 = 끔)'),
     ('Drone_Slime_R', 1.35, R4 + '1.3 → 1.35 · ' + R3 + '1.5 → 1.3 (끈끈이 드론 원형 점액 반지름)'),
     ('Missile_Focus_Mul', 1.8, R3 + '1.3 → 1.8 (단일 집중 유도탄 직격 = (Rate + Rate2) x 이 값)'),
@@ -154,7 +162,7 @@ CONFIG = [
     ('Gimmick_On', 1, R + '1 = 던전 기믹 켬 · 0 = 끔 (Stage 표 Gimmick)'),
     ('Gim_Rush_Speed', 1.16, R8 + '1.2 → 1.16 · ' + R7 + '1.18 → 1.2 · ' + R6 + '1.28 → 1.18 · ' + R4 + '1.4 → 1.28 · ' + R3 + '1.25 → 1.4 · ' + R + '유성 폭격: 운석 속도 x'),
     ('Gim_Rush_Crash', 1.5, R4 + '1.75 → 1.5 · ' + R3 + '1.25 → 1.75 · ' + R + '유성 폭격: 운석 충돌 피해 x (Crash_Mul 4 x 1.5 = 6배)'),
-    ('Gim_Rush_Swarm', 1.5, R5 + '1.55 → 1.5 · ' + R4 + '1.8 → 1.55 · ' + R3 + '1.45 → 1.8 · ' + R2 + '1.25 → 1.45 · ' + '유성 폭격: 웨이브 무리 수 x'),
+    ('Gim_Rush_Swarm', 1.4, R11 + '1.5 → 1.4 · ' + R5 + '1.55 → 1.5 · ' + R4 + '1.8 → 1.55 · ' + R3 + '1.45 → 1.8 · ' + R2 + '1.25 → 1.45 · ' + '유성 폭격: 웨이브 무리 수 x'),
     ('Gim_Regen', 2, R3 + '2.5 → 2 · ' + R2 + '3.5 → 2.5 · ' + '재생 군체: 일반 적 1초 회복 (최대 체력 %)'),
     ('Gim_Regen_Big', 1, R3 + '1.2 → 1 · ' + R2 + '1.8 → 1.2 · ' + '재생 군체: 엘리트 · 보스 1초 회복 (최대 체력 %)'),
     ('Gim_Regen_Burn', 35, R3 + '30 → 35 · ' + R2 + '20 → 30 · ' + '재생 군체: 화상 중인 적이 받는 피해 +% (화상 중엔 회복 없음)'),
@@ -163,10 +171,10 @@ CONFIG = [
     ('Gim_Hyper_Slow', 0.3, R + '초고속 쇄도: 둔화가 이 이상이면 과부하'),
     ('Gim_Hyper_Amp', 35, R + '초고속 쇄도: 과부하 때 받는 피해 +%'),
     ('Gim_Shield_Gap', 9, R6 + '12 → 9 · ' + R3 + '10 → 12 · ' + R2 + '8 → 10 · ' + '에너지 방벽: 보호막이 생기는 간격(초)'),
-    ('Gim_Shield_Pct', 18, R6 + '15 → 18 · ' + R3 + '20 → 15 · ' + R2 + '25 → 20 · ' + '에너지 방벽: 보호막 = 최대 체력 %'),
+    ('Gim_Shield_Pct', 16, R11 + '14 → 16 · ' + R10 + '18 → 14 · ' + R6 + '15 → 18 · ' + R3 + '20 → 15 · ' + R2 + '25 → 20 · ' + '에너지 방벽: 보호막 = 최대 체력 %'),
     ('Gim_Shield_Stop', 7, R3 + '6 → 7 · ' + R2 + '5 → 6 · ' + '에너지 방벽: 마비 · 빙결 · 번개에 깨지면 다시 안 생기는 시간(초)'),
     ('Gim_Shield_Aura', 1.4, R3 + '1.8 → 1.4 · ' + R + '보호막 위성이 둘레에 보호막을 주는 거리(칸) — 처음 값'),
-    ('Gim_Split_Slow_Amp', 90, R7 + '65 → 90 · ' + R5 + '분열 증식: 크게 둔화(Gim_Split_Slow)된 적이 받는 피해 +% 이고 추가 분열도 막힘 (0 = 둘 다 끔)'),
+    ('Gim_Split_Slow_Amp', 150, R11 + '90 → 150 · ' + R7 + '65 → 90 · ' + R5 + '분열 증식: 크게 둔화(Gim_Split_Slow)된 적이 받는 피해 +% 이고 추가 분열도 막힘 (0 = 둘 다 끔)'),
     ('Gim_Split_Slow', 0.3, R6 + '0.2(코드) → 0.3 · 분열 증식: 둔화가 이 이상이면 둔화 카운터'),
     ('Gim_Split_Add', 1, R + '분열 증식: 분열하는 적의 분열 수 +'),
     ('Gim_Split_Chance', 0.25, R6 + '0.12 → 0.25 · ' + R4 + '0.15 → 0.12 · ' + R3 + '0.2 → 0.15 · ' + R2 + '0.25 → 0.2 · ' + '분열 증식: 일반 적을 잡으면 꼬마 젤리가 나올 확률'),
@@ -202,10 +210,10 @@ ENEMY = [
     dict(Id='frost_emperor', Resist='light', Armor=0.15, Hp_Mul=0.9, Trait='regen:1'),
     dict(Id='mecha_crab', Resist='phys', Armor=0.1, Hp_Mul=0.8, Summon='shield_bot', Trait='shield'),
     dict(Id='ring_wyrm', Resist='bolt', Armor=0.15, Summon='bomb_rock', Trait='dash'),
-    dict(Id='jelly_king', Resist=None, Armor=0.1, Hp_Mul=0.78, Trait=None),
+    dict(Id='jelly_king', Resist=None, Armor=0.1, Hp_Mul=1.3, Trait=None),
     # 12-01 3차 보정
     dict(Id='pebble', Hp_Mul=0.6),
-    dict(Id='planet', Hp_Mul=1),
+    dict(Id='planet', Hp_Mul=2.2),
     dict(Id='beetle', Hp_Mul=1.65, Armor=0.25),
     dict(Id='iron', Armor=0.2),
     dict(Id='beetle_steel', Armor=0.35),
@@ -286,7 +294,7 @@ def stage_rows(old):
             bo = old[n]['Boss']
         if n == 15: cnt = 'laser,drone,tesla'     # 12-01 7차 보정
         if n == 5: en = 'jelly,split,sdrone'      # 12-01 5차 보정 (15 · 25 … 는 그대로)
-        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=hm[n]))
+        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=round(hm[n] * STAGE_X.get(n, 1), 4)))
     return rows
 
 

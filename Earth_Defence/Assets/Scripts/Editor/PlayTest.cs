@@ -1050,7 +1050,7 @@ namespace EarthDef.EditorTools
             Force("r_bA");
             Check(rail.tier == 2 && rail.stars == 0 && rail.Has("explode"), "돌파 → 2단계 · 별 0 · 폭발탄");
             Check(B.run.Eligible(Tables.CardById["r_cA1"]) && !B.run.Eligible(Tables.CardById["r_cB1"]), "돌파한 줄의 연계만 열림");
-            Check(rail.S("dmg") == 150, $"탄약 강화 3번 = 피해 +{rail.S("dmg")}%");
+            Check(rail.S("dmg") == 3 * Tables.CardById["r_dmg"].stats[0].val, $"탄약 강화 3번 = 피해 +{rail.S("dmg")}%");
             Check(B.run.Eligible(Tables.CardById["cb_r_l"]) && !B.run.Eligible(Tables.CardById["cb_g_m"]), "콤보: 관통포+레이저 열림 · 미사일 없으면 안 열림");
             Force("cb_r_l"); Force("l_bB"); Force("b_bB"); Force("d_bA"); Force("g_bB");
 

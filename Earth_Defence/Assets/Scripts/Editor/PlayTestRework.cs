@@ -15,15 +15,15 @@ namespace EarthDef.EditorTools
     public partial class PlayTestRunner
     {
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
-        const string RwTurret = "guardian:18:0:0.3 rail:230:0:2.45 laser:58:0:5.5 drone:21:0:9.5 hive:80:0:11 missile:375:420:2.2 bolt:175:0:4.5 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
+        const string RwTurret = "guardian:18:0:0.3 rail:250:0:2.45 laser:58:0:5.5 drone:21:0:9.5 hive:80:0:11 missile:430:485:2.2 bolt:185:0:4.5 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
         const string RwConfig = "Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:3.9 " +
             "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.34 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
             "Exp_Base:5 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
-            "Gim_Shield_Gap:9 Gim_Shield_Pct:18 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.5 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:1.62 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1 Gim_Split_Slow_Amp:90 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Gim_Shield_Gap:9 Gim_Shield_Pct:16 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
+            "Guardian_Max_Aff:1.3 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1 Gim_Split_Slow_Amp:150 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
-        const string RwCard = "b_cd:cd=20 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
+        const string RwCard = "b_cd:cd=20 r_dmg:dmg=95 r_dmg2:dmg=170 r_up:dmg=75,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
 
         static double Inv(string s) => double.Parse(s, CultureInfo.InvariantCulture);
@@ -88,10 +88,10 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    double ten = kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1;     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
+                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 0.7 : kv.Key == 5 ? 0.9 : kv.Key == 10 ? 0.92 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
                     if (System.Math.Abs(hp / (kv.Value * Tables.C("Mon_HP_Base") / 210 * ten) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 (8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 11차 1 x0.7, 5 x0.9, 10 x0.92 (8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------
@@ -365,12 +365,13 @@ namespace EarthDef.EditorTools
             return string.Join(" ", l.ConvertAll(x => x.Key + ":" + x.Value));
         }
 
-        /// <summary>측정 때만 표 값을 바꿈 (set= 에): Stage.4.hp:0.9(배율) · Enemy.mecha_crab.hp:0.8 · Enemy.ufo.armor:0.1 · Enemy.ufo.speed · Enemy.ufo.atk (값) · Turret.bolt.cd:4 (값)</summary>
+        /// <summary>측정 때만 표 값을 바꿈 (set= 에): Stage.4.hp:0.9(배율) · Enemy.mecha_crab.hp:0.8 · Enemy.ufo.armor:0.1 · Enemy.ufo.speed · Enemy.ufo.atk (값) · Turret.bolt.cd:4 (값) · Card.r_dmg.dmg:65 (값)</summary>
         static bool RwOver(string k, double v)
         {
             var p = k.Split('.'); if (p.Length != 3) return false;
             if (p[0] == "Stage") { Tables.Stage(int.Parse(p[1])).hpMul *= (float)v; return true; }
             if (p[0] == "Turret" && p[2] == "cd") { Tables.TurretById[p[1]].cd = (float)v; return true; }
+            if (p[0] == "Card") { var l = Tables.CardById[p[1]].stats; int at = l.FindIndex(x => x.key == p[2]); if (at < 0) throw new System.ArgumentException(k); l[at] = (p[2], v); return true; }
             if (p[0] != "Enemy") throw new System.ArgumentException(k);
             var e = Tables.Enemies[p[1]];
             switch (p[2]) { case "hp": e.hpMul = (float)v; break; case "armor": e.armor = (float)v; break; case "speed": e.speed = (float)v; break; case "atk": e.atkMul = (float)v; break; default: throw new System.ArgumentException(k); }
@@ -380,7 +381,7 @@ namespace EarthDef.EditorTools
         IEnumerator ReworkMeasure(BalArgs a)
         {
             foreach (var (k, v) in a.set) if (!RwOver(k, v)) Tables.SetC(k, v);
-            var rows = new List<string>(); int N = a.probeN;
+            var rows = new List<string>(); int N = a.probeN; Time.captureDeltaTime = 1 / 60f;     // 효과 · 커짐 움직임도 늘 같은 간격
             foreach (int st in a.probe)
                 foreach (var pol in a.pols)
                 {
@@ -390,11 +391,14 @@ namespace EarthDef.EditorTools
                         SaveData.ResetAll(); SaveData.Load(); SaveData.NowOffset = 0;
                         var g = Grow(st); S.best = st - 1; S.baseLv = g.b; for (int i = 0; i < S.tLv.Count; i++) S.tLv[i] = g.t;
                         Lobby.NoIntro = true;
-                        Game.StartStage(st, a.seed + st * 100 + n); yield return null; Popup.CloseAll(); Tutorial.CloseCur();
-                        var b = B; b.atk += g.a; var r = new System.Random(n * 7 + st);
+                        int sd = a.seed == 3 ? new[] { 3000, 5000, 7000 }[n / 6 % 3] : a.seed, sn = a.seed == 3 ? n % 6 : n;      // seed=3 · probeN=18 = 공식 씨앗 3개를 한 번에
+                        Game.StartStage(st, sd + st * 100 + sn); yield return null; Popup.CloseAll(); Tutorial.CloseCur();
+                        int blk = 0;
+                        var b = B; b.atk += g.a; b.enabled = false; /* 실제 프레임 시간으로 저절로 진행되지 않게 — 아래 Tick 으로만 */ var r = new System.Random(sn * 7 + st);
                         bool refreshed = false; float ft = -1f;
                         while (b != null && b.st != Battle.St.End)
                         {
+                            UnityEngine.Random.InitState((sd + st * 100 + sn) * 31 + blk++);      // 같은 씨앗이면 같은 결과 (화면 효과가 프레임마다 무작위를 쓰므로 묶음마다 다시 맞춤)
                             for (int i = 0; i < 600 && b.st != Battle.St.End; i++)
                             {
                                 if (b.st == Battle.St.Pick)
@@ -426,6 +430,7 @@ namespace EarthDef.EditorTools
                     Directory.CreateDirectory("Logs/Bal");
                     File.WriteAllText($"Logs/Bal/rework_{a.label}.json", "[\n" + string.Join(",\n", rows) + "\n]");
                 }
+            Time.captureDeltaTime = 0;
             Tables.Load(true);
         }
     }
