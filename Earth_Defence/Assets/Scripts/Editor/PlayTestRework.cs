@@ -92,10 +92,10 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.15 : kv.Key == 5 ? 0.78 : kv.Key == 10 ? 0.92 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
+                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.23 : kv.Key == 5 ? 0.78 : kv.Key == 10 ? 0.92 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
                     if (System.Math.Abs(hp / (kv.Value * Tables.C("Mon_HP_Base") / 210 * ten) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-02 보정 1 x1.15, 5 x0.78, 10 x0.92 (8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-02 보정 1 x1.23, 5 x0.78, 10 x0.92 (8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------

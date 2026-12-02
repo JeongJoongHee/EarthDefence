@@ -1,5 +1,5 @@
 ﻿Stage,Name,Enemies,Swarm,Elite,Boss,Weak,Enemies_Old,Enemies_Pre,Elite_Pre,Boss_Pre,Resist,Gimmick,Gimmick_Desc,Counter,Hp_Mul,,Enemies = 섞여 나오는 적 · Swarm = 무리 · Elite = 중간 보스 · Boss = 마지막 보스 · Weak/Resist = 스테이지 약점/저항 · Gimmick = 던전 기믹(쉼표로 2개) · Gimmick_Desc = 비우면 String gimd_ 글 · Counter = 추천 터렛(첫 카드 보장 순서)
-1,유성 폭격지대,"pebble,crack,bomb_rock",pebble,big,planet,phys,"pebble,fire","pebble,crack,fire",big,planet,light,meteor_rush,,"rail,guardian",1.15,,
+1,유성 폭격지대,"pebble,crack,bomb_rock",pebble,big,planet,phys,"pebble,fire","pebble,crack,fire",big,planet,light,meteor_rush,,"rail,guardian",1.23,,
 2,재생 나방 둥지,"moth,spider,heal_jelly",moth,moth_king,queen,fire,"pebble,fire,moth","moth,spider,pebble",moth_king,queen,grav,regen_swarm,,missile,0.9936,,
 3,초고속 거미 소굴,"spider,frost_mite,blink_bug",spider,carrier_pod,queen,grav,"fire,moth,spider","fire,moth,spider",beetle_steel,planet,phys,hyper_rush,,"drone,hive",1.1474,,
 4,전파 방벽 궤도,"ufo,shield_bot,shooter_ufo",ufo,mother,mecha_crab,bolt,"pebble,fire,ice,moth","ice,moth,pebble",moth_king,queen,fire,shield_wall,,bolt,1.3099,,
