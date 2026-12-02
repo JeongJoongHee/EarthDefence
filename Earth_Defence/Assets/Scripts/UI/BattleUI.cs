@@ -63,6 +63,8 @@ namespace EarthDef
                 var gl = UIKit.EmphLabel(root, "", 28, Art.Hex("#ffd9a8")); gl.name = "Gimmick"; gl.rectTransform.TL(150, 256, 780, 44);   // 11차 #4 #9: 24 > 28 강조
                 UIKit.Fit(gl, stRow.gimmicks.Length > 1 ? stRow.GimmickName : L.T("gim_" + stRow.gimmicks[0]) + " : " + stRow.GimmickText(0), 28);
             }
+            // 12-02 11차 의견 "보스와 중간보스 체력바 퀄리티 업": 기믹 줄 아래 큰 체력바 (보스 · 중간 보스가 나오면 톡 나타남)
+            if (BossBarOn) BuildBossBar(b.mode == "stage" && b.lab == null && stRow?.gimmicks != null && stRow.gimmicks.Length > 0 ? 304 : 262);
             var sp = UIKit.Btn(root, "btn_cream", null, 34, ToggleSpeed, "Speed"); ((RectTransform)sp.transform).TL(948, 192, 104, 84);
             speedT = UIKit.Label(sp.transform, SpeedText(b.speed), 30, Art.Ink, TextAnchor.MiddleCenter, false); speedT.rectTransform.Fill(0, 8, 0, 0);
             speedLock = UIKit.Img(sp.transform, Art.Icon("lock"), "Lock"); speedLock.raycastTarget = false; speedLock.rectTransform.Place(1, 0, new Vector2(4, -4), new Vector2(40, 40), new Vector2(1, 0));
@@ -221,10 +223,95 @@ namespace EarthDef
             box.localScale = Vector3.one * (ready ? 1f + 0.04f * k : 1f);
         }
 
+        // ---------- 12-02 11차 의견: 보스 · 중간 보스 큰 체력바 ----------
+        // 얼굴(등급 색 고리) · [보스]/[중간 보스] 꼬리표 · 이름 · 남은 % · 깎인 만큼 흰 줄이 잠깐 남았다 따라옴 · 10% 눈금 · 맞으면 살짝 떨림 · 30% 아래 깜빡임
+        public static bool BossBarOn => Tables.Ci("Boss_Bar_On", 1) == 1;
+        RectTransform bossBar; CanvasGroup bossGroup; Image bossRing, bossFace, bossTag, bossFill, bossTrail; Text bossTagT, bossName, bossPct;
+        Enemy bossOf; float bossK = 1, bossTrailK = 1, bossHold, bossShake, bossPop = 1; int bossPctN = -1; Vector2 bossBarPos; Color bossCol;
+        /// <summary>시험용</summary>
+        public Enemy BossOf => bossOf;
+        public float BossTrailK => bossTrailK;
+        public float BossK => bossK;
+        public float BossAlpha => bossGroup ? bossGroup.alpha : 0;
+        void BuildBossBar(float y)
+        {
+            bossBar = UIKit.Rect(root, "BossBar"); bossBar.TL(96, y, 888, 116); bossBarPos = bossBar.anchoredPosition;
+            bossGroup = bossBar.gameObject.AddComponent<CanvasGroup>(); bossGroup.blocksRaycasts = false; bossGroup.interactable = false; bossGroup.alpha = 0;
+            var fr = UIKit.Panel(bossBar, "pill_dark", "Frame"); fr.rectTransform.TL(52, 14, 836, 96); fr.color = new Color(1, 1, 1, 0.95f);
+            bossRing = UIKit.Img(bossBar, Art.UI("portrait"), "Ring"); bossRing.type = Image.Type.Simple; bossRing.raycastTarget = false; bossRing.rectTransform.TL(0, 0, 116, 116);   // 둥근 얼굴 판 (늘이면 모양이 깨져 Simple)
+            bossFace = UIKit.Img(bossRing.transform, null, "Face"); bossFace.preserveAspect = true; bossFace.raycastTarget = false; bossFace.rectTransform.Fill(10, 10, 10, 10);
+            bossTag = UIKit.Panel(bossBar, "pill", "Tag"); bossTag.rectTransform.TL(126, 22, 156, 44);
+            bossTagT = UIKit.Label(bossTag.transform, "", 26, Color.white); bossTagT.rectTransform.Fill(0, 3, 0, 0);
+            bossName = UIKit.EmphLabel(bossBar, "", 32, Color.white, TextAnchor.MiddleLeft); bossName.name = "BossName"; bossName.rectTransform.TL(294, 18, 440, 50);
+            bossPct = UIKit.EmphLabel(bossBar, "", 32, Art.Gold, TextAnchor.MiddleRight); bossPct.name = "BossPct"; bossPct.rectTransform.TL(736, 18, 136, 50);
+            var tr = UIKit.Panel(bossBar, "track", "Track"); tr.rectTransform.TL(126, 70, 748, 32); tr.color = new Color(0.32f, 0.22f, 0.17f);
+            Image Fill(string nm, Color c)
+            {
+                var f = UIKit.Img(tr.transform, Art.UI("fill"), nm); f.color = c; f.raycastTarget = false;
+                f.rectTransform.anchorMin = Vector2.zero; f.rectTransform.anchorMax = Vector2.one; f.rectTransform.offsetMin = new Vector2(4, 4); f.rectTransform.offsetMax = new Vector2(-4, -4);
+                return f;
+            }
+            bossTrail = Fill("Trail", new Color(1f, 0.96f, 0.82f));
+            bossFill = Fill("Fill", Art.Red);
+            var sh = UIKit.Plain(bossFill.transform, new Color(1, 1, 1, 0.28f), "Shine"); sh.raycastTarget = false;      // 윗부분 윤기
+            sh.rectTransform.anchorMin = new Vector2(0, 0.55f); sh.rectTransform.anchorMax = new Vector2(1, 0.9f); sh.rectTransform.offsetMin = new Vector2(6, 0); sh.rectTransform.offsetMax = new Vector2(-6, 0);
+            for (int i = 1; i < 10; i++)
+            {   // 10% 눈금 (가운데 50% 는 조금 길고 진하게)
+                var tk = UIKit.Plain(tr.transform, new Color(0.18f, 0.11f, 0.08f, i == 5 ? 0.6f : 0.38f), "Tick" + i); tk.raycastTarget = false;
+                tk.rectTransform.anchorMin = tk.rectTransform.anchorMax = new Vector2(i / 10f, 0.5f);
+                tk.rectTransform.sizeDelta = new Vector2(i == 5 ? 4 : 3, i == 5 ? 24 : 18); tk.rectTransform.anchoredPosition = Vector2.zero;
+            }
+            bossBar.gameObject.SetActive(false);
+        }
+        void SetBoss(Enemy e)
+        {
+            bossOf = e; bool boss = e.row.IsBoss;
+            bossCol = boss ? Art.Red : Art.Purple;
+            bossRing.color = Color.Lerp(Color.white, bossCol, 0.55f);
+            bossFace.sprite = Art.Enemy(e.row);
+            bossTag.color = bossCol; bossTagT.text = L.T(boss ? "boss_head_short" : "elite_head_short");
+            UIKit.Fit(bossName, e.row.name, 32);
+            bossK = bossTrailK = Mathf.Clamp01((float)(e.hp / System.Math.Max(1, e.maxHp))); bossHold = 0; bossShake = 0; bossPop = 0; bossPctN = -1;
+            bossFill.color = bossCol;
+            bossBar.gameObject.SetActive(true);
+        }
+        void BossBarStep(float dt)
+        {
+            if (bossBar == null) return;
+            Enemy want = null;
+            foreach (var e in b.enemies)
+                if (e != null && !e.dead && (e.row.IsBoss || e.row.IsElite) && (want == null || (e.row.IsBoss && !want.row.IsBoss))) want = e;
+            if (want != null && want != bossOf) SetBoss(want);
+            b.BossBarOf = want;
+            if (bossOf == null) return;
+            float k = bossOf.dead ? 0 : Mathf.Clamp01((float)(bossOf.hp / System.Math.Max(1, bossOf.maxHp)));
+            if (k < bossK - 0.0001f) { bossShake = Mathf.Max(bossShake, Mathf.Lerp(0.08f, 0.2f, Mathf.Clamp01((bossK - k) * 10))); bossHold = Tables.Cf("Boss_Bar_Trail_Wait", 0.35f); }
+            bossK = k;
+            if (bossTrailK < k) bossTrailK = k;                                     // 회복이면 바로
+            else if (bossHold > 0) bossHold -= dt;
+            else bossTrailK = Mathf.MoveTowards(bossTrailK, k, dt * Mathf.Max(0.5f, (bossTrailK - k) * 4f));
+            UIKit.SetBar(bossFill, k); UIKit.SetBar(bossTrail, bossTrailK);
+            int pct = Mathf.CeilToInt(k * 100);
+            if (pct != bossPctN) { bossPctN = pct; bossPct.text = L.F("boss_bar_hp", pct); }
+            bossFill.color = k < 0.3f && k > 0 ? Color.Lerp(bossCol, Color.white, (Mathf.Sin(Time.unscaledTime * 12f) + 1) * 0.2f) : bossCol;
+            // 나타남(톡 커짐) · 떨림 · 사라짐
+            float target = want == null ? 0 : 1;
+            bossGroup.alpha = Mathf.MoveTowards(bossGroup.alpha, target, dt / (target > 0 ? 0.2f : 0.45f));
+            if (bossPop < 1)
+            {
+                bossPop = Mathf.Min(1, bossPop + dt / 0.28f); float t = bossPop;
+                bossBar.localScale = Vector3.one * (1 - (1 - t) * 0.12f + Mathf.Sin(t * Mathf.PI) * 0.06f);
+            }
+            if (bossShake > 0) bossShake = Mathf.Max(0, bossShake - dt);
+            bossBar.anchoredPosition = bossBarPos + new Vector2(Mathf.Sin(Time.unscaledTime * 95f) * 26f * bossShake, 0);
+            if (want == null && bossGroup.alpha <= 0) { bossOf = null; bossBar.gameObject.SetActive(false); }
+        }
+
         void Update()
         {
             if (b == null) return;
             Refresh();
+            BossBarStep(Time.unscaledDeltaTime);
             if (bannerT > 0)
             {
                 bannerT -= Time.unscaledDeltaTime;

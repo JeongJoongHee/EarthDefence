@@ -1,5 +1,14 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-02 밤 2 — 11차 결과 의견 7칸 반영 + 11차 아트 25장 넣음)
+- 요청 = "수정안 결과 확인해줘" = `11차_수정안_결과.html` 의견 7칸. 보고 = **`11차_의견_반영_결과.html`** (키 earthdef-rev11fb-1202, 캡처 `캡쳐본 모음/11차_의견_반영/`) — 확인 칸 fb-fold · fb-gear · fb-bar · fb-hit · fb-shake · fb-art. 보고서 `tools/report_rev11fb.py <의견 전 캡처> <아트 전 캡처> "<시험>" "<밸런스>"`.
+- 의견: v11-speed 그대로(Speed_Need_NoAds 1) · v11-dome 이미 그렇게(확인만) · v11-stage 접기/펼치기 단추(`Lobby.StageFold` PlayerPrefs stage_fold, 접으면 몬스터 · 보스 줄만 숨김, 시험은 PlayTestRunner.Start 에서 펼침) · v11-font 장비 탭 능력치 6칸만 11차 전으로(이름 26 · 값 32 갈색) · v11-play 큰 체력바(BattleUI.BuildBossBar/BossBarStep · Battle.BossBarOf = 그 적 머리 위 줄 숨김) + 타격감(Enemy.HitReact/HitVisual 그림만 · Fx.Shake 그릴 때만 카메라) — 직접 요청이라 바로 함(아트 · 기획 숫자는 제가 정한 첫 값).
+- Config = Boss_Bar_On · Boss_Bar_Trail_Wait 0.35 · Hit_Fx_On · Hit_Punch 0.16 · Hit_Recoil 0.09 · Hit_Shake (rev11_tables.py) · 글자 stage_fold · stage_unfold · boss_bar_hp.
+- 밸런스: 같은 공식 씨앗 80줄이 rework_rv11 과 한 칸도 안 다름(rework_rvfb) = 7/7 그대로.
+- 11차 아트: `요청 사항/11차_아트/` 25장(Bg 10 · Icon 7 · Fx/steam · Story 7) 넣음 + World.SteamStep `Art.Fx("steam") ?? puff`. **남은 스토리 5컷(pro_07 · pro_08 · epi_01 · epi_03 · epi_04)은 Gemini 가 그리면 Art/Story/ 에 파일만 넣으면 됨** (지금은 액자 숨김).
+- 시험 19종 795줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공. 시험 고침: 3차 무한 모드 끝(0.3초 사이 카드 창이 뜨면 안 끝남 → 먼저 고름). **AAB 안 구움** (마지막 = 4번 1.0.4).
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 11차_의견_반영_결과.html` ② 남은 스토리 5컷이 오면 넣고 RunR9 · RunRev11 촬영 ③ AAB 여부는 사용자가 정함.
+
 ## ▶ 재개 메모 [Claude] (2026-12-02 밤 — 11차 수정안 17개 반영 · 밸런스 7/7)
 - 요청 = "11차 기획안 및 md파일 보고 내용을 적용해줘" = `요청 사항/11차_수정안_기획서.md` (Antigravity, #1~#17). 기획서 HTML 결정 칸이 비어 있어 **명세 기본값 · 추천값 그대로** (보고 첫머리에 해석). 보고 = **`11차_수정안_결과.html`** (키 earthdef-rev11-r-1202, 캡처 `캡쳐본 모음/11차_수정안/` 전·뒤 15쌍) — 확인 칸 v11-speed · v11-dome · v11-stage · v11-font · v11-look · v11-art · v11-play.
 - 넣은 것: 온천 김(World SteamStep · Earth_Steam_On) · 스토리 Cut 칸 + [이전]/[다음] + 줄 번호 + 로비 [스토리 다시 보기] · 스테이지 칸 늘 펼침 · 가운데 · 추천 터렛 화면에서 뺌(표 Counter 남김) · 엘리트 설명 따로(gimd_elite_*) · UIKit EmphLabel · FrameBox · AutoShrink(MinFit 0.75) · 작은 글씨 26~28 · ~요 단문화 · 외형 5등급 · 테두리 · 코스튬 액티브 27종(왼쪽 단추) · 돔 액티브 2회(오른쪽, 기본 돔 없음 · 예전 자동 효과 뺌 · 별바다/황금도 단추) · 배속 = 광고 제거만(Speed_Need_NoAds) · 타이틀 1.3배 · 끈끈이 반투명 0.32/0.48 · 바닥층 3.

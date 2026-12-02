@@ -450,3 +450,6 @@ gimd_elite_split_flood,"대규모 분열 물량전! 감속 장판과 빛 광역 
 gimd_elite_heavy_armor,"중장갑 정예군 강림! 장갑 무시, 약화 세팅 필수, 보상 2배",,,
 gimd_elite_titan_boss,"초거대 정예 괴수 연속 강림! 극딜 화력 필수, 보상 2배",,,
 gimd_elite_phase_blink,"고속 점멸 회피단 1.25배! 확정 명중 무기 필수, 보상 2배",,,
+stage_fold,접기,,,
+stage_unfold,펼치기,,,
+boss_bar_hp,{0}%,,,

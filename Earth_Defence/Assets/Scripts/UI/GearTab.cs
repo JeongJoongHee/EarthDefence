@@ -81,10 +81,11 @@ namespace EarthDef
             for (int i = 0; i < keys.Length; i++)
             {
                 var box = UIKit.Panel(root, "card_white", "Stat" + i); box.rectTransform.TL(24 + i % 3 * 346, 624 + i / 3 * 70, 336, 62);
-                UIKit.LabelS(box.transform, L.T(keys[i]).TrimEnd(' ', '-'), 28, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.Fill(20, 6, 120, 2);
-                statV[i] = UIKit.EmphLabel(box.transform, "", 36, Color.white, TextAnchor.MiddleRight); statV[i].gameObject.AddComponent<AutoShrink>(); statV[i].rectTransform.Fill(120, 6, 20, 2);   // 11차 #4: 32 > 36 강조 (흰 글자 + 갈색 테두리 — 갈색 글자에 갈색 테두리면 뭉개짐)
+                // 12-02 11차 의견 "카피 장비 능력창은 이전으로 복귀": 이름 26 · 값 32 갈색 (11차 강조 테두리 · 크기 키우기를 되돌림)
+                UIKit.Label(box.transform, L.T(keys[i]).TrimEnd(' ', '-'), 26, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.Fill(20, 6, 120, 2);
+                statV[i] = UIKit.Label(box.transform, "", 32, Art.Ink, TextAnchor.MiddleRight, false); statV[i].rectTransform.Fill(120, 6, 20, 2);
             }
-            statT = UIKit.LabelS(top.transform, "", 26, Art.Soft, TextAnchor.MiddleCenter, false); statT.rectTransform.TL(206, 588, 620, 20); statT.gameObject.SetActive(false);
+            statT = UIKit.Label(top.transform, "", 22, Art.Soft, TextAnchor.MiddleCenter, false); statT.rectTransform.TL(206, 588, 620, 20); statT.gameObject.SetActive(false);
 
             gearB = UIKit.Btn(root, "btn_orange", "", 34, () => { showChips = false; Refresh(); }, "GearList"); ((RectTransform)gearB.transform).TL(26, 768, 300, 96);
             chipB = UIKit.Btn(root, "btn_cream", "", 34, () => { showChips = true; Refresh(); }, "ChipList"); ((RectTransform)chipB.transform).TL(336, 768, 300, 96);

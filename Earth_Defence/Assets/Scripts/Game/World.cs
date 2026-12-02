@@ -320,7 +320,7 @@ namespace EarthDef
             int idx = -1;
             for (int i = 0; i < steam.Length; i++) if (!steam[i] || !steam[i].enabled) { idx = i; break; }
             if (idx < 0) return;
-            if (!steam[idx]) { steam[idx] = Spr("Steam" + idx, Art.Fx("puff"), Vector2.zero, -49); steam[idx].color = new Color(1, 1, 1, 0); }
+            if (!steam[idx]) { steam[idx] = Spr("Steam" + idx, Art.Fx("steam") ?? Art.Fx("puff"), Vector2.zero, -49); steam[idx].color = new Color(1, 1, 1, 0); }   // 12-02 11차 아트: 온천 김 전용 그림 (없으면 예전 연기)
             var sr = steam[idx];
             Vector2 at;
             if (Lobby)

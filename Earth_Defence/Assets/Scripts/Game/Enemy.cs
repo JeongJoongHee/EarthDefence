@@ -150,7 +150,7 @@ namespace EarthDef
                 burnT -= dt; burnTick -= dt;
                 if (burnTick <= 0) { burnTick = 0.5f; Combat.Raw(this, burnDps * 0.5, false, burnSrc); if (dead) return; }
             }
-            if (flash > 0) { flash -= dt; white.color = new Color(1, 1, 1, Mathf.Clamp01(flash / 0.1f) * 0.85f); }
+            if (flash > 0) { flash -= dt; white.color = new Color(1, 1, 1, Mathf.Clamp01(flash / 0.1f) * (HitFxOn ? 1f : 0.85f)); }
 
             GimStep(dt);       // 11-30 던전 · 고유 기믹 (재생 · 보호막 · 점멸 · 돌진)
 
@@ -208,13 +208,49 @@ namespace EarthDef
             }
         }
 
-        float wob; bool hasBar; double barHp = -1;
+        // ---------- 12-02 11차 의견 "적을 타격했을 때 타격감": 찌그러졌다 튀어 오름 · 뒤로 살짝 밀림 · 흰 번쩍 (그림만 — 위치 pos · 피해 · 판정은 그대로) ----------
+        static bool HitFxOn => Tables.Ci("Hit_Fx_On", 1) == 1;
+        float punch, punchAmp, recoil, recoilAmp; bool visOff;
+        /// <summary>시험용: 그림 크기 · 그림 위치가 실제와 다른지</summary>
+        public float PunchNow => punch;
+        public Vector2 VisualOffset => (Vector2)transform.position - pos;
+        /// <summary>맞았을 때 (Combat.Raw) — 치명이면 더 크게. 짧게 여러 번 맞으면 반쯤 돌아온 뒤에야 다시 튐 (레이저 · 화상처럼 잦은 피해에 떨지 않게)</summary>
+        public void HitReact(bool crit)
+        {
+            if (dead || !HitFxOn) return;
+            if (punch > 0.45f && !crit) return;
+            float kind = row.IsBoss ? 0.35f : row.IsElite ? 0.5f : 1f, kindR = row.IsBoss ? 0.25f : row.IsElite ? 0.4f : 1f;
+            punch = 1f; punchAmp = Tables.Cf("Hit_Punch", 0.16f) * kind * (crit ? 1.6f : 1f);
+            recoil = 1f; recoilAmp = Tables.Cf("Hit_Recoil", 0.09f) * kindR * (crit ? 1.6f : 1f);
+            flash = crit ? 0.14f : 0.1f;
+            if (crit && (row.IsBoss || row.IsElite)) Fx.Shake(row.IsBoss ? 0.07f : 0.05f, 0.12f);
+        }
+        void HitVisual(float dt)
+        {
+            if (punch > 0)
+            {   // 0.14초: 맞는 순간 납작 · 옆으로 퍼짐 → 살짝 길쭉하게 튀었다가 제 모양
+                punch = Mathf.Max(0, punch - dt / 0.14f);
+                float t = 1 - punch, k = Mathf.Sin(t * Mathf.PI * 1.5f) * punch;
+                transform.localScale = new Vector3(size * (1 + punchAmp * k), size * (1 - punchAmp * 0.7f * k), size);
+                if (punch <= 0) transform.localScale = Vector3.one * size;
+            }
+            if (recoil > 0)
+            {   // 온 길 반대로 확 밀렸다가 0.12초에 제자리 (그림만)
+                recoil = Mathf.Max(0, recoil - dt / 0.12f);
+                transform.position = pos - dir * (recoilAmp * recoil * recoil); visOff = true;
+            }
+            else if (visOff) { transform.position = pos; visOff = false; }
+        }
+
+        float wob; bool hasBar, barHidden; double barHp = -1;
         bool raged; float rageT;
         void Wobble() { wob = 0.15f; }
         void LateUpdate()
         {
             if (wob > 0) { wob -= Time.deltaTime; transform.localRotation = baseRot * Quaternion.Euler(0, 0, Mathf.Sin(wob * 60) * 8 * wob / 0.15f); }
+            if (!dead && (punch > 0 || recoil > 0 || visOff)) HitVisual(Time.deltaTime);
             if (hasBar && turnToDir) { barBg.transform.rotation = Quaternion.identity; barFill.transform.rotation = Quaternion.identity; }
+            if (hasBar && barHidden != (Battle.I != null && Battle.I.BossBarOf == this)) { barHidden = !barHidden; barBg.enabled = barFill.enabled = !barHidden; }      // 11차 의견: 화면 위 큰 체력바에 나온 적은 머리 위 줄을 숨김
             if (hasBar && hp != barHp) { barHp = hp; float k = (float)(hp / maxHp); barFill.size = new Vector2(1.6f * Mathf.Clamp01(k), 0.3f); barFill.transform.localPosition = barBg.transform.localPosition + new Vector3(-0.8f * (1 - k) * barK / size, 0, 0); }
         }
 

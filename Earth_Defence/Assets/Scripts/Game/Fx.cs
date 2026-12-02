@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace EarthDef
@@ -182,8 +183,41 @@ namespace EarthDef
             if (it.num) it.tx.color = c; else it.sr.color = c;
         }
 
+        // ---------- 12-02 11차 의견 타격감: 화면 흔들림 ----------
+        // 카메라를 그릴 때만 옮기고 다 그리면 되돌림 → World.Top 처럼 카메라 자리로 하는 계산(적 나오는 줄 등)은 흔들림을 못 봄 (판정 · 밸런스 그대로)
+        static float shakeAmp, shakeT, shakeLife; static Vector3 shakeSaved; static bool shakeOn, shakeHooked;
+        /// <summary>시험용 · 지금 흔들림 세기 (칸)</summary>
+        public static float ShakeNow => shakeT > 0 && shakeLife > 0 ? shakeAmp * shakeT / shakeLife : 0;
+        public static int Shakes;   // 시험용: 흔든 횟수
+        public static void Shake(float amp, float time)
+        {
+            if (Tables.Ci("Hit_Shake", 1) != 1 || amp <= 0 || time <= 0) return;
+            if (ShakeNow >= amp) return;           // 더 센 흔들림이 도는 중이면 그대로
+            shakeAmp = amp; shakeT = shakeLife = time; Shakes++;
+            if (!shakeHooked)
+            {
+                shakeHooked = true;
+                RenderPipelineManager.beginCameraRendering += (ctx, cam) => ShakeBegin(cam);
+                RenderPipelineManager.endCameraRendering += (ctx, cam) => ShakeEnd(cam);
+            }
+        }
+        static void ShakeBegin(Camera cam)
+        {
+            float a = ShakeNow;
+            if (a <= 0 || World.I == null || cam != World.I.cam) return;
+            shakeSaved = cam.transform.position; shakeOn = true;
+            float t = Time.unscaledTime * 52f;
+            cam.transform.position = shakeSaved + new Vector3(Mathf.Sin(t), Mathf.Cos(t * 1.37f) * 0.8f, 0) * a;
+        }
+        static void ShakeEnd(Camera cam)
+        {
+            if (!shakeOn || World.I == null || cam != World.I.cam) return;
+            cam.transform.position = shakeSaved; shakeOn = false;
+        }
+
         void Update()
         {
+            if (shakeT > 0) shakeT -= Time.unscaledDeltaTime;
             float dt = Time.deltaTime;
             for (int i = live.Count - 1; i >= 0; i--)
             {

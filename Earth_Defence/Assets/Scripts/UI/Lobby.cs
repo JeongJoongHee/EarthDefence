@@ -115,8 +115,12 @@ namespace EarthDef
         // 11-16 밤 2차 의견: 약점 → 그 밑에 보통 · 엘리트 → 그 밑에 "나오는 적"(접기 · 펼치기) · 순찰 · 전투 시작은 돔 바로 위
         RectTransform enemyBox, patrolRT, startRT;
         Image stageCard;
-        /// <summary>12-02 11차 #3: 스테이지 칸은 늘 펼침 (접기 단추 없음) — 옛 시험 호환용으로만 남김</summary>
+        /// <summary>12-02 11차 #3: 스테이지 칸은 늘 펼침 (접기 단추 없음) — 옛 시험 호환용으로만 남김 (접기는 아래 StageFold)</summary>
         public static bool enemiesOpen = true;
+        /// <summary>12-02 11차 의견 "접기 // 펼치기 토글 버튼이 필요": 접으면 일반 몬스터 · 중간 보스 · 보스 줄을 숨김 (기믹 설명 · 약점 · 저항은 남김).
+        /// 이 폰에 기억 (PlayerPrefs stage_fold, 처음 = 펼침)</summary>
+        public static bool StageFold { get => PlayerPrefs.GetInt("stage_fold", 0) == 1; set => PlayerPrefs.SetInt("stage_fold", value ? 1 : 0); }
+        Button foldB; Text foldT; Image foldA;
         float cardH = 788;
         void BuildBattle(RectTransform page)
         {
@@ -136,6 +140,10 @@ namespace EarthDef
             var crown = UIKit.Img(eliteB.transform, Art.Icon("crown"), "Crown"); crown.raycastTarget = false; crown.rectTransform.Place(0, 1, new Vector2(-12, 20), new Vector2(54, 54), new Vector2(0, 1));
             dungeon = UIKit.Rect(card.transform, "Dungeon"); dungeon.TL(32, 200, 896, 100);
             enemyBox = UIKit.Rect(card.transform, "EnemyBox"); enemyBox.TL(0, 300, 960, 480);
+            // 접기 / 펼치기 (칸 아래 끝에 반쯤 걸친 작은 단추 — 자리는 RefreshStageInfo 에서 칸 높이에 맞춤)
+            foldB = UIKit.Btn(card.transform, "btn_cream", null, 28, ToggleFold, "StageFold");
+            foldA = UIKit.Img(foldB.transform, Art.Icon("play"), "Arrow"); foldA.raycastTarget = false; foldA.rectTransform.Place(0, 0.5f, new Vector2(44, 4), new Vector2(30, 30), new Vector2(0.5f, 0.5f));   // 가운데 기준으로 돌려야 제자리
+            foldT = UIKit.Label(foldB.transform, "", 28, Art.Ink, TextAnchor.MiddleCenter, false); foldT.rectTransform.Fill(50, 8, 12, 0);
 
             // [전투 시작](위) + 순찰(아래, 4차 수정안 "순찰 보상을 전투 시작 버튼 아래로") — 돔 바로 위 (PlaceOverDome)
             // 6차 수정안 "순찰 보상 크기를 전투 시작 크기와 맞추고, 누르면 몇 분 순찰 · 얼마 얻었는지 안내 창 (받기 / 광고 2배)"
@@ -162,6 +170,12 @@ namespace EarthDef
             if (S.stage == 1) { StoryView.Play("prologue", 0, () => { if (has) StoryView.Play(id, 0, null); }); return; }
             if (!has) { Toast.Show(L.T("story_none")); return; }
             StoryView.Play(id, 0, null);
+        }
+
+        public void ToggleFold()
+        {
+            StageFold = !StageFold;
+            Refresh(); PlaceOverDome();
         }
 
         // ---------- 12-02 11차 #3 #4 스테이지 정보: 기믹 설명 강조 상자 + 적 칸 (모두 가운데) ----------
@@ -197,7 +211,9 @@ namespace EarthDef
             dungeon.sizeDelta = new Vector2(896, gh);
             float y = 0;
             enemyBox.anchoredPosition = new Vector2(0, -(200 + gh + (gh > 0 ? 12 : 0)));
-            // ② 일반 몬스터 (가운데 정렬 — 스테이지 약점이 있으면 칸 아래 약점 띠는 뺌: 아래 약점 배지에 크게)
+            bool fold = StageFold;
+            // ② 일반 몬스터 (가운데 정렬 — 스테이지 약점이 있으면 칸 아래 약점 띠는 뺌: 아래 약점 배지에 크게) · 접었으면 ② ~ ④ 없음
+            if (!fold) {
             var hd = UIKit.Label(enemyBox, L.T("enemy_normal_head"), 30, Art.Brown, TextAnchor.MiddleCenter, false); hd.rectTransform.TL(0, y, 960, 38); y += 42;
             var row2 = UIKit.Rect(enemyBox, "Enemies"); row2.TL(0, y, 960, 120);
             int ne = Mathf.Min(6, st.enemies.Length); float sz = 96f, gap = 18f;
@@ -208,6 +224,7 @@ namespace EarthDef
             // ③ 중간 보스 · ④ 보스 (각각 가운데 카드, 보스는 붉은 강조 테두리)
             if (Tables.Enemies.TryGetValue(st.elite, out var em)) { BossRow(enemyBox, "EliteBox", em, L.T("elite_head_short"), y, 520, 108, 88, 34, false); y += 118; }
             if (Tables.Enemies.TryGetValue(st.boss, out var bo)) { BossRow(enemyBox, "BossBox", bo, L.T("boss_head_short"), y, 560, 118, 98, 38, true); y += 132; }
+            }
             // ⑤ 약점 · 저항 (가운데, 강조 테두리) — 추천 터렛은 화면에서 뺌 (Stage 표 Counter 는 첫 카드 보정에 그대로 씀)
             var badges = UIKit.Rect(enemyBox, "DungeonRow"); badges.TL(0, y, 960, 76);
             bool hw = !string.IsNullOrEmpty(st.weak), hr = !string.IsNullOrEmpty(st.resist);
@@ -216,8 +233,11 @@ namespace EarthDef
             if (hw) { ElemBadge(badges, "WeakBadge", L.T("gim_weak"), st.weak, "x" + Tables.C("Weak_Mul", 2).ToString("0.#"), bx, ww, 32, Art.Gold); bx += ww + gx; }
             if (hr) ElemBadge(badges, "ResistBadge", L.T("gim_resist"), st.resist, "x" + Tables.C("Resist_Mul", 0.5).ToString("0.##"), bx, rw, 30, Art.Hex("#cfe3ff"));
             if (hw || hr) y += 84;
-            cardH = 200 + gh + (gh > 0 ? 12 : 0) + y + 8;
+            cardH = 200 + gh + (gh > 0 ? 12 : 0) + y + 8 + 26;     // + 26 = 아래 끝 접기 단추 자리
             stageCard.rectTransform.sizeDelta = new Vector2(960, cardH);
+            ((RectTransform)foldB.transform).TL(375, cardH - 30, 210, 62);
+            foldT.text = L.T(fold ? "stage_unfold" : "stage_fold");
+            foldA.rectTransform.localEulerAngles = new Vector3(0, 0, fold ? -90 : 90);      // 펼치기 = 아래 · 접기 = 위
             enemyBox.sizeDelta = new Vector2(960, y);
         }
 

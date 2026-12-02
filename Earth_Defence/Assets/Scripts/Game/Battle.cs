@@ -38,6 +38,8 @@ namespace EarthDef
         public int dropGear, dropChip;
 
         public readonly List<Enemy> enemies = new();
+        /// <summary>12-02 11차 의견: 지금 화면 위 큰 체력바에 나온 보스 · 중간 보스 (그 적은 머리 위 작은 줄을 숨김) — BattleUI 가 정함</summary>
+        public Enemy BossBarOf;
         readonly List<Enemy> addE = new();
         readonly List<Attack> attacks = new();
         readonly List<Attack> addA = new();

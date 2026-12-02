@@ -114,6 +114,7 @@ namespace EarthDef.EditorTools
         {
             string mode = SessionState.GetString(PlayTest.ModeKey, "");
             float timeout = Time.realtimeSinceStartup + (mode == "bal" ? 7000f : 420f);
+            Lobby.StageFold = false;      // 12-02 11차 의견: 스테이지 칸 접기는 폰에 기억 → 시험은 늘 펼친 채로 시작
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && mode != "art" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
             var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "rev11" ? Rev11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
@@ -656,6 +657,7 @@ namespace EarthDef.EditorTools
             yield return Wait(0.3f);
             Capture("34_endless");
             double dia0 = S.dia;
+            for (int i = 0; i < 20 && B.st == Battle.St.Pick; i++) B.Choose(0);      // 12-02: 위 0.3초 기다리는 사이 레벨업 카드 창이 뜨면 판이 안 끝남 (시험 흔들림)
             B.immune = 0; B.HurtBase(B.baseMax * 10, Vector2.zero); B.Tick(Battle.StepSec);
             Check(B.st == Battle.St.End && S.endlessBest >= 70 && B.rewardDia >= 4 && S.dia == dia0 + B.rewardDia, $"무한 모드 끝: 버틴 {S.endlessBest:0}초 · 다이아 +{B.rewardDia}");
             double gold1 = S.gold;

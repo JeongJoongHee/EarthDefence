@@ -101,6 +101,8 @@ namespace EarthDef
             if (src != null) src.dmgDone += d;
             if (number) Audio.Play(Audio.Sfx.Hit);
             if (number && (SaveData.Cur == null || SaveData.Cur.nums)) Fx.Number(e.Pos + Vector2.up * e.radius, d, crit, e);
+            if (!killed && number) e.HitReact(crit);      // 12-02 11차 의견: 타격감 (그림만)
+            if (killed && (e.row.IsBoss || e.row.IsElite) && Tables.Ci("Hit_Shake", 1) == 1) Fx.Shake(e.row.IsBoss ? 0.28f : 0.16f, e.row.IsBoss ? 0.45f : 0.3f);
             if (killed) Battle.I?.OnKill(e, src);
             return killed;
         }

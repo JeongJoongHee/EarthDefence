@@ -85,6 +85,63 @@ namespace EarthDef.EditorTools
                 Capture("v11_03_slime");
             }
 
+            // ---------- 3b) 11차 결과 의견 (v11-play): 보스 · 중간 보스 큰 체력바 · 타격감 · 화면 흔들림 ----------
+            {
+                var b = Battle.I; var ui = Object.FindAnyObjectByType<BattleUI>();
+                foreach (var e in b.enemies) e.dead = true;
+                yield return Wait(0.6f);
+                var tr = b.run.Get("guardian");
+                // 터렛이 계속 쏘면 "맞은 뒤 제 모양으로" 를 못 봄 → 이 시험 동안만 터렛을 뺌 (끝에 되돌림, 날아가던 탄은 처음 0.5초 안에 다 닿음)
+                var keepUnits = new List<TurretUnit>(b.units); b.units.Clear();
+                var st3 = Tables.Stage(3);
+                var el = b.Spawn(st3.elite, new Vector2(-1.2f, 3.2f)); el.hold = true;
+                yield return Wait(0.5f);
+                var nameT = GameObject.Find("BossBar/BossName")?.GetComponent<Text>();
+                var wbar = el.transform.Find("BarBg")?.GetComponent<SpriteRenderer>();
+                Check(ui != null && ui.BossOf == el && ui.BossAlpha > 0.9f && b.BossBarOf == el && nameT != null && nameT.text == el.row.name && wbar != null && !wbar.enabled,
+                      $"중간 보스가 나오면 위에 큰 체력바 (이름 {nameT?.text} · 보임 {ui?.BossAlpha:0.0}) · 머리 위 작은 줄은 숨김");
+                Combat.Raw(el, el.maxHp * 0.3, false, tr); yield return null; yield return null;
+                float k1 = ui.BossK, t1 = ui.BossTrailK; Vector2 off1 = el.VisualOffset; float p1 = el.PunchNow; float sx = el.transform.localScale.x, sy = el.transform.localScale.y;
+                Check(Mathf.Abs(k1 - 0.7f) < 0.02f && t1 > k1 + 0.2f, $"맞으면 체력바 70% · 깎인 만큼 흰 줄이 잠깐 남음 (빨강 {k1:0.00} · 흰 줄 {t1:0.00})");
+                Check(p1 > 0 && off1.magnitude > 0.001f && Mathf.Abs(sx - sy) > 0.001f && el.Pos == (Vector2)el.Pos, $"타격감: 맞으면 찌그러짐 (가로 {sx:0.00} · 세로 {sy:0.00}) · 그림만 뒤로 {off1.magnitude:0.000}칸");
+                Capture("v11_11_elite_bar");
+                yield return Wait(1.0f);
+                Check(Mathf.Abs(ui.BossTrailK - ui.BossK) < 0.02f && el.PunchNow == 0 && el.VisualOffset.magnitude < 0.0001f && Mathf.Abs(el.transform.localScale.x - el.transform.localScale.y) < 0.0001f,
+                      $"흰 줄이 따라옴 ({ui.BossTrailK:0.00}) · 적 그림은 제 모양 · 제자리");
+                {   // 보고서용: 일반 적이 치명타를 맞은 직후 6장 (1/30초 간격 · 이어 붙이면 찌그러짐 > 튀어 오름 > 제 모양)
+                    for (int fx = 0; fx < 2; fx++) {      // 0 = 예전 (Hit_Fx_On 0) · 1 = 이번
+                    Tables.SetC("Hit_Fx_On", fx);
+                    var hz = b.Spawn(st3.enemies[0], new Vector2(1.7f, 0.8f)); hz.hold = true; yield return Wait(0.4f);
+                    var sp = World.I.cam.WorldToScreenPoint(hz.Pos);
+                    Log($"hitpos {sp.x:0} {sp.y:0} {Screen.width} {Screen.height}");
+                    Time.captureDeltaTime = 1f / 30f; yield return null;
+                    Combat.Raw(hz, 1, true, tr);
+                    for (int f = 0; f < 6; f++) { yield return null; Capture((fx == 0 ? "v11_14_hitold_" : "v11_14_hit_") + f); }
+                    Time.captureDeltaTime = 0; hz.dead = true; yield return Wait(0.3f);
+                    }
+                    Tables.SetC("Hit_Fx_On", 1);
+                }
+                var bo = b.Spawn(st3.boss, new Vector2(1.2f, 3.6f)); bo.hold = true;
+                yield return Wait(0.5f);
+                var tagT = GameObject.Find("BossBar/Tag")?.GetComponentInChildren<Text>();
+                Check(ui.BossOf == bo && tagT != null && tagT.text == L.T("boss_head_short") && wbar.enabled, $"보스가 나오면 보스가 먼저 ({tagT?.text}) · 중간 보스는 머리 위 줄이 다시 보임");
+                Capture("v11_12_boss_bar");
+                int s0 = Fx.Shakes; var cam0 = World.I.cam.transform.position;
+                Combat.Raw(bo, bo.maxHp * 0.05, true, tr); float shk = Fx.ShakeNow; yield return null;
+                Check(Fx.Shakes == s0 + 1 && shk > 0 && World.I.cam.transform.position == cam0, $"치명타가 보스에 맞으면 화면 흔들림 (세기 {shk:0.000}) · 판정 계산 때 카메라는 제자리");
+                var pe = b.Spawn("pebble", new Vector2(0, 2f)); pe.hold = true; yield return null;
+                Tables.SetC("Hit_Fx_On", 0); Combat.Raw(pe, 1, false, tr); yield return null; float poff = pe.PunchNow; Tables.SetC("Hit_Fx_On", 1);
+                Combat.Raw(pe, 1, false, tr); yield return null;
+                Check(poff == 0 && pe.PunchNow > 0, "Hit_Fx_On 0 = 예전 (찌그러짐 없음) · 1 = 타격감");
+                pe.dead = true;
+                int s1 = Fx.Shakes;
+                Combat.Raw(bo, bo.hp + 1, false, tr); yield return Wait(0.3f);
+                Check(Fx.Shakes > s1 && ui.BossOf == el, $"보스를 잡으면 크게 흔들림 · 체력바는 남은 중간 보스로");
+                Combat.Raw(el, el.hp + 1, false, tr); yield return Wait(1.0f);
+                Check(ui.BossAlpha == 0 && !GameObject.Find("BossBar"), "보스 · 중간 보스가 다 사라지면 체력바도 사라짐");
+                b.units.AddRange(keepUnits);
+            }
+
             // ---------- 4) 로비: 스테이지 칸 · 스토리 다시 보기 ----------
             {
                 Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
@@ -92,6 +149,27 @@ namespace EarthDef.EditorTools
                 var rb = GameObject.Find("StoryReplay")?.GetComponent<Button>();
                 Check(rb != null, "스테이지 칸 오른쪽 위 [스토리 다시 보기]");
                 Capture("v11_04_stage_card");
+                {   // 11차 결과 의견 (v11-stage): 접기 / 펼치기
+                    var fb = GameObject.Find("StageFold")?.GetComponent<Button>();
+                    var cardRT = GameObject.Find("StageCard").GetComponent<RectTransform>(); float h0 = cardRT.sizeDelta.y;
+                    Check(fb != null && !Lobby.StageFold && fb.GetComponentInChildren<Text>().text == L.T("stage_fold"), "스테이지 칸 아래 [접기] 단추 (처음 = 펼침)");
+                    fb.onClick.Invoke(); yield return Wait(0.3f);
+                    float h1 = cardRT.sizeDelta.y;
+                    Check(Lobby.StageFold && h1 < h0 - 250 && GameObject.Find("StageCard/EnemyBox/Enemies") == null && GameObject.Find("BossBox") == null && GameObject.Find("WeakBadge") != null
+                          && GameObject.Find("StageCard/Dungeon/GimBox") != null && fb.GetComponentInChildren<Text>().text == L.T("stage_unfold"),
+                          $"접으면 몬스터 · 보스 줄을 숨김 (칸 {h0:0} > {h1:0}) · 기믹 · 약점은 남음 · 단추 글 [{L.T("stage_unfold")}]");
+                    Capture("v11_04b_stage_folded");
+                    fb.onClick.Invoke(); yield return Wait(0.3f);
+                    Check(!Lobby.StageFold && Mathf.Abs(cardRT.sizeDelta.y - h0) < 0.5f && GameObject.Find("StageCard/EnemyBox/Enemies") != null, "다시 누르면 펼침 (처음 높이)");
+                }
+                {   // 11차 결과 의견 (v11-font): 카피 장비 능력창은 이전으로
+                    Game.Lobby.SetTab(2); yield return Wait(0.3f);
+                    var tx = GameObject.Find("Stat0")?.GetComponentsInChildren<Text>();
+                    Check(tx != null && tx.Length == 2 && tx[0].fontSize == Art.FontSize(26) && tx[1].fontSize == Art.FontSize(32) && tx[1].color == Art.Ink && tx[1].GetComponent<SoftOutline>() == null,
+                          $"장비 능력치 칸 = 11차 전 모습 (이름 {tx?[0].fontSize} · 값 {tx?[1].fontSize} 갈색 · 테두리 없음)");
+                    Capture("v11_13_gear_stats");
+                    Game.Lobby.SetTab(0); yield return Wait(0.3f);
+                }
                 bool off = StoryView.Off; StoryView.Off = false;
                 rb.onClick.Invoke(); yield return Wait(0.4f);
                 var v = StoryView.Cur; string first = v ? v.CurText : "";
