@@ -23,13 +23,13 @@ namespace EarthDef
         /// <summary>시험용: 기믹을 바꿔 끼움</summary>
         public void SetGimmicks(params string[] ids) { gims.Clear(); foreach (var g in ids) gims.Add(g); gimOn = gims.Count > 0; }
 
-        /// <summary>상성 3단계: 스테이지 약점이 있으면 그것만 약점 (8차 보정 — 없거나 시험장 · 무한은 적 고유 약점) → 저항(적 · 스테이지) → 스테이지 약점이 있으면 나머지 속성은 Non_Weak_Mul</summary>
+        /// <summary>상성 (12-03 개편: 약점 Weak_Mul 1.5 · 저항 · 비약점은 1배 — 표 값이 1이면 아래 단계는 그대로 1): 상성 3단계: 스테이지 약점이 있으면 그것만 약점 (8차 보정 — 없거나 시험장 · 무한은 적 고유 약점) → 저항(적 · 스테이지) → 스테이지 약점이 있으면 나머지 속성은 Non_Weak_Mul</summary>
         public static double Affinity(string elem, Enemy e)
         {
             var b = I; var st = b != null && b.stage != null && b.IsStage ? b.stage : null;
             bool hasWeak = st != null && b.lab == null && !string.IsNullOrEmpty(st.weak);
             if (hasWeak ? st.weak == elem : e.row.weak == elem) return Tables.C("Weak_Mul", 1.5);
-            if (e.row.resist == elem || (st != null && b.lab == null && st.resist == elem)) return Tables.C("Resist_Mul", 0.6);
+            if (e.row.resist == elem || (st != null && b.lab == null && st.resist == elem)) return Tables.C("Resist_Mul", 1);      // 12-03 상성 개편: 저항 없음(1배)
             return hasWeak ? Tables.C("Non_Weak_Mul", 1) : 1;
         }
 
@@ -39,7 +39,7 @@ namespace EarthDef
             double k = Affinity(t.row.elem, e);
             if (e.pour) k = System.Math.Max(k, Tables.C("Meteor_Pour_Min_Aff", 0));      // 쏟아지는 덤 운석은 약점이 아니어도 잘 부서짐
             if (t.row.id != "guardian") return k;
-            double lo = Tables.C("Guardian_Min_Aff", 0.65), hi = Tables.C("Guardian_Max_Aff", 1.35);
+            double lo = Tables.C("Guardian_Min_Aff", 0), hi = Tables.C("Guardian_Max_Aff", 0);      // 12-03 상성 개편: 대장 카피도 약점 1.5 · 나머지 1
             if (lo > 0) k = System.Math.Max(k, lo);
             if (hi > 0) k = System.Math.Min(k, hi);
             return k;

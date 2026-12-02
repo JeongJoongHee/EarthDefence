@@ -1067,16 +1067,16 @@ namespace EarthDef.EditorTools
             Check(B.run.Eligible(Tables.CardById["cb_r_l"]) && !B.run.Eligible(Tables.CardById["cb_g_m"]), "콤보: 관통포+레이저 열림 · 미사일 없으면 안 열림");
             Force("cb_r_l"); Force("l_bB"); Force("b_bB"); Force("d_bA"); Force("g_bB");
 
-            // 6) 피해 공식: 약점 x1.5 · 저항 x0.6
+            // 6) 피해 공식: 약점 x1.5 · 저항 없음 (12-03)
             var g = B.run.turrets[0];
             string sw0 = B.stage.weak; B.stage.weak = "";      // 밸런스 2차: 적 자기 약점만 볼 때는 스테이지 약점을 잠깐 비움
             double weak = MinCalc(g, "pebble"), neutral = MinCalc(g, "moth"), resist = MinCalc(B.run.Get("drone"), "heal_jelly");
             double neutralL = MinCalc(B.run.Get("drone"), "moth");
-            double gMax = System.Math.Min(Tables.C("Weak_Mul"), Tables.C("Guardian_Max_Aff", 1.35));   // 12-01 3차 보정: 대장 카피는 상한
-            Check(System.Math.Abs(weak / neutral - gMax) < 0.02, $"약점 배율 {weak / neutral:0.00} (대장 카피 상한 {gMax})");
+            double gHi = Tables.C("Guardian_Max_Aff", 0), gMax = gHi > 0 ? System.Math.Min(Tables.C("Weak_Mul"), gHi) : Tables.C("Weak_Mul");   // 12-03 상성 개편: 상한 0 = 끔
+            Check(System.Math.Abs(weak / neutral - gMax) < 0.02, $"약점 배율 {weak / neutral:0.00} (표 {gMax})");
             B.stage.weak = g.row.elem; double stageWeak = MinCalc(g, "moth"); B.stage.weak = sw0;
             Check(System.Math.Abs(stageWeak / neutral - gMax) < 0.02, $"스테이지 약점: 약점이 다른 적도 x{stageWeak / neutral:0.00}");
-            Check(System.Math.Abs(resist / neutralL - Tables.C("Resist_Mul", 0.6)) < 0.02, $"저항 배율 {resist / neutralL:0.00} (표 {Tables.C("Resist_Mul")})");
+            Check(System.Math.Abs(resist / neutralL - Tables.C("Resist_Mul", 1)) < 0.02, $"저항 없음 배율 {resist / neutralL:0.00} (표 {Tables.C("Resist_Mul")})");
 
             // 7) 40초 진행 → 모든 터렛이 쏨
             int k0 = (int)B.kills;

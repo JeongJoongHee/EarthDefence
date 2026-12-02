@@ -72,7 +72,7 @@ namespace EarthDef.EditorTools
             // ---------- ② 의견 6개 ----------
             {
                 var g = Tables.TurretById["guardian"];
-                Check(System.Math.Abs(Tables.C("Resist_Mul") - 0.35) < 1e-9 && System.Math.Abs(Tables.C("Multi_Penalty") - 0.3) < 1e-9, "저항 0.35배(11-30) · 멀티샷 발당 70%");
+                Check(System.Math.Abs(Tables.C("Resist_Mul") - 1) < 1e-9 && System.Math.Abs(Tables.C("Multi_Penalty") - 0.3) < 1e-9, "저항 없음 1배(12-03) · 멀티샷 발당 70%");
                 var gi = new TurretInst { row = g, metaLv = 1 }; gi.Recalc(); float c1 = gi.Cooldown;
                 gi.metaLv = 45; float c45 = gi.Cooldown;
                 Check(Mathf.Abs(g.rate - 18f) < 1e-4f && Mathf.Abs(c1 - 0.3f) < 1e-3f && Mathf.Abs(c45 - 0.21f) < 0.006f && Mathf.Abs(g.speed - 20f) < 1e-4f,

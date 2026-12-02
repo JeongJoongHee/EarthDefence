@@ -17,11 +17,11 @@ namespace EarthDef.EditorTools
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
         const string RwTurret = "guardian:18:0:0.3 rail:285:0:2.45 laser:58:0:5.5 drone:21:0:8.5 hive:80:0:11 missile:485:545:2.2 bolt:185:0:4 cannon:360:320:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
         const string RwConfig = "Meteor_Speed_Mul:0.5 Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:62 Mon_HP_Growth:1.085 Mon_Atk_Base:42 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:3.9 " +
-            "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:2.2 Non_Weak_Mul:0.34 Resist_Mul:0.35 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
+            "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:1.5 Non_Weak_Mul:1 Resist_Mul:1 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
-            "Exp_Base:5 Exp_Growth:1.252 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0.45 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
+            "Exp_Base:16 Exp_Growth:1.15 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:2 Gim_Regen_Big:1 Gim_Regen_Burn:35 " +
             "Gim_Shield_Gap:9 Gim_Shield_Pct:16 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:1.12 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:180 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Guardian_Max_Aff:0 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:180 Gim_Titan_Boss_HP:2 Gim_Blink_Gap:5 Gim_Dodge:0.6 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 r_dmg:dmg=65 r_dmg2:dmg=110 r_up:dmg=55,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
@@ -78,7 +78,7 @@ namespace EarthDef.EditorTools
                 bad.Clear(); var gid = new HashSet<string>(); var chs = new HashSet<char>(); int two = 0;
                 foreach (var st in Tables.Stages)
                 {
-                    if (st.gimmicks.Length == 0 || st.weak == "" || st.resist == "" || st.weak == st.resist) bad.Add("s" + st.stage);
+                    if (st.gimmicks.Length == 0 || st.weak == "" || !string.IsNullOrEmpty(st.resist)) bad.Add("s" + st.stage);      // 12-03 상성 개편: 저항은 비어 있어야 함
                     if (st.gimmicks.Length == 2) two++;
                     foreach (var g in st.gimmicks) { gid.Add(g); if (L.T("gim_" + g) == "gim_" + g || L.T("gimd_" + g) == "gimd_" + g) bad.Add(g); foreach (char ch in L.T("gim_" + g) + L.T("gimd_" + g)) if (ch > ' ' && font && !font.HasCharacter(ch)) chs.Add(ch); }
                     foreach (var c in st.counter) if (!Tables.TurretById.ContainsKey(c)) bad.Add(st.stage + ":" + c);
@@ -86,7 +86,7 @@ namespace EarthDef.EditorTools
                     if (!Tables.Enemies.ContainsKey(st.swarm) || !Tables.Enemies.TryGetValue(st.elite, out var el) || !el.IsElite || !Tables.Enemies.TryGetValue(st.boss, out var bo) || !bo.IsBoss) bad.Add(st.stage + " 무리/엘리트/보스");
                     foreach (char ch in st.name) if (ch > ' ' && font && !font.HasCharacter(ch)) chs.Add(ch);
                 }
-                Check(bad.Count == 0 && gid.Count == 8 && two == 20, $"스테이지 100개: 기믹 {gid.Count}종 · 복합 {two} · 약점/저항/카운터/적 모두 있음 {string.Join(" ", bad)}");
+                Check(bad.Count == 0 && gid.Count == 8 && two == 20, $"스테이지 100개: 기믹 {gid.Count}종 · 복합 {two} · 약점 · 카운터 · 적 있음 · 저항 없음 {string.Join(" ", bad)}");
                 Check(chs.Count == 0, $"기믹 글 · 던전 이름 글자가 글꼴에 있음 {string.Join("", chs)}");
                 bad.Clear();
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
@@ -110,7 +110,8 @@ namespace EarthDef.EditorTools
                 double non0 = MinCalc(t, "moth");
                 B.stage.weak = "bolt"; double non = MinCalc(t, "moth"); B.stage.weak = "phys"; double wk = MinCalc(t, "moth"); B.stage.weak = "bolt"; B.stage.resist = "phys"; double rs = MinCalc(t, "moth");
                 B.stage.weak = ""; B.stage.resist = "";
-                Check(System.Math.Abs(wk / non0 - Tables.C("Guardian_Max_Aff")) < 0.02 && System.Math.Abs(non / non0 - System.Math.Max(Tables.C("Non_Weak_Mul"), Tables.C("Guardian_Min_Aff"))) < 0.02 && System.Math.Abs(rs / non0 - Tables.C("Guardian_Min_Aff")) < 0.02, $"대장 카피 상성: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00} (하한 {Tables.C("Guardian_Min_Aff")} · 상한 {Tables.C("Guardian_Max_Aff")})");
+                double GClamp(double k) { double lo = Tables.C("Guardian_Min_Aff", 0), hi = Tables.C("Guardian_Max_Aff", 0); if (lo > 0) k = System.Math.Max(k, lo); if (hi > 0) k = System.Math.Min(k, hi); return k; }      // 12-03: 하한 · 상한 0 = 끔
+                Check(System.Math.Abs(wk / non0 - GClamp(Tables.C("Weak_Mul"))) < 0.02 && System.Math.Abs(non / non0 - GClamp(Tables.C("Non_Weak_Mul"))) < 0.02 && System.Math.Abs(rs / non0 - GClamp(Tables.C("Resist_Mul"))) < 0.02 && System.Math.Abs(wk / non0 - 1.5) < 0.02 && System.Math.Abs(non / non0 - 1) < 0.02 && System.Math.Abs(rs / non0 - 1) < 0.02, $"대장 카피 상성: 약점 x{wk / non0:0.00} · 비약점 x{non / non0:0.00} · 저항 x{rs / non0:0.00} (하한 {Tables.C("Guardian_Min_Aff")} · 상한 {Tables.C("Guardian_Max_Aff")})");
                 double gLo = Tables.C("Guardian_Min_Aff"), gHi = Tables.C("Guardian_Max_Aff"); Tables.SetC("Guardian_Min_Aff", 0); B.stage.resist = "phys"; B.stage.weak = "bolt"; double rs0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Min_Aff", gLo); B.stage.weak = B.stage.resist = "";
                 var rl0 = new TurretInst { row = Tables.TurretById["rail"], metaLv = 1 }; rl0.Recalc();
                 double rn = MinCalc(rl0, "moth"); B.stage.weak = "bolt"; double rnw = MinCalc(rl0, "moth"); B.stage.resist = "phys"; double rr = MinCalc(rl0, "moth"); B.stage.resist = ""; B.stage.weak = "phys"; double rw = MinCalc(rl0, "moth");
@@ -120,8 +121,8 @@ namespace EarthDef.EditorTools
                     Check(System.Math.Abs(cut / own - Tables.C("Non_Weak_Mul") / Tables.C("Weak_Mul")) < 0.005, $"스테이지 약점(물리)일 때 번개 → 떠돌이 행성 x{Tables.C("Non_Weak_Mul")} (스테이지 약점 없으면 x{own / n0:0.00})");
                 }
                 Tables.SetC("Guardian_Max_Aff", 0); double wk0 = MinCalc(t, "moth"); Tables.SetC("Guardian_Max_Aff", gHi); B.stage.weak = B.stage.resist = "";
-                Check(System.Math.Abs(rw / rn - 2.2) < 0.02 && System.Math.Abs(wk0 / non0 - 2.2) < 0.02, $"상한도 대장 카피만: 관통포 약점 x{rw / rn:0.00} · 상한 끄면 대장 카피도 x{wk0 / non0:0.00}");
-                Check(System.Math.Abs(rs0 / non0 - 0.35) < 0.02 && System.Math.Abs(rr / rn - 0.35) < 0.02 && System.Math.Abs(rnw / rn - Tables.C("Non_Weak_Mul")) < 0.02, $"하한은 대장 카피만: 관통포 비약점 x{rnw / rn:0.00} · 저항 x{rr / rn:0.00} · 하한 끄면 대장 카피도 x{rs0 / non0:0.00}");
+                Check(System.Math.Abs(rw / rn - Tables.C("Weak_Mul")) < 0.02 && System.Math.Abs(wk0 / non0 - Tables.C("Weak_Mul")) < 0.02 && System.Math.Abs(rw / rn - 1.5) < 0.02, $"약점 1.5배 (12-03) · 상한 끈 대장 카피도 같음: 관통포 약점 x{rw / rn:0.00} · 상한 끄면 대장 카피도 x{wk0 / non0:0.00}");
+                Check(System.Math.Abs(rs0 / non0 - Tables.C("Resist_Mul")) < 0.02 && System.Math.Abs(rr / rn - Tables.C("Resist_Mul")) < 0.02 && System.Math.Abs(rnw / rn - Tables.C("Non_Weak_Mul")) < 0.02 && System.Math.Abs(rr / rn - 1) < 0.02 && System.Math.Abs(rnw / rn - 1) < 0.02, $"저항 · 비약점 1배 (12-03): 관통포 비약점 x{rnw / rn:0.00} · 저항 x{rr / rn:0.00} · 하한 끄면 대장 카피도 x{rs0 / non0:0.00}");
             }
 
             // ---------- ③ 기믹 ----------
@@ -318,9 +319,9 @@ namespace EarthDef.EditorTools
                 foreach (var q in want) { var p = q.Split(':'); if (!Tables.Enemies.TryGetValue(p[0], out var er) || er.exp != int.Parse(p[1])) bad.Add(p[0]); }
                 foreach (var er in Tables.Enemies.Values) if (er.IsElite && er.exp + (string.IsNullOrEmpty(er.split) ? 0 : er.splitN * Tables.Enemies[er.split].exp) != 35) bad.Add(er.id + " 실질");
                 Check(bad.Count == 0 && want.Length == Tables.Enemies.Count, $"적 경험치 {want.Length}종 = 명세 2-3 · 엘리트 실질 35 {string.Join(" ", bad)}");
-                bad.Clear(); double sum = 0; int[] tbl = { 5, 7, 8, 10, 13, 16, 20, 25, 31, 38, 48, 60, 75, 93, 117, 146, 183, 229, 286 };
+                bad.Clear(); double sum = 0; int[] tbl = { 16, 19, 22, 25, 28, 33, 38, 43, 49, 57, 65, 75, 86, 99, 114, 131, 150, 173, 199 };      // 12-03 상성 · 경험치 개편 1차 (16 · 1.15)
                 for (int lv = 1; lv <= 19; lv++) { sum += Battle.Need(lv); if (Battle.Need(lv) != tbl[lv - 1]) bad.Add($"{lv}:{Battle.Need(lv)}"); }
-                Check(bad.Count == 0 && sum == 1410, $"레벨별 필요 경험치 = 명세 2-2 (합 {sum:0}) {string.Join(" ", bad)}");
+                Check(bad.Count == 0 && sum == 1422, $"레벨별 필요 경험치 = 12-03 명세 1절 (합 {sum:0}) {string.Join(" ", bad)}");
                 // 판에서 실제로 쓰는 값: 스테이지 1 · 7(거대 괴수) · 100 · 끔 · 무한 · 엘리트 군단
                 var got = new Dictionary<string, List<double>>();
                 foreach (var (nm, st, md, per, titan) in new[] { ("1", 1, "stage", 0.005, 0.72), ("7", 7, "stage", 0.005, 0.72), ("100", 100, "stage", 0.005, 0.72), ("7끔", 7, "stage", 0.0, 1.0), ("무한", 5, "endless", 0.005, 0.72), ("군단", 7, "survival", 0.005, 0.72) })
@@ -358,9 +359,10 @@ namespace EarthDef.EditorTools
                     float minX = 1e9f, maxX = -1e9f; foreach (RectTransform c in ens) if (c.name.StartsWith("E_")) { minX = Mathf.Min(minX, c.anchoredPosition.x); maxX = Mathf.Max(maxX, c.anchoredPosition.x + c.sizeDelta.x); }
                     bool mid(string n) { var r = GameObject.Find("StageCard/EnemyBox/" + n)?.GetComponent<RectTransform>(); return r == null || Mathf.Abs(r.anchoredPosition.x + r.sizeDelta.x / 2 - 480) < 1f; }
                     var wb = GameObject.Find("WeakBadge");
-                    bool weakOk = string.IsNullOrEmpty(row.weak) || (wb && wb.GetComponentInChildren<Text>().text == L.T("gim_weak"));
+                    bool weakOk = string.IsNullOrEmpty(row.weak) || (wb && wb.GetComponentInChildren<Text>().text == L.T("gim_weak") && System.Array.Exists(wb.GetComponentsInChildren<Text>(), x => x.text.Contains("x1.5")));
+                    weakOk &= GameObject.Find("ResistBadge") == null;      // 12-03 상성 개편: 저항 배지 안 보임
                     Check(bars && fitOk && GameObject.Find("DungeonRow") && noCounter && Mathf.Abs((minX + maxX) / 2 - 480) < 1f && mid("EliteBox") && mid("BossBox") && weakOk && card.sizeDelta.y <= 900,
-                          $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 없음 · 적 · 중간 보스 · 보스 가운데 · 약점 배지 · 칸 높이 {card.sizeDelta.y:0}");
+                          $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 없음 · 적 · 중간 보스 · 보스 가운데 · 약점 배지 x1.5 · 저항 배지 없음 · 칸 높이 {card.sizeDelta.y:0}");
                     if (st == 8)
                     {   // 스테이지 약점이 있으면 적 칸 아래 약점 띠는 뺌 (아래 약점 배지 하나로)
                         int n = 0; foreach (RectTransform c in ens) if (c.name == "Weak") n++;

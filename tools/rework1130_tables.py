@@ -223,6 +223,21 @@ EXP_CONFIG = [
     ('Gim_Titan_Exp_Need', 0.72, REXP + '거대 괴수 강림 필요 경험치 배율 (Lv3부터 · 일반 스폰 x0.65 보정, 1 = 끔)'),
 ]
 CONFIG += EXP_CONFIG
+
+# 12-03 상성 개편 · 초반 선택지 완화 1차 (요청 사항/밸런스_상성개편_경험치완화_1차_적용명세.md): 약점 1.5배만 · 저항 · 비약점 감쇄 없음
+RAFF = '12-03 상성·경험치 개편: '
+AFF15_CONFIG = [
+    ('Exp_Base', 16, RAFF + '5 → 16 (초반 선택지 속도 완화 · Lv1→2 약 8~12초)'),
+    ('Exp_Growth', 1.15, RAFF + '1.252 → 1.15 (초반 간격 5~7초 · 4분 20레벨 누적 1,422 유지)'),
+    ('Weak_Mul', 1.5, RAFF + '2.2 → 1.5 (약점 공격 시 1.5배 피해 추가)'),
+    ('Resist_Mul', 1, RAFF + '0.35 → 1 (저항 완전 제거 · 정상 1.0배 피해)'),
+    ('Non_Weak_Mul', 1, RAFF + '0.34 → 1 (비약점 감쇄 완전 제거 · 정상 1.0배 피해)'),
+    ('Guardian_Min_Aff', 0, RAFF + '0.45 → 0 (저항·감쇄 폐지로 하한 불필요)'),
+    ('Guardian_Max_Aff', 0, RAFF + '1.12 → 0 (대장 카피도 약점 1.5배 · 비약점 1.0배 동일 적용)'),
+]
+RESIST_OFF = True      # 12-03: Stage · Enemy 표 Resist 칸을 모두 비움 (False = 예전 저항 값)
+CONFIG += AFF15_CONFIG
+CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,
     'fire': 3, 'moth': 3, 'spider': 3, 'sdrone': 3, 'frost_mite': 3, 'bomb_rock': 3, 'blink_bug': 3,
@@ -330,6 +345,7 @@ def stage_rows(old):
             bo = old[n]['Boss']
         if n == 15: cnt = 'laser,drone,tesla'     # 12-01 7차 보정
         if n == 5: en = 'jelly,split,sdrone'      # 12-01 5차 보정 (15 · 25 … 는 그대로)
+        if RESIST_OFF: res = None      # 12-03 상성 개편
         rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=round(hm[n] * STAGE_X.get(n, 1), 4)))
     return rows
 
@@ -345,7 +361,7 @@ STRINGS = [
     ('gim_phase_blink', '광학 점멸 함대'), ('gimd_phase_blink', '직선 탄환 회피와 순간이동! 유도, 빔, 벌집으로 공략'),
     ('gim_weak', '약점'), ('gim_resist', '저항'), ('gim_counter', '추천'), ('gim_miss', '빗나감'),
     ('refresh_free', '무료 새로고침'), ('refresh_ad', '새로고침 남은 횟수 {0}/{1} (무료 먼저, 그다음 광고)'),
-    ('stage_weak_hint', '이 스테이지 약점 {0}: 피해 {1}배 (다른 속성은 약해져요)'),
+    ('stage_weak_hint', '약점 {0} 피해 {1}배'),      # 12-03 상성 개편 (rev11_tables.py 와 같게)
 ]
 
 
@@ -373,6 +389,11 @@ if __name__ == '__main__':
     ensure_col(ws, 'Trait')
     print('Enemy', upsert(ws, 'Id', ENEMY))
     r = upsert(ws, 'Id', [dict(Id=k, Exp=v) for k, v in ENEMY_EXP.items()]); print('Enemy Exp', r); assert r[1] == 0      # 12-02 경험치
+    if RESIST_OFF:      # 12-03 상성 개편: 표에 있는 모든 적의 저항을 비움 (ENEMY 목록에 없는 적 포함)
+        ri = [c.value for c in ws[1]].index('Resist') + 1; n = 0
+        for r in range(2, ws.max_row + 1):
+            if ws.cell(r, 1).value and ws.cell(r, ri).value not in (None, ''): ws.cell(r, ri).value = None; n += 1
+        print('Enemy Resist 비움', n)
     ws.cell(1, len([c.value for c in ws[1]])).value = 'Hp_Mul · Atk_Mul 은 스테이지 기본값에 곱함 · Weak/Resist 배율 = Config Weak_Mul · Resist_Mul · Armor 받는 피해 감소 · Trait = regen:초당% shield aura blink dodge:확률 phase crash:배율 chill ranged:공속 dash'
     wb.save(p)
 

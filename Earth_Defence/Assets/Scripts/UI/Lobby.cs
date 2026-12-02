@@ -227,7 +227,7 @@ namespace EarthDef
             }
             // ⑤ 약점 · 저항 (가운데, 강조 테두리) — 추천 터렛은 화면에서 뺌 (Stage 표 Counter 는 첫 카드 보정에 그대로 씀)
             var badges = UIKit.Rect(enemyBox, "DungeonRow"); badges.TL(0, y, 960, 76);
-            bool hw = !string.IsNullOrEmpty(st.weak), hr = !string.IsNullOrEmpty(st.resist);
+            bool hw = !string.IsNullOrEmpty(st.weak), hr = !string.IsNullOrEmpty(st.resist) && Tables.C("Resist_Mul", 1) < 0.999;      // 12-03 상성 개편: 저항 1배면 배지 안 보임
             float ww = 360, rw = 320, gx = 24;
             float bx = (960 - ((hw ? ww : 0) + (hr ? rw : 0) + (hw && hr ? gx : 0))) * 0.5f;
             if (hw) { ElemBadge(badges, "WeakBadge", L.T("gim_weak"), st.weak, "x" + Tables.C("Weak_Mul", 2).ToString("0.#"), bx, ww, 32, Art.Gold); bx += ww + gx; }
