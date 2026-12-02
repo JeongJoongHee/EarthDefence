@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -96,7 +96,38 @@ namespace EarthDef
             t.text = s; int full = Art.FontSize(size); t.fontSize = full;
             float w = t.rectTransform.rect.width;
             if (w <= 0) return;
-            while (t.fontSize > full * 0.6f && t.preferredWidth > w) t.fontSize--;
+            while (t.fontSize > full * MinFit && t.preferredWidth > w) t.fontSize--;   // 12-02 11차 #9: 0.6 > 0.75 (너무 작은 글자 막기)
+        }
+        public const float MinFit = 0.75f;
+
+        /// <summary>12-02 11차 #9: Label 과 같지만 글이 칸 폭(줄바꿈이면 높이)보다 크면 저절로 줄임 (최소 MinFit 배) — 글자를 키운 곳에 씀</summary>
+        public static Text LabelS(Transform parent, string s, int size, Color? c = null, TextAnchor anchor = TextAnchor.MiddleCenter, bool outline = true)
+        {
+            var t = Label(parent, s, size, c, anchor, outline);
+            t.gameObject.AddComponent<AutoShrink>().full = t.fontSize;
+            return t;
+        }
+
+        /// <summary>12-02 11차 #4 중요한 글자: 보통 글자보다 테두리가 약 1.4배 두꺼움 (0.09 x 크기)</summary>
+        public static Text EmphLabel(Transform parent, string s, int size, Color? c = null, TextAnchor anchor = TextAnchor.MiddleCenter)
+        {
+            var t = Label(parent, s, size, c, anchor, false);
+            float o = Mathf.Max(3f, size * 0.09f);
+            var ol = t.gameObject.AddComponent<SoftOutline>(); ol.effectColor = Art.Ink; ol.effectDistance = new Vector2(o, o);
+            var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = Art.Ink; sh.effectDistance = new Vector2(0, -o - 1.5f);
+            t.name = "Emph";
+            return t;
+        }
+
+        /// <summary>12-02 11차 #4 강조 테두리 상자: 판(bgKind) 바깥에 빛 테두리(glow_frame, frameCol) — pulse 면 숨쉬듯 (GlowPulse). 판 Image 를 돌려줌</summary>
+        public static Image FrameBox(Transform parent, string bgKind, Color frameCol, string name = "EmphBox", bool pulse = false, Color? bg = null)
+        {
+            var box = Panel(parent, bgKind, name);
+            if (bg.HasValue) box.color = bg.Value;
+            var fr = Img(box.transform, Art.UI("glow_frame"), "Frame"); fr.raycastTarget = false; fr.color = frameCol;
+            fr.rectTransform.Fill(-18, -18, -18, -18);
+            if (pulse) fr.gameObject.AddComponent<GlowPulse>();
+            return box;
         }
         public static Text LabelOf(Component b) => b.transform.Find("Label")?.GetComponent<Text>();
         public static void SetKind(Component b, string kind) { var im = b.GetComponent<Image>(); if (im) im.sprite = Art.UI(kind); }
@@ -206,5 +237,23 @@ namespace EarthDef
         public void OnPointerDown(PointerEventData e) { if (!down) baseScale = transform.localScale; down = true; transform.localScale = baseScale * 0.93f; }
         public void OnPointerUp(PointerEventData e) { if (down) transform.localScale = baseScale; down = false; }
         public void OnPointerExit(PointerEventData e) { if (down) transform.localScale = baseScale; down = false; }
+    }
+
+    /// <summary>12-02 11차 #9: 글이 바뀌거나 칸 크기가 바뀌면 칸 안에 들어가게 글자 크기를 다시 맞춤 (UIKit.LabelS)</summary>
+    public class AutoShrink : MonoBehaviour
+    {
+        public int full; Text t; string last; float lastW = -1;
+        void LateUpdate()
+        {
+            if (!t) { t = GetComponent<Text>(); if (!t) return; if (full <= 0) full = t.fontSize; }
+            float w = t.rectTransform.rect.width;
+            if (t.text == last && Mathf.Abs(w - lastW) < 0.5f) return;
+            last = t.text; lastW = w;
+            t.fontSize = full;
+            if (w <= 1) return;
+            int min = Mathf.RoundToInt(full * UIKit.MinFit);
+            if (t.horizontalOverflow == HorizontalWrapMode.Overflow) while (t.fontSize > min && t.preferredWidth > w) t.fontSize--;
+            else { float h = t.rectTransform.rect.height; while (t.fontSize > min && h > 1 && t.preferredHeight > h) t.fontSize--; }
+        }
     }
 }

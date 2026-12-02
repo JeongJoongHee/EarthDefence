@@ -1,5 +1,16 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-02 밤 — 11차 수정안 17개 반영 · 밸런스 7/7)
+- 요청 = "11차 기획안 및 md파일 보고 내용을 적용해줘" = `요청 사항/11차_수정안_기획서.md` (Antigravity, #1~#17). 기획서 HTML 결정 칸이 비어 있어 **명세 기본값 · 추천값 그대로** (보고 첫머리에 해석). 보고 = **`11차_수정안_결과.html`** (키 earthdef-rev11-r-1202, 캡처 `캡쳐본 모음/11차_수정안/` 전·뒤 15쌍) — 확인 칸 v11-speed · v11-dome · v11-stage · v11-font · v11-look · v11-art · v11-play.
+- 넣은 것: 온천 김(World SteamStep · Earth_Steam_On) · 스토리 Cut 칸 + [이전]/[다음] + 줄 번호 + 로비 [스토리 다시 보기] · 스테이지 칸 늘 펼침 · 가운데 · 추천 터렛 화면에서 뺌(표 Counter 남김) · 엘리트 설명 따로(gimd_elite_*) · UIKit EmphLabel · FrameBox · AutoShrink(MinFit 0.75) · 작은 글씨 26~28 · ~요 단문화 · 외형 5등급 · 테두리 · 코스튬 액티브 27종(왼쪽 단추) · 돔 액티브 2회(오른쪽, 기본 돔 없음 · 예전 자동 효과 뺌 · 별바다/황금도 단추) · 배속 = 광고 제거만(Speed_Need_NoAds) · 타이틀 1.3배 · 끈끈이 반투명 0.32/0.48 · 바닥층 3.
+- 표 = `tools/rev11_tables.py` (**iap1 · look_stats · card6 · fix9 · story46_apply 를 다시 돌리면 11차 값이 되돌아감 → rev11_tables.py 를 마지막에 다시**) · 보고서 `tools/report_rev11.py <전 폴더> "<시험>" "<밸런스>"` · 밸런스 판정 `tools/bal_rev11.py` (rework_rv11 ↔ xb2).
+- 시험: 새 `PlayTest.RunRev11`(Editor/PlayTestRev11.cs) 16 · 19종 784줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공. 옛 값 검사 줄(3차 스테이지 칸 480 · 7차 게스트 글 · 8차 외형 설명 20자 · 10 외형 능력치)은 11차 명세 값으로.
+- 밸런스(공식 18판, 버닝 · 돔 바뀜): 7/7 — 스테이지 1 카운터 15 · 섞어 11(13 → 11, 하한과 같음) · 섞어 11/11 · 안 고름 19/19. 값은 안 바꿈.
+- 찾아 고친 것: 한 줄 주석 뒤에 코드가 묻혀 순찰 글이 제목과 겹침(Lobby patrolT · 탭 이름 · GearTab 능력치 3곳) · 장비 능력치 갈색 글자 + 갈색 테두리로 뭉개짐 → 흰 글자.
+- 그림 대기(Gemini, 저장 경로 정해지면): earth_big · ground_earth_v · dome 8 · framed 7 · Art/Story 12컷 · (제안) 온천 김 전용 그림 — 없으면 예전 그림 · 액자 숨김으로 돌아감.
+- **AAB 안 구움** (마지막 = 4번 1.0.4, 11차 변경은 안 들어감). 배속 잠금은 폰 결제가 꺼져 있어 테스터가 못 씀 → 비공개 테스트 동안 Speed_Need_NoAds 0 추천(v11-speed).
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 11차_수정안_결과.html` ② 그림이 오면 넣고 RunRev11 · Run 으로 전·뒤 촬영 ③ 아래 12-02 오전 메모(경험치 2차 결과 확인 칸).
+
 ## ▶ 재개 메모 [Claude] (2026-12-02 오전 — 경험치 20레벨 밸런스 2차 보정 반영 · 7/7 합격)
 - 요청 = "1번(Gemini 보정 명세)으로 진행, 들어오면 이어서 반영" → 2차 명세 `요청 사항/경험치_20레벨_밸런스_2차_보정_적용명세.md` 값 그대로(Card 콤보 7장 cb_g_m · cb_g_b · cb_g_l · cb_g_d · cb_g_h · cb_r_b · cb_r_l + Stage 1 Hp_Mul 1.15 → 1.23 · 게임 코드 0줄 · 시험 상수 2곳). 보고 = **`경험치_20레벨_밸런스_2차_보정_결과.html`** (키 earthdef-exp20bal2-r-1202, 결정 ec-next · 확인 ec-feel · ec-text) — `tools/report_exp3.py "<시험>"` + 해석 글 Logs/Bal/exp3_note.html. 측정 자료 = Logs/Bal/rework_xb2* · feature_xb2 · turret_xb2.
 - **결과 7/7**: 스테이지 1 카운터 15 · 섞어 13 · 아무거나 0 · 안 고름 1 / 18 (180판 합 카운터 82% · 섞어 72%) · 섞어 11/11 · 안 고름 19/19 · k50 A 2.35 · B 2.82배 · A/B 12/12 · 시험 16종 685줄 오류 0 · 20레벨 시각 그대로.

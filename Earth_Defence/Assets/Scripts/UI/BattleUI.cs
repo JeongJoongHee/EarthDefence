@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -18,7 +18,8 @@ namespace EarthDef
         RectTransform routeShip, routeDone; float routeX0, routeW;
         RectTransform hpBox, chargeBox, bannerBox;
         // 11-21 특수 능력 단추 (왼쪽 아래 = 대장 카피 버닝 · 오른쪽 아래 = 돔 얼음 파동)
-        RectTransform burnBox, domeBox; Image burnCdImg, domeCdImg, burnFace, domeFace; Text burnCdT, domeCdT; int lastBurnSec = -9, lastDomeSec = -9;
+        RectTransform burnBox, domeBox; Image burnCdImg, domeCdImg, burnFace, domeFace; Text burnCdT, domeCdT, domeUsesT; int lastBurnSec = -9, lastDomeSec = -9, lastUses = -1;
+        Image speedLock;   // 12-02 11차 #16 배속 잠금 자물쇠
         CanvasGroup bannerGroup;
         float bannerT;
         public Popup pick;
@@ -46,8 +47,10 @@ namespace EarthDef
                 float x = 54 + stageT.preferredWidth + 18;
                 var wl = UIKit.Label(mid.transform, L.T("battle_weak"), 28, Art.Cream, TextAnchor.MiddleLeft, false); wl.name = "WeakLabel";
                 wl.rectTransform.TL(x, 22, 80, 54);
-                var wv = UIKit.Label(mid.transform, Elem.Name(stRow.weak), 34, Color.Lerp(Elem.Color(stRow.weak), Color.white, 0.35f), TextAnchor.MiddleLeft); wv.name = "Weak";
-                wv.rectTransform.TL(x + wl.preferredWidth + 8, 16, 170, 62);
+                // 12-02 11차 #4: 약점 = 속성 색 알약 + 강조 테두리 (34 > 36)
+                var wb = UIKit.FrameBox(mid.transform, "pill", Elem.Color(stRow.weak), "WeakBadge", false, Elem.Color(stRow.weak)); wb.raycastTarget = false;
+                wb.rectTransform.TL(x + wl.preferredWidth + 8, 20, 150, 56);
+                var wv = UIKit.EmphLabel(wb.transform, Elem.Name(stRow.weak), 36, Color.white); wv.name = "Weak"; wv.rectTransform.Fill(0, 4, 0, 0);
             }
             timeT = UIKit.Label(mid.transform, "", 34, Art.Gold, TextAnchor.MiddleRight, false); timeT.rectTransform.TL(480, 18, 246, 56); timeT.name = "Clock";
             Route(mid.rectTransform);
@@ -57,15 +60,29 @@ namespace EarthDef
             // 11-30 던전 기믹 1줄 (경험치 막대 아래) — 복합이면 이름만, 자세한 글은 일시정지 창
             if (b.mode == "stage" && b.lab == null && stRow != null && stRow.gimmicks != null && stRow.gimmicks.Length > 0)
             {
-                var gl = UIKit.Label(root, "", 24, Art.Hex("#ffd9a8"), TextAnchor.MiddleCenter); gl.name = "Gimmick"; gl.rectTransform.TL(160, 254, 760, 40);
-                UIKit.Fit(gl, stRow.gimmicks.Length > 1 ? stRow.GimmickName : L.T("gim_" + stRow.gimmicks[0]) + " - " + stRow.GimmickText(0), 24);
+                var gl = UIKit.EmphLabel(root, "", 28, Art.Hex("#ffd9a8")); gl.name = "Gimmick"; gl.rectTransform.TL(150, 256, 780, 44);   // 11차 #4 #9: 24 > 28 강조
+                UIKit.Fit(gl, stRow.gimmicks.Length > 1 ? stRow.GimmickName : L.T("gim_" + stRow.gimmicks[0]) + " : " + stRow.GimmickText(0), 28);
             }
             var sp = UIKit.Btn(root, "btn_cream", null, 34, ToggleSpeed, "Speed"); ((RectTransform)sp.transform).TL(948, 192, 104, 84);
             speedT = UIKit.Label(sp.transform, SpeedText(b.speed), 30, Art.Ink, TextAnchor.MiddleCenter, false); speedT.rectTransform.Fill(0, 8, 0, 0);
+            speedLock = UIKit.Img(sp.transform, Art.Icon("lock"), "Lock"); speedLock.raycastTarget = false; speedLock.rectTransform.Place(1, 0, new Vector2(4, -4), new Vector2(40, 40), new Vector2(1, 0));
+            RefreshSpeed();
             if (Battle.SkillOn && b.lab == null)
             {
-                burnBox = SkillButton("SkillBurn", "skill_burn", L.T("skill_burn"), () => { if (b.UseBurn()) Toast.Show(L.T("skill_burn_on"), 1.2f); }, out burnFace, out burnCdImg, out burnCdT);
-                domeBox = SkillButton("SkillDome", "skill_frost", L.T("skill_dome"), () => { if (b.UseDome()) Toast.Show(L.T("skill_dome_on"), 1.2f); }, out domeFace, out domeCdImg, out domeCdT);
+                // 12-02 11차 #13: 왼쪽 = 착용 코스튬의 액티브 (얼굴 = 지금 코스튬) · #14: 오른쪽 = 착용 돔의 액티브 (기본 돔이면 없음)
+                if (b.HasCostumeSkill)
+                {
+                    string nm = b.costume.skillName;
+                    burnBox = SkillButton("SkillBurn", Art.GuardianUI ?? Art.Icon("skill_burn"), nm, () => { if (b.UseBurn()) Toast.Show(nm + "!", 1.2f); }, out burnFace, out burnCdImg, out burnCdT);
+                }
+                if (b.HasDome)
+                {
+                    string nm = string.IsNullOrEmpty(b.frame.skillName) ? b.frame.name : b.frame.skillName;
+                    domeBox = SkillButton("SkillDome", Art.FrameIcon(b.frame), nm, () => { if (b.UseDome()) Toast.Show(nm + "!", 1.2f); }, out domeFace, out domeCdImg, out domeCdT);
+                    // 남은 횟수 (금색 알약, 오른쪽 위)
+                    var ub = UIKit.Panel(domeBox, "pill", "Uses"); ub.color = Art.Gold; ub.rectTransform.TL(96, -6, 70, 44);
+                    domeUsesT = UIKit.Label(ub.transform, "", 28, Art.Ink, TextAnchor.MiddleCenter, false); domeUsesT.rectTransform.Fill(0, 3, 0, 0);
+                }
             }
 
             // 기지 체력: 사령탑 앞 달 바닥의 이름판 (② 방주처럼 기지에 붙은 판 — 11-18)
@@ -140,42 +157,57 @@ namespace EarthDef
             b.Guardian.targetX = World.I.ScreenToWorld(screen).x;
         }
 
-        // 11-21 요청 "속도 0.5배 / 2배까지 추가": 누를 때마다 x1 → x1.5 → x2 → x0.5 → x1 (고른 속도는 앱을 끌 때까지 다음 전투에도)
-        static readonly float[] Speeds = { 0.5f, 1f, 1.5f, 2f };
+        // 11-21 요청 "속도 0.5배 / 2배까지 추가" > 12-02 11차 #16: x1 > x1.5 > x2 (x0.5 는 Config Speed_Allow_Half 1 일 때만) · 광고 제거를 산 사람만 (Battle.SpeedLocked)
+        static float[] Speeds => Tables.Ci("Speed_Allow_Half", 0) == 1 ? new[] { 0.5f, 1f, 1.5f, 2f } : new[] { 1f, 1.5f, 2f };
         static string SpeedText(float v) => "x" + v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
         public void ToggleSpeed()
         {
-            int i = System.Array.FindIndex(Speeds, v => Mathf.Abs(v - b.speed) < 0.01f);
-            b.speed = Speeds[(i + 1) % Speeds.Length];
+            if (b.SpeedLocked) { Toast.Show(L.T("speed_need_noads"), 1.6f); return; }
+            var sp = Speeds;
+            int i = System.Array.FindIndex(sp, v => Mathf.Abs(v - b.speed) < 0.01f);
+            b.speed = sp[(i + 1) % sp.Length];
             Battle.LastSpeed = b.speed;
+            RefreshSpeed();
+        }
+        void RefreshSpeed()
+        {
             speedT.text = SpeedText(b.speed);
+            bool locked = b.SpeedLocked;
+            if (speedLock) speedLock.enabled = locked;
+            UIKit.SetKind(speedT.transform.parent, locked ? "btn_gray" : b.speed > 1.01f ? "btn_orange" : "btn_cream");
         }
 
         /// <summary>특수 능력 단추: 둥근 판 + 아이콘 + 이름 + 쿨타임(위에서 시계 방향으로 줄어드는 어두운 원 + 남은 초)</summary>
-        RectTransform SkillButton(string name, string icon, string label, System.Action use, out Image face, out Image cdImg, out Text cdT)
+        RectTransform SkillButton(string name, Sprite icon, string label, System.Action use, out Image face, out Image cdImg, out Text cdT)
         {
             var box = UIKit.Rect(root, name); box.sizeDelta = new Vector2(150, 186); box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
             var ring = UIKit.Img(box, Art.Fx("dot"), "Ring"); ring.color = Art.Ink; ring.rectTransform.TL(3, 3, 144, 144);
             face = UIKit.Img(box, Art.Fx("dot"), "Face"); face.color = Art.Cream; face.rectTransform.TL(9, 9, 132, 132);
-            var ic = UIKit.Img(box, Art.Icon(icon), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(17, 15, 116, 116);
+            var ic = UIKit.Img(box, icon, "Icon"); ic.raycastTarget = false; ic.preserveAspect = true; ic.rectTransform.TL(17, 15, 116, 116);
             cdImg = UIKit.Img(box, Art.Fx("dot"), "Cd"); cdImg.raycastTarget = false; cdImg.color = new Color(0.1f, 0.08f, 0.15f, 0.62f);
             cdImg.type = Image.Type.Filled; cdImg.fillMethod = Image.FillMethod.Radial360; cdImg.fillOrigin = (int)Image.Origin360.Top; cdImg.fillClockwise = false;
             cdImg.rectTransform.TL(9, 9, 132, 132);
             cdT = UIKit.Label(box, "", 44, Color.white); cdT.rectTransform.TL(0, 40, 150, 70); cdT.raycastTarget = false;
-            var nm = UIKit.Label(box, label, 26, Color.white); nm.rectTransform.TL(-20, 146, 190, 40); nm.raycastTarget = false;
+            var nm = UIKit.Label(box, "", 28, Color.white); nm.rectTransform.TL(-30, 146, 210, 42); nm.raycastTarget = false; nm.name = "Name"; UIKit.Fit(nm, label, 28);
             UIKit.Clickable(face, use);
             return box;
         }
 
         void SkillRefresh()
         {
-            if (burnBox == null) return;
             float x = Tables.Cf("Skill_Btn_X", 4.4f), y = World.GroundY + Tables.Cf("Skill_Btn_Y", 2.7f);
-            burnBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(-x, y));
-            domeBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(x, y));
-            OneSkill(burnBox, burnFace, burnCdImg, burnCdT, b.skillCdG, b.BurnCdMax, b.CanBurn, b.Burning, ref lastBurnSec);
-            OneSkill(domeBox, domeFace, domeCdImg, domeCdT, b.DomeSpent ? 0f : b.skillCdD, b.DomeCdMax, b.CanDome, false, ref lastDomeSec);
-            if (b.DomeSpent) domeCdImg.fillAmount = 1f;   // 11-22 1회성: 쓴 뒤엔 회색으로 덮어 둠
+            if (burnBox)
+            {
+                burnBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(-x, y));
+                OneSkill(burnBox, burnFace, burnCdImg, burnCdT, b.skillCdG, b.BurnCdMax, b.CanBurn, b.Burning, ref lastBurnSec);
+            }
+            if (domeBox)
+            {
+                domeBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(x, y));
+                OneSkill(domeBox, domeFace, domeCdImg, domeCdT, b.DomeSpent ? 0f : b.skillCdD, b.DomeCdMax, b.CanDome, b.domeAtkT > 0 || b.Invulnerable, ref lastDomeSec);
+                if (b.DomeSpent) domeCdImg.fillAmount = 1f;   // 다 쓴 뒤엔 회색으로 덮어 둠
+                if (domeUsesT && b.DomeLeft != lastUses) { lastUses = b.DomeLeft; domeUsesT.text = $"{b.DomeLeft}/{b.frame.uses}"; }
+            }
         }
 
         void OneSkill(RectTransform box, Image face, Image cdImg, Text cdT, float left, float max, bool ready, bool active, ref int lastSec)
@@ -346,11 +378,11 @@ namespace EarthDef
             var name = UIKit.Label(card.transform, c.name, c.name.Length > 6 ? 34 : 40); name.rectTransform.TL(0, 18, cw, 70);
             var tag = KindTag[c.kind];
             var tg = UIKit.Panel(card.transform, "pill", "Tag"); tg.color = tag.col; tg.rectTransform.Place(0.5f, 1, new Vector2(0, 26), new Vector2(150, 52), new Vector2(0.5f, 0.5f));
-            UIKit.Label(tg.transform, L.T(tag.label), 28).rectTransform.Fill(0, 4, 0, 0);
+            UIKit.Label(tg.transform, L.T(tag.label), 30).rectTransform.Fill(0, 4, 0, 0);   // 11차 #4: 28 > 30
             var pic = UIKit.Panel(card.transform, "slot", "PicBg"); pic.rectTransform.TL(22, 112, cw - 44, 240);
             var im = UIKit.Img(pic.transform, Art.TurretIcon(turret), "Pic"); im.raycastTarget = false; im.rectTransform.Fill(24, 20, 24, 14);
-            var sub = UIKit.Label(card.transform, turret.name + ", " + Elem.Name(turret.elem), 26, Art.Soft, TextAnchor.MiddleCenter, false); sub.rectTransform.TL(0, 362, cw, 44);
-            var desc = UIKit.Label(card.transform, c.desc, 30, Art.Ink, TextAnchor.UpperCenter, false);
+            var sub = UIKit.Label(card.transform, turret.name + ", " + Elem.Name(turret.elem), 28, Art.Soft, TextAnchor.MiddleCenter, false); sub.rectTransform.TL(0, 362, cw, 44);
+            var desc = UIKit.Label(card.transform, c.desc, 32, Art.Ink, TextAnchor.UpperCenter, false);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap; desc.rectTransform.TL(16, 420, cw - 32, 140);
             // 고르면 어떻게 되나: 별 · 단계
             var t = b.run.Get(c.turret);
@@ -416,7 +448,7 @@ namespace EarthDef
             for (int i = 0; i < gs.Length; i++)
             {
                 p.Text(L.T("gim_" + gs[i]), 118 + i * 110, 34, Art.Hex("#b0432f"), 44);
-                var gt = p.Text("", 164 + i * 110, 26, Art.Ink, 44); UIKit.Fit(gt, b.stage.GimmickText(i), 26);
+                var gt = p.Text("", 164 + i * 110, 30, Art.Ink, 44); UIKit.Fit(gt, b.stage.GimmickText(i), 30);
             }
             p.Btn("btn_green", L.T("resume"), 0, 250, 460, () => p.Close());
             p.Btn("btn_red", L.T("give_up"), 0, 100, 460, () => { p.Close(false); b.End(false); });
@@ -438,7 +470,7 @@ namespace EarthDef
                 var dv = UIKit.Plain(p.win, new Color(0.23f, 0.16f, 0.11f, 0.2f), "Divider"); dv.rectTransform.TL(40, y + 138, 880, 3);
                 var names = new List<string>();
                 foreach (var kv in t.picks) if (Tables.CardById.TryGetValue(kv.Key, out var c)) names.Add(kv.Value > 1 ? $"{c.name} x{kv.Value}" : c.name);
-                var d = UIKit.Label(p.win, names.Count > 0 ? string.Join(", ", names) : "-", 24, Art.Soft, TextAnchor.UpperLeft, false);
+                var d = UIKit.Label(p.win, names.Count > 0 ? string.Join(", ", names) : "-", 28, Art.Soft, TextAnchor.UpperLeft, false);
                 d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(184, y + 62, 736, 70);
                 y += 148;
             }
@@ -462,7 +494,7 @@ namespace EarthDef
                 var tg = UIKit.Panel(r.transform, "pill", "Kind"); tg.color = tag.col; tg.rectTransform.TL(16, 30, 118, 48);
                 UIKit.Label(tg.transform, L.T(tag.label), 24).rectTransform.Fill(0, 3, 0, 0);
                 UIKit.Label(r.transform, c.name + (n > 1 ? "  " + L.F("kind_times", n) : ""), 32, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(150, 8, 720, 48);
-                var d = UIKit.Label(r.transform, c.desc, 24, Art.Soft, TextAnchor.MiddleLeft, false); d.rectTransform.TL(150, 54, 720, 44);
+                var d = UIKit.Label(r.transform, "", 28, Art.Soft, TextAnchor.MiddleLeft, false); d.rectTransform.TL(150, 54, 720, 44); UIKit.Fit(d, c.desc, 28);
                 y += 116;
             }
             UIKit.SetScrollH(c0, y + 8);
@@ -478,9 +510,9 @@ namespace EarthDef
             var p = Popup.Make(title, 900, b.drops.Count > 0 ? 1300 : 1100, null, false);
             var ic = UIKit.Img(p.win, Art.Icon(b.won ? "trophy" : "skull"), "Icon"); ic.rectTransform.Place(0.5f, 1, new Vector2(0, -130), new Vector2(150, 150), new Vector2(0.5f, 1));
             p.Text((b.mode == "endless" ? L.F("endless_time", Num.Clock(b.time)) : b.mode == "survival" ? L.T("mode_survival") : L.F("stage_n", b.stageNo)) + "   " + L.F("kills", b.kills) + "   " + L.F("lv", b.level), 300, 34, Art.Brown);
-            if (b.FirstClear) p.Text(L.F("first_clear", Tables.Ci("First_Clear_Mul", 2)), 350, 30, Art.Green2);
+            if (b.FirstClear) { var fc = p.Text(L.F("first_clear", Tables.Ci("First_Clear_Mul", 2)), 350, 34, Art.Green2); fc.name = "FirstClear"; }   // 11차 #4: 30 > 34
             // 8차 수정안 "종료 및 성공 팝업창에서 재화 획득 경계선 필요": 보상 줄 둘레에 테두리 판 (다이아가 있으면 한 줄 더 길게)
-            var box = UIKit.Panel(p.win, "card_white", "RewardBox"); box.raycastTarget = false;
+            var box = UIKit.FrameBox(p.win, "card_white", Art.Gold, "RewardBox", false); box.raycastTarget = false;   // 11차 #4: 금빛 강조 테두리
             box.rectTransform.Place(0.5f, 1, new Vector2(0, -400), new Vector2(620, b.rewardDia > 0 ? 344 : 244), new Vector2(0.5f, 1));
             var coin = UIKit.Img(p.win, Art.Icon("coin"), "Coin"); coin.rectTransform.Place(0.5f, 1, new Vector2(-170, -420), new Vector2(100, 100), new Vector2(0.5f, 1));
             var g = UIKit.Label(p.win, "+" + Num.F(b.RewardGold), 60, Art.Gold); g.rectTransform.Place(0.5f, 1, new Vector2(50, -420), new Vector2(360, 100), new Vector2(0.5f, 1));

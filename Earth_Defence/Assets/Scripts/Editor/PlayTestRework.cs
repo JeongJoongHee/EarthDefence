@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -240,7 +240,11 @@ namespace EarthDef.EditorTools
                 Check(Mathf.Abs(a1 - a0 * 0.3f) < 1e-4f && a2 == a1 && a3 == a0 && only && e2.Armor == 0, $"찌릿 코일 장갑 약화: {a0:0.00} → {a1:0.000} (5초) → {a3:0.00} · 벼락탑은 없음 · 장갑 분쇄는 끝까지 0");
             }
             Check(Tables.Enemies["jelly_king"].T("regen") == 0 && string.IsNullOrEmpty(Tables.Enemies["jelly_king"].resist) && Tables.Enemies["heal_jelly"].T("regen") == 2f && Tables.Enemies["frost_emperor"].T("regen") == 1f && Mathf.Abs(Tables.Enemies["mecha_crab"].armor - 0.1f) < 1e-4f && Mathf.Abs(Tables.Enemies["jelly_mini"].speed - 1.15f) < 1e-4f && Tables.Stage(5).enemies.Length == 3 && Tables.Stage(5).enemies[2] == "sdrone" && Tables.Stage(15).enemies[2] == "lava_slime", "젤리 황제 재생 · 저항 없음 · 회복 젤리 2% · 빙하 황제 1% · 집게 요새 게 장갑 0.10 · 꼬마 젤리 속도 1.15 · 스테이지 5 정찰 드론(15 는 용암 젤리)");
-            { B.skillCdG = 0; bool used = B.UseBurn(); Ticks(7.6f); bool on = B.Burning; Ticks(0.6f); Check(used && on && !B.Burning, "버닝 8초 (Guardian_Burn_Time) · 적 화상 3초 (Burn_Time) 나뉨"); }
+            {   // 12-02 11차 #13: 버닝 = 기본 코스튬(우주 대원) 액티브 — 지속 = Look 표 Skill_Dur
+                float dur = B.costume != null ? B.costume.skillDur : 6f;
+                B.skillCdG = 0; bool used = B.UseBurn(); Ticks(dur - 0.4f); bool on = B.Burning; Ticks(0.6f);
+                Check(used && on && !B.Burning && Mathf.Abs(dur - Tables.Cf("Burn_Time", 3f)) > 0.5f, $"버닝 {dur}초 (코스튬 Skill_Dur) · 적 화상 {Tables.Cf("Burn_Time", 3f)}초 (Burn_Time) 나뉨");
+            }
             yield return RwField("titan_boss");
             {
                 var times = B.EliteTimes; var el = RwSpawn("big", new Vector2(0, 4)); var p0 = el.Pos; el.Knock(2f); el.Pull(new Vector2(3, 8), 1f);
@@ -344,14 +348,29 @@ namespace EarthDef.EditorTools
                 foreach (int st in new[] { 1, 8, 84 })
                 {
                     Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
-                    S.stage = st; Lobby.enemiesOpen = st == 8; Game.Lobby.Refresh(); yield return Wait(0.5f);
+                    S.stage = st; S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.5f);
                     var row = Tables.Stage(st); bool bars = true; foreach (var g in row.gimmicks) if (!GameObject.Find("Gim_" + g)) bars = false;
                     var fitOk = true; foreach (var t in GameObject.Find("Dungeon").GetComponentsInChildren<Text>()) if (t.preferredWidth > t.rectTransform.rect.width + 4) fitOk = false;
-                    Check(bars && fitOk && GameObject.Find("DungeonRow") && GameObject.Find("Counter_" + row.counter[0]), $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 {row.counter.Length}");
+                    // 12-02 11차 #3: 추천 터렛은 화면에서 뺌 · 일반 몬스터 · 중간 보스 · 보스 가운데 · 약점 배지
+                    bool noCounter = true; foreach (var c in row.counter) if (GameObject.Find("Counter_" + c)) noCounter = false;
+                    var card = GameObject.Find("StageCard").GetComponent<RectTransform>();
+                    var ens = GameObject.Find("StageCard/EnemyBox/Enemies").GetComponent<RectTransform>();
+                    float minX = 1e9f, maxX = -1e9f; foreach (RectTransform c in ens) if (c.name.StartsWith("E_")) { minX = Mathf.Min(minX, c.anchoredPosition.x); maxX = Mathf.Max(maxX, c.anchoredPosition.x + c.sizeDelta.x); }
+                    bool mid(string n) { var r = GameObject.Find("StageCard/EnemyBox/" + n)?.GetComponent<RectTransform>(); return r == null || Mathf.Abs(r.anchoredPosition.x + r.sizeDelta.x / 2 - 480) < 1f; }
+                    var wb = GameObject.Find("WeakBadge");
+                    bool weakOk = string.IsNullOrEmpty(row.weak) || (wb && wb.GetComponentInChildren<Text>().text == L.T("gim_weak"));
+                    Check(bars && fitOk && GameObject.Find("DungeonRow") && noCounter && Mathf.Abs((minX + maxX) / 2 - 480) < 1f && mid("EliteBox") && mid("BossBox") && weakOk && card.sizeDelta.y <= 900,
+                          $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 없음 · 적 · 중간 보스 · 보스 가운데 · 약점 배지 · 칸 높이 {card.sizeDelta.y:0}");
                     if (st == 8)
-                    {   // 9차: [적 정보] 약점 표시 = 스테이지 약점만
-                        int n = 0, good = 0; foreach (var t in Object.FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.transform.parent && t.transform.parent.name == "Weak" && t.transform.parent.GetComponent<Image>()) { n++; if (t.text == Elem.Name(row.weak)) good++; }
-                        Check(n >= row.enemies.Length && n == good, $"적 정보 약점 표시 = 스테이지 약점 {Elem.Name(row.weak)} ({good}/{n})");
+                    {   // 스테이지 약점이 있으면 적 칸 아래 약점 띠는 뺌 (아래 약점 배지 하나로)
+                        int n = 0; foreach (RectTransform c in ens) if (c.name == "Weak") n++;
+                        string normal = GameObject.Find("Gim_" + row.gimmicks[0]).GetComponentInChildren<Text>().text;
+                        S.elite = true; S.eliteBest = Mathf.Max(S.eliteBest, 0); Game.Lobby.Refresh(); yield return Wait(0.3f);
+                        string elite = GameObject.Find("Gim_" + row.gimmicks[0])?.GetComponentInChildren<Text>().text ?? "";
+                        bool sub = GameObject.Find("EliteSub") != null;
+                        Capture("rw_4_lobby_s8_elite");
+                        S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.3f);
+                        Check(n == 0 && normal != elite && elite.Contains(L.T("gimd_elite_" + row.gimmicks[0])) && sub, $"보통/엘리트 설명이 다름: \"{normal}\" / \"{elite}\" · 적 칸 약점 띠 {n}");
                     }
                     Capture("rw_4_lobby_s" + st);
                 }

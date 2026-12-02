@@ -54,7 +54,7 @@ namespace EarthDef.EditorTools
             foreach (var f in Tables.OpenFrames) fo += f.price;
             foreach (var c in Tables.OpenLooks(false)) co += c.price;
             foreach (var m in Tables.OpenLooks(true)) mo += m.price;
-            Check(so == 16200 && fo == 7500 && co == 14000 && mo == 20000 && Tables.Costume("rain").free == "attend" && Tables.Costume("rain").freeN == 7 && Tables.Mount("ladybug").free == "stage" && Tables.Mount("ladybug").freeN == 10, $"외형 가격(열린 것): 스킨 {so} · 돔 {fo} · 코스튬 {co} · 탈것 {mo} (합 57,700)");
+            Check(so == 16200 && fo == 7500 && co == 12800 && mo == 15800 && Tables.Costume("rain").free == "attend" && Tables.Costume("rain").freeN == 7 && Tables.Mount("ladybug").free == "stage" && Tables.Mount("ladybug").freeN == 10, $"외형 가격(열린 것): 스킨 {so} · 돔 {fo} · 코스튬 {co} · 탈것 {mo} (합 57,700)");
             S.best = 20;
 
             // ---------- 2) 일반 다이아 ----------

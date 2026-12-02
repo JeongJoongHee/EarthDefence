@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -81,17 +81,17 @@ namespace EarthDef
             for (int i = 0; i < keys.Length; i++)
             {
                 var box = UIKit.Panel(root, "card_white", "Stat" + i); box.rectTransform.TL(24 + i % 3 * 346, 624 + i / 3 * 70, 336, 62);
-                UIKit.Label(box.transform, L.T(keys[i]).TrimEnd(' ', '-'), 26, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.Fill(20, 6, 120, 2);
-                statV[i] = UIKit.Label(box.transform, "", 32, Art.Ink, TextAnchor.MiddleRight, false); statV[i].rectTransform.Fill(120, 6, 20, 2);
+                UIKit.LabelS(box.transform, L.T(keys[i]).TrimEnd(' ', '-'), 28, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.Fill(20, 6, 120, 2);
+                statV[i] = UIKit.EmphLabel(box.transform, "", 36, Color.white, TextAnchor.MiddleRight); statV[i].gameObject.AddComponent<AutoShrink>(); statV[i].rectTransform.Fill(120, 6, 20, 2);   // 11차 #4: 32 > 36 강조 (흰 글자 + 갈색 테두리 — 갈색 글자에 갈색 테두리면 뭉개짐)
             }
-            statT = UIKit.Label(top.transform, "", 22, Art.Soft, TextAnchor.MiddleCenter, false); statT.rectTransform.TL(206, 588, 620, 20); statT.gameObject.SetActive(false);
+            statT = UIKit.LabelS(top.transform, "", 26, Art.Soft, TextAnchor.MiddleCenter, false); statT.rectTransform.TL(206, 588, 620, 20); statT.gameObject.SetActive(false);
 
             gearB = UIKit.Btn(root, "btn_orange", "", 34, () => { showChips = false; Refresh(); }, "GearList"); ((RectTransform)gearB.transform).TL(26, 768, 300, 96);
             chipB = UIKit.Btn(root, "btn_cream", "", 34, () => { showChips = true; Refresh(); }, "ChipList"); ((RectTransform)chipB.transform).TL(336, 768, 300, 96);
             // 부품 (요청 사항_05 "장비 강화 재료라는 안내 필요"): 위에 "강화 재료" 글자 · 누르면 설명 토스트
             var pp = UIKit.Panel(root, "pill", "Parts"); pp.rectTransform.TL(648, 770, 222, 92);
             var pi = UIKit.Img(pp.transform, Art.Icon("parts"), "Icon"); pi.rectTransform.Place(0, 0.5f, new Vector2(8, 0), new Vector2(70, 70), new Vector2(0, 0.5f));
-            UIKit.Label(pp.transform, L.T("parts_label"), 20, Art.Brown, TextAnchor.UpperLeft, false).rectTransform.Fill(84, 46, 6, 8);
+            UIKit.LabelS(pp.transform, L.T("parts_label"), 26, Art.Brown, TextAnchor.UpperLeft, false).rectTransform.Fill(84, 46, 6, 8);
             partsT = UIKit.Label(pp.transform, "", 32, Art.Ink, TextAnchor.LowerLeft, false); partsT.rectTransform.Fill(84, 12, 10, 36);
             UIKit.Clickable(pp, () => Toast.Show(L.T("parts_info"), 2.6f));
             mergeB = UIKit.Btn(root, "btn_green", L.T("merge_title"), 28, MergeAll, "MergeAll"); ((RectTransform)mergeB.transform).TL(880, 768, 176, 96);
@@ -107,7 +107,7 @@ namespace EarthDef
             int pi = Tables.PartIdx(part);
             var tile = UIKit.Tile(p, "slot", Color.white, Art.Icon(Tables.Part(part).icon), 0.64f, "Slot_" + part); tile.rectTransform.TL(x, y, 150, 150);
             UIKit.Clickable(tile, () => PartWindow(pi));
-            var lv = UIKit.Label(tile.transform, "", 26); lv.rectTransform.Place(0.5f, 0, new Vector2(0, 2), new Vector2(150, 36), new Vector2(0.5f, 0));
+            var lv = UIKit.LabelS(tile.transform, "", 28); lv.rectTransform.Place(0.5f, 0, new Vector2(0, 2), new Vector2(150, 36), new Vector2(0.5f, 0));
             var dots = new Image[Gear.Slots];
             for (int i = 0; i < Gear.Slots; i++)
             {
@@ -211,7 +211,7 @@ namespace EarthDef
                 bt.bg.rectTransform.TL(14 + k % 5 * Cell, 10 + k / 5 * Cell, 180, 180);
                 bt.icon = bt.bg.transform.Find("Icon").GetComponent<Image>(); bt.icon.preserveAspect = true;
                 UIKit.Clickable(bt.bg, () => bt.act?.Invoke());
-                bt.label = UIKit.Label(bt.bg.transform, "", 26); bt.label.rectTransform.Place(0.5f, 0, new Vector2(0, 4), new Vector2(180, 36), new Vector2(0.5f, 0));
+                bt.label = UIKit.LabelS(bt.bg.transform, "", 28); bt.label.rectTransform.Place(0.5f, 0, new Vector2(0, 4), new Vector2(180, 36), new Vector2(0.5f, 0));
                 bt.dot = UIKit.Dot(bt.bg.transform, -14, -14, 30);
                 bag.Add(bt);
             }
@@ -279,7 +279,7 @@ namespace EarthDef
                 if (!Gear.SlotOpen(i))
                 {
                     var lk = UIKit.Tile(p.win, "slot", new Color(0.7f, 0.66f, 0.6f), Art.Icon("lock"), 0.5f, "Lock" + i); lk.rectTransform.TL(x, sy, 132, 132);
-                    UIKit.Label(p.win, L.F("chip_locked", Gear.SlotNeed(i)), 22, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(x - 8, sy + 136, 148, 34);
+                    UIKit.LabelS(p.win, L.F("chip_locked", Gear.SlotNeed(i)), 26, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(x - 8, sy + 136, 148, 34);
                     continue;
                 }
                 var c = Gear.ChipAt(pi, i);
@@ -287,7 +287,7 @@ namespace EarthDef
                 {
                     var t = UIKit.Tile(p.win, "slot", Color.Lerp(Color.white, Tables.Grade(c.q).color, 0.75f), Art.Icon(c.Icon), 0.62f, "Chip" + i); t.rectTransform.TL(x, sy, 132, 132);
                     UIKit.Clickable(t, () => { p.Close(false); ChipWindow(c, () => PartWindow(pi)); });
-                    UIKit.Label(p.win, Short(c.Name), 22, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.TL(x - 8, sy + 136, 148, 34);
+                    UIKit.LabelS(p.win, Short(c.Name), 26, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.TL(x - 8, sy + 136, 148, 34);
                     desc.Add($"{c.Name} ({Tables.Grade(c.q).name}): {c.Row.Desc(c.q)}");
                 }
                 else
@@ -336,9 +336,9 @@ namespace EarthDef
             if (g.lv >= g.LvMax) { UIKit.Label(b.transform, L.T("max"), 40).rectTransform.Fill(8, 14, 8, 4); return; }
             UIKit.Label(b.transform, L.T("enhance"), 36).rectTransform.Fill(10, 52, 10, 4);
             var c = UIKit.Img(b.transform, Art.Icon("coin"), "Coin"); c.rectTransform.Place(0, 0, new Vector2(22, 18), new Vector2(40, 40), new Vector2(0, 0));
-            UIKit.Label(b.transform, Num.F(Gear.UpGold(g)), 26, Color.white, TextAnchor.MiddleLeft).rectTransform.Place(0, 0, new Vector2(66, 18), new Vector2(150, 40), new Vector2(0, 0));
+            UIKit.LabelS(b.transform, Num.F(Gear.UpGold(g)), 28, Color.white, TextAnchor.MiddleLeft).rectTransform.Place(0, 0, new Vector2(66, 18), new Vector2(150, 40), new Vector2(0, 0));
             var pr = UIKit.Img(b.transform, Art.Icon("parts"), "Parts"); pr.rectTransform.Place(0, 0, new Vector2(220, 18), new Vector2(40, 40), new Vector2(0, 0));
-            UIKit.Label(b.transform, $"{Gear.UpParts(g)}", 26, Color.white, TextAnchor.MiddleLeft).rectTransform.Place(0, 0, new Vector2(264, 18), new Vector2(120, 40), new Vector2(0, 0));
+            UIKit.LabelS(b.transform, $"{Gear.UpParts(g)}", 28, Color.white, TextAnchor.MiddleLeft).rectTransform.Place(0, 0, new Vector2(264, 18), new Vector2(120, 40), new Vector2(0, 0));
         }
 
         /// <summary>장비 강화 창 (4차 수정안 "장비 강화 시 어느 능력치가 얼마나 올라가는지 알려주는 팝업"):
@@ -400,7 +400,7 @@ namespace EarthDef
             void Stat(int i, string k, double v, double? o)
             {
                 var box = UIKit.Panel(w, "card_white", "Stat" + i); box.rectTransform.TL(286 + i * 320, y + 116, 308, 104);
-                UIKit.Label(box.transform, Gear.StatName(k), 24, Art.Soft, TextAnchor.UpperCenter, false).rectTransform.Fill(4, 50, 4, 10);
+                UIKit.LabelS(box.transform, Gear.StatName(k), 28, Art.Soft, TextAnchor.UpperCenter, false).rectTransform.Fill(4, 50, 4, 10);
                 string d = o.HasValue && System.Math.Abs(v - o.Value) > 1e-6 ? $" <color=#{(v >= o.Value ? "3f8f3a" : "c8503c")}>{(v >= o.Value ? "+" : "-")}{Gear.StatVal(k, System.Math.Abs(v - o.Value)).TrimStart('+', '-')}</color>" : "";
                 var vt = UIKit.Label(box.transform, Gear.StatVal(k, v) + d, 34, Art.Ink, TextAnchor.LowerCenter, false); vt.rectTransform.Fill(4, 16, 4, 36);
             }
@@ -442,7 +442,7 @@ namespace EarthDef
             }
             // 능력 (흰 칸 · 큰 글자)
             var ab = UIKit.Panel(p.win, "card_white", "Ability"); ab.rectTransform.TL(256, 180, 644, 156);
-            UIKit.Label(ab.transform, L.T("chip_ability"), 24, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(22, 8, 300, 34);
+            UIKit.LabelS(ab.transform, L.T("chip_ability"), 28, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(22, 8, 300, 34);
             var d = UIKit.Label(ab.transform, r.Desc(c.q), 36, Art.Ink, TextAnchor.MiddleLeft, false); d.horizontalOverflow = HorizontalWrapMode.Wrap; d.verticalOverflow = VerticalWrapMode.Truncate;
             d.rectTransform.TL(22, 44, 604, 98);
             d.resizeTextForBestFit = true; d.resizeTextMinSize = Art.FontSize(24); d.resizeTextMaxSize = Art.FontSize(36);
@@ -480,7 +480,7 @@ namespace EarthDef
             var head = UIKit.Tile(p.win, "slot", Color.Lerp(Color.white, Tables.Grade(c.q).color, 0.75f), Art.Icon(c.Icon), 0.7f, "Me"); head.rectTransform.TL(40, 110, 116, 116);
             UIKit.Label(p.win, $"{c.Name} ({Tables.Grade(c.q).name})", 34, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(176, 112, 780, 52);
             var ds = UIKit.Label(p.win, c.Row.Desc(c.q), 30, Art.Green2, TextAnchor.MiddleLeft, false); ds.rectTransform.TL(176, 166, 780, 50);
-            UIKit.Label(p.win, L.T("chip_tap_slot"), 26, Art.Hex("#6a4fa8"), TextAnchor.MiddleCenter, false).rectTransform.TL(0, 232, 1000, 40);
+            UIKit.LabelS(p.win, L.T("chip_tap_slot"), 28, Art.Hex("#6a4fa8"), TextAnchor.MiddleCenter, false).rectTransform.TL(0, 232, 1000, 40);
             for (int pi = 0; pi < Tables.GearParts.Count; pi++)
             {
                 var part = Tables.GearParts[pi]; bool fit = c.Row.Fits(part.part);
@@ -488,7 +488,7 @@ namespace EarthDef
                 var row = UIKit.Panel(p.win, fit ? "card" : "btn_gray", "P_" + part.part); row.rectTransform.TL(30, y, 940, 144);
                 var ic = UIKit.Img(row.transform, Art.Icon(Gear.On(part.part)?.Icon ?? part.icon), "Icon"); ic.rectTransform.TL(26, 8, 84, 84);
                 if (!fit) ic.color = new Color(1, 1, 1, 0.45f);
-                UIKit.Label(row.transform, part.name, 24, fit ? Art.Ink : Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 92, 136, 34);
+                UIKit.LabelS(row.transform, part.name, 28, fit ? Art.Ink : Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 92, 136, 34);
                 if (!fit) { UIKit.Label(row.transform, L.T("chip_nofit"), 28, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(260, 36, 660, 60); continue; }
                 for (int si = 0; si < Gear.Slots; si++)
                 {
@@ -524,7 +524,7 @@ namespace EarthDef
                 var row = UIKit.Panel(c0, "card_white", "Row"); row.rectTransform.TL(0, y, 920, 130);
                 var t = UIKit.Tile(row.transform, "slot", Color.Lerp(Color.white, Tables.Grade(c.q).color, 0.75f), Art.Icon(c.Icon), 0.5f, "Pic"); t.rectTransform.TL(14, 12, 106, 106);
                 UIKit.Label(row.transform, c.Name, 32, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(140, 14, 760, 48);
-                var ds = UIKit.Label(row.transform, c.Row.Desc(c.q), 26, Art.Soft, TextAnchor.MiddleLeft, false); ds.rectTransform.TL(140, 66, 760, 44);
+                var ds = UIKit.LabelS(row.transform, c.Row.Desc(c.q), 28, Art.Soft, TextAnchor.MiddleLeft, false); ds.rectTransform.TL(140, 66, 760, 44);
                 var cc = c; UIKit.Clickable(row, () => ChipConfirm(cc, pi, slot, () =>
                 {
                     Gear.PutChip(cc, pi, slot); p.Close();

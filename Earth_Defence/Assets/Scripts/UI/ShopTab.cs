@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,10 +27,10 @@ namespace EarthDef
             var ic = UIKit.Tile(c.transform, mode == "endless" ? "btn_sky" : "btn_purple", Color.white, Art.Icon(mode == "endless" ? "trophy" : "crown"), 0.62f, "Icon");
             ic.rectTransform.TL(30, 30, 170, 170);
             UIKit.Label(c.transform, L.T("ch_" + mode), 52, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(230, 30, 760, 70);
-            var d = UIKit.Label(c.transform, L.T("ch_" + mode + "_desc"), 28, Art.Soft, TextAnchor.UpperLeft, false);
+            var d = UIKit.LabelS(c.transform, L.T("ch_" + mode + "_desc"), 32, Art.Soft, TextAnchor.UpperLeft, false);
             d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(230, 106, 760, 96);
-            var best = UIKit.Label(c.transform, "", 32, Art.Brown, TextAnchor.MiddleLeft, false); best.rectTransform.TL(40, 226, 600, 50);
-            var tk = UIKit.Label(c.transform, "", 30, Art.Ink, TextAnchor.MiddleLeft, false); tk.rectTransform.TL(40, 286, 600, 50);
+            var best = UIKit.LabelS(c.transform, "", 34, Art.Brown, TextAnchor.MiddleLeft, false); best.rectTransform.TL(40, 226, 600, 50);
+            var tk = UIKit.LabelS(c.transform, "", 34, Art.Ink, TextAnchor.MiddleLeft, false); tk.rectTransform.TL(40, 286, 600, 50);
             var go = UIKit.Btn(c.transform, "btn_green", L.T("ch_start"), 50, () => Game.StartMode(mode), "Go"); ((RectTransform)go.transform).TL(620, 250, 360, 150);
             cards.Add((mode, tk, best, go));
             Refresh();
@@ -91,7 +91,7 @@ namespace EarthDef
 
         Text Head(ref float y, string s)
         {
-            var t = UIKit.Label(list, s, 40, Art.Ink, TextAnchor.MiddleLeft, false); t.rectTransform.TL(24, y, 900, 60);
+            var t = UIKit.LabelS(list, s, 44, Art.Ink, TextAnchor.MiddleLeft, false); t.rectTransform.TL(24, y, 900, 60);
             var ln = UIKit.Plain(list, new Color(0.23f, 0.16f, 0.11f, 0.2f), "Line"); ln.rectTransform.TL(20, y + 64, 980, 3);
             y += 80; return t;
         }
@@ -108,7 +108,7 @@ namespace EarthDef
             {   // ---- 상자 (장비 · 회로)
                 Head(ref y, L.T("shop_box"));
                 var rb = UIKit.Btn(list, "btn_orange", L.T("rates"), 28, RatePopup, "Rates"); ((RectTransform)rb.transform).TL(840, y - 78, 160, 64);
-                var bn = UIKit.Label(list, BoxMaxNote, 24, Art.Purple, TextAnchor.MiddleLeft, false); bn.rectTransform.TL(28, y - 6, 960, 40);
+                var bn = UIKit.LabelS(list, BoxMaxNote, 28, Art.Purple, TextAnchor.MiddleLeft, false); bn.rectTransform.TL(28, y - 6, 960, 40);
                 y += 40;
                 foreach (var it in Tables.ShopItems) if (SubOf(it) == 1) y = ItemRow(it, y);
             }
@@ -121,7 +121,7 @@ namespace EarthDef
             list.anchoredPosition = new Vector2(0, keep);
         }
 
-        void IapNote(float y) => UIKit.Label(list, Iap.Note, 22, Art.Soft, TextAnchor.MiddleRight, false).rectTransform.TL(380, y - 72, 620, 40);
+        void IapNote(float y) => UIKit.LabelS(list, Iap.Note, 26, Art.Soft, TextAnchor.MiddleRight, false).rectTransform.TL(380, y - 72, 620, 40);
         /// <summary>12-01 패키지 칸: 추천 · 패스 → 주간 · 월간 패키지</summary>
         float PackPanel(float y)
         {
@@ -144,12 +144,12 @@ namespace EarthDef
                 var card = UIKit.Panel(list, "card", "P_" + p.id); card.rectTransform.TL(x, yy, 316, 286);
                 var ic = UIKit.Img(card.transform, Art.Icon("diamond"), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(108, 18, 100, 100);
                 UIKit.Label(card.transform, Num.Comma(p.dia), 44, Art.Sky).rectTransform.TL(0, 116, 316, 56);
-                UIKit.Label(card.transform, p.name, 24, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 166, 316, 32);
+                UIKit.LabelS(card.transform, p.name, 28, Art.Soft, TextAnchor.MiddleCenter, false).rectTransform.TL(0, 166, 316, 32);
                 BuyBtn(card.transform, p, 28, 200, 260, 74, 32);
                 if (Store.FirstDouble(p))
                 {
                     var tag = UIKit.Panel(card.transform, "pill", "First"); tag.color = Art.Red; tag.rectTransform.TL(-8, -10, 170, 52);
-                    UIKit.Label(tag.transform, L.T("first_double"), 24).rectTransform.Fill(0, 4, 0, 0);
+                    UIKit.LabelS(tag.transform, L.T("first_double"), 28).rectTransform.Fill(0, 4, 0, 0);
                 }
             }
             return y + Mathf.CeilToInt(idx / 3f) * 300 + 10;
@@ -195,7 +195,7 @@ namespace EarthDef
                 var x2 = UIKit.Panel(tile.transform, "pill", "X2"); x2.color = Art.Red; x2.rectTransform.TL(78, 112, 92, 48);
                 UIKit.Label(x2.transform, "x" + Tables.C("Gold_Boost_Mul", 2).ToString("0.#"), 28).rectTransform.Fill(0, 4, 0, 0);
             }
-            UIKit.Label(card.transform, p.name, 36, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(206, 14, 480, 50);
+            UIKit.LabelS(card.transform, p.name, 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(206, 12, 480, 54);
             float ry;
             if (p.kind == "boost")
             {
@@ -206,8 +206,8 @@ namespace EarthDef
             else { Line(p.desc, 64); ry = 112; }
             void Line(string s, float ly)
             {
-                var t = UIKit.Label(card.transform, "", 24, Art.Soft, TextAnchor.MiddleLeft, false); t.rectTransform.TL(206, ly, 480, 34);
-                UIKit.Fit(t, s, 24);
+                var t = UIKit.LabelS(card.transform, "", 28, Art.Soft, TextAnchor.MiddleLeft, false); t.rectTransform.TL(206, ly, 480, 34);
+                UIKit.Fit(t, s, 28);
             }
             // 받는 것: [바로] … [매일] …
             float x = 206, cell = p.kind == "boost" ? 84 : 96;
@@ -217,7 +217,7 @@ namespace EarthDef
             if (p.daily.Count > 0) { if (both) x += 10; Tag(L.T("pass_daily")); foreach (var r in p.daily) Cell(r); }
             void Tag(string s)
             {
-                UIKit.Label(card.transform, s, 24, Art.Brown, TextAnchor.MiddleLeft, false).rectTransform.TL(x, ry, 60, cell); x += 60;
+                UIKit.LabelS(card.transform, s, 28, Art.Brown, TextAnchor.MiddleLeft, false).rectTransform.TL(x, ry, 60, cell); x += 60;
             }
             void Cell(RewardPart r)
             {
@@ -225,7 +225,7 @@ namespace EarthDef
                 string amt = r.kind switch { "gear_grade" => Tables.Grade((int)r.v).name, "gear_box" or "chip_box" => "x" + (int)r.v, "gold_h" => L.F("rw_hours", (int)r.v), _ => Num.Comma(r.v) };
                 var t = UIKit.Tile(card.transform, "slot", r.kind == "gear_grade" ? Color.Lerp(Color.white, Tables.Grade((int)r.v).color, 0.8f) : Color.white, Art.Icon(icon), 0.66f, "Rw_" + r.kind); t.rectTransform.TL(x, ry, cell, cell);
                 t.raycastTarget = false;
-                UIKit.Label(t.transform, amt, 24, Color.white, TextAnchor.LowerCenter).rectTransform.Fill(-10, 2, -10, 0);
+                UIKit.LabelS(t.transform, amt, 28, Color.white, TextAnchor.LowerCenter).rectTransform.Fill(-10, 2, -10, 0);
                 x += cell + 8;
             }
             // 제한 · 남은 날
@@ -240,7 +240,7 @@ namespace EarthDef
             if (lim != null)
             {
                 var tag = UIKit.Panel(card.transform, "pill", "Limit"); tag.color = on ? Art.Hex("#a9d68c") : Art.Hex("#f0d9b0"); tag.rectTransform.TL(706, 16, 248, 46);
-                UIKit.Label(tag.transform, lim, 25, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
+                UIKit.LabelS(tag.transform, lim, 28, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
             }
             BuyBtn(card.transform, p, 700, p.HasRandom ? 68 : 84, 260, 94, 36);
             if (p.HasRandom)
@@ -255,12 +255,12 @@ namespace EarthDef
             var r = UIKit.Panel(list, "card", "I_" + it.id); r.rectTransform.TL(20, y, 980, 140);
             string icon = it.kind switch { "stamina" => "energy", "gold" => "coin", "ad_box" => "ad", "chip_box" => "chip_4", "gear_box" => "g_suit_4", "parts_box" => "parts", "shard_box" => "shard", _ => "chest" };
             var ic = UIKit.Img(r.transform, Art.Icon(icon), "Icon"); ic.raycastTarget = false; ic.rectTransform.TL(24, 20, 100, 100);
-            UIKit.Label(r.transform, it.name, 34, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(144, 16, 500, 54);
+            UIKit.LabelS(r.transform, it.name, 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(144, 14, 500, 56);
             string desc = it.desc + (it.perDay > 0 ? "   " + L.F("per_day", it.perDay - Store.Left(it), it.perDay) : "");
-            UIKit.Label(r.transform, desc, 24, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(144, 72, 560, 48);
+            UIKit.LabelS(r.transform, desc, 28, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(144, 72, 560, 48);
             if (Store.PityN > 0 && it.kind is "gear_box" or "chip_box")
             {   // 6차: 천장 — 확정까지 남은 횟수 (장비 · 회로 상자 따로 셈, 10+1 은 같은 셈 · 11-22: 장비 전설 · 회로 영웅)
-                var pt = UIKit.Label(r.transform, Store.PityText(it.kind), 22, Art.Purple, TextAnchor.MiddleLeft, false);
+                var pt = UIKit.LabelS(r.transform, Store.PityText(it.kind), 26, Art.Purple, TextAnchor.MiddleLeft, false);
                 pt.rectTransform.TL(390, 16, 320, 50); pt.name = "Pity";
             }
             bool can = Store.Left(it) > 0 && S.dia >= it.costDia;
@@ -304,7 +304,7 @@ namespace EarthDef
                     var gp = gl.gameObject.AddComponent<GlowPulse>(); gp.delay = 0.12f * i; gp.sparkle = g.grade >= 5;
                 }
                 string gname = g.grade > 0 ? $"\n<color=#{ColorUtility.ToHtmlStringRGB(Color.Lerp(Tables.Grade(g.grade).color, Art.Ink, 0.35f))}>{Tables.Grade(g.grade).name}</color>" : "";
-                var nm = UIKit.Label(c, g.name + gname, 22, Art.Ink, TextAnchor.UpperCenter, false); nm.rectTransform.TL(x, y + cell - 16, cell, 50);
+                var nm = UIKit.LabelS(c, g.name + gname, 26, Art.Ink, TextAnchor.UpperCenter, false); nm.rectTransform.TL(x, y + cell - 16, cell, 50);
                 nm.horizontalOverflow = HorizontalWrapMode.Wrap;
                 nm.gameObject.AddComponent<PopIn>().delay = 0.12f * i;
             }
@@ -347,9 +347,9 @@ namespace EarthDef
                 }
                 y += 70;
             }
-            p.Text(BoxMaxNote, y + 6, 26, Art.Purple, 40);
-            if (Store.PityN > 0) p.Text(L.F("pity_note", Store.PityN, Tables.Grade(Store.PityTargetFor(true)).name, Tables.Grade(Store.PityTargetFor(false)).name), y + 50, 26, Art.Purple, 40);
-            p.Text(L.T("shard_rate_note"), y + 94, 26, Art.Purple, 40);   // 12-01: 묶음 상품에 터렛 조각(무작위)이 들어감
+            p.Text(BoxMaxNote, y + 6, 28, Art.Purple, 40);
+            if (Store.PityN > 0) p.Text(L.F("pity_note", Store.PityN, Tables.Grade(Store.PityTargetFor(true)).name, Tables.Grade(Store.PityTargetFor(false)).name), y + 50, 28, Art.Purple, 40);
+            p.Text(L.T("shard_rate_note"), y + 94, 28, Art.Purple, 40);   // 12-01: 묶음 상품에 터렛 조각(무작위)이 들어감
             p.Btn("btn_green", L.T("ok"), 0, 40, 300, p.Close, 100);
         }
 
@@ -361,9 +361,9 @@ namespace EarthDef
             // 6차 수정안 "터렛 외형은 변경되는 이미지만 사용": 바뀐 그림 한 장만 (예전 = 원래 그림 + 바뀐 그림)
             var b2 = UIKit.Tile(r.transform, "slot", Color.white, Art.TurretSkinUI(t.art), 0.86f, "After"); b2.rectTransform.TL(20, 15, 160, 160);
             // 8차 수정안 "외형에서 추가 설명을 간소화 (짧고 간결하게)": 이름 · 필살기 이름 · 보유 효과 세 줄 (필살기 긴 설명은 뺌)
-            UIKit.Label(r.transform, $"{k.name}  ({t.name})", 32, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(200, 20, 520, 50);
-            UIKit.Label(r.transform, L.F("skin_ult", k.ultName), 28, Art.Purple, TextAnchor.MiddleLeft, false).rectTransform.TL(200, 76, 520, 44);
-            UIKit.Label(r.transform, L.F("skin_bonus", t.name, k.dmg), 26, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(200, 124, 520, 44);
+            UIKit.LabelS(r.transform, $"{k.name}  ({t.name})", 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(200, 20, 520, 50);
+            UIKit.LabelS(r.transform, L.F("skin_ult", k.ultName), 30, Art.Purple, TextAnchor.MiddleLeft, false).rectTransform.TL(200, 76, 520, 44);
+            UIKit.LabelS(r.transform, L.F("skin_bonus", t.name, k.dmg), 28, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(200, 124, 520, 44);
             foreach (var x in r.GetComponentsInChildren<Text>()) x.horizontalOverflow = HorizontalWrapMode.Wrap;
             bool has = S.HasSkin(k.turret), on = S.SkinOn(k.turret);
             Button btn;
@@ -389,9 +389,9 @@ namespace EarthDef
             // 6차 수정안 "기지 외형 이미지 수정": 색만 입힌 같은 집 아이콘 → 외형마다 다른 돔 그림 (tools/earth_export.py frames)
             var ic = UIKit.Tile(r.transform, "slot", Color.white, Art.FrameIcon(f), 0.9f, "Icon"); ic.rectTransform.TL(16, 16, 236, 138);   // 돔 그림은 가로로 길어서 칸도 가로로
             ic.transform.Find("Icon").GetComponent<Image>().preserveAspect = true;
-            UIKit.Label(r.transform, f.name + (star > 0 && f.id != "basic" ? "  " + L.F("frame_star", star) : ""), 34, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(270, 14, 440, 50);
+            UIKit.LabelS(r.transform, f.name + (star > 0 && f.id != "basic" ? "  " + L.F("frame_star", star) : ""), 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(270, 14, 440, 50);
             // 8차: 설명은 짧게 한 줄 (Frame.xlsx Desc 를 줄임 — tools/fix8_tables.py)
-            var d = UIKit.Label(r.transform, f.Desc(Mathf.Max(1, star)), 28, Art.Soft, TextAnchor.UpperLeft, false);
+            var d = UIKit.LabelS(r.transform, f.Desc(Mathf.Max(1, star)), 30, Art.Soft, TextAnchor.UpperLeft, false);
             d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(270, 76, 440, 80);
             if (star <= 0)
             {
@@ -409,7 +409,7 @@ namespace EarthDef
                     var ub = UIKit.Btn(r.transform, Store.CanUpFrame(f.id) ? "btn_green" : "btn_gray", null, 24, () => { if (Store.UpFrame(f.id)) changed?.Invoke(); }, "Up");
                     ((RectTransform)ub.transform).TL(720, 90, 220, 66);
                     var co = UIKit.Img(ub.transform, Art.Icon("coin"), "Coin"); co.raycastTarget = false; co.rectTransform.Place(0, 0.5f, new Vector2(14, 5), new Vector2(42, 42), new Vector2(0, 0.5f));
-                    UIKit.Label(ub.transform, Num.F(Store.FrameUpGold(f.id)), 26).rectTransform.Fill(58, 12, 6, 2);
+                    UIKit.LabelS(ub.transform, Num.F(Store.FrameUpGold(f.id)), 28).rectTransform.Fill(58, 12, 6, 2);
                 }
             }
             return y + 182;
@@ -485,7 +485,13 @@ namespace EarthDef
             if (sub == 0) foreach (var k in Tables.Skins) { if (Tables.TurretOpen(k.turret)) y = ShopTab.SkinRow(c, k, y, Re); }   // 11-23: 숨긴 터렛의 외형은 뺌
             // 11-22 오픈 스펙: 숨긴 것(Enabled 0)은 목록에서 뺌 — 이미 가진 것은 보임
             else if (sub == 1) foreach (var f in Tables.Frames) { if (Store.ShowFrame(f)) y = ShopTab.FrameRow(c, f, y, Re); }
-            else foreach (var r in sub == 3 ? Tables.Mounts : Tables.Costumes) { if (Store.ShowLook(r, sub == 3)) y = LookRow(c, r, sub == 3, y, Re); }
+            else
+            {   // 12-02 11차 #8: 등급 순 (0 기본 > 1 일반 > ... > 5 전설, 같은 등급은 표 순서)
+                var list = new System.Collections.Generic.List<LookRow>(sub == 3 ? Tables.Mounts : Tables.Costumes);
+                var order = new System.Collections.Generic.Dictionary<LookRow, int>(); for (int i = 0; i < list.Count; i++) order[list[i]] = i;
+                list.Sort((a, b) => a.grade != b.grade ? a.grade.CompareTo(b.grade) : order[a].CompareTo(order[b]));
+                foreach (var r in list) if (Store.ShowLook(r, sub == 3)) y = LookRow(c, r, sub == 3, y, Re);
+            }
             UIKit.SetScrollH(c, y + 10);
             sr = c.parent.GetComponent<ScrollRect>(); Canvas.ForceUpdateCanvases(); sr.verticalNormalizedPosition = scroll;
         }
@@ -499,6 +505,11 @@ namespace EarthDef
             if (!string.IsNullOrEmpty(r.stat2) && r.val2 != 0) parts.Add(Stat(r.stat2, r.val2));
             return string.Join("   ", parts);
         }
+        /// <summary>12-02 11차 #13 코스튬 액티브 한 줄: "액티브: 이름 (설명)"</summary>
+        public static string ActiveLine(LookRow r) => r != null && r.HasSkill ? L.F("look_active_fmt", r.skillName, r.skillDesc) : "";
+        /// <summary>등급 이름 (0 = 기본)</summary>
+        public static string GradeName(int g) => g > 0 ? Tables.Grade(g).name : L.T("look_grade_0");
+
         /// <summary>% 로 더하는 키(공격력 % · 기지 공격력 % · 기지 체력 % · 보호막 %)는 장비 이름표에 없어서 따로</summary>
         static string Stat(string k, double v) => k is "atk_pct" or "base_atk" or "base_hp" or "shield_pct"
             ? L.T("st_" + k) + " +" + v.ToString("0.#") + "%" : Gear.StatName(k) + " " + Gear.StatVal(k, v);
@@ -514,17 +525,25 @@ namespace EarthDef
             lv.anchorMin = lv.anchorMax = new Vector2(0.5f, 0.5f); lv.anchoredPosition = Vector2.zero;
             lv.gameObject.AddComponent<Float2D>();
             var cr = Tables.Costume(pc); var mr = Tables.Mount(pm);
-            UIKit.Label(box.transform, L.T(trying ? "look_preview" : "look_now"), 30, trying ? Art.Purple : Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(504, 18, 460, 46);
-            UIKit.Label(box.transform, L.T("looks_costume") + " : " + (cr?.name ?? "-"), 28, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(504, 76, 460, 42);
-            UIKit.Label(box.transform, StatLine(cr), 24, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(524, 118, 440, 38);
-            UIKit.Label(box.transform, L.T("looks_mount") + " : " + (mr?.name ?? "-"), 28, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(504, 166, 460, 42);
-            UIKit.Label(box.transform, mr != null && mr.id != "none" ? StatLine(mr) : "", 24, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(524, 208, 440, 38);
+            // 12-02 11차 #4 #9 #13: 글자 크게 (24 > 28 · 22 > 28) + 코스튬 액티브 줄
+            UIKit.Label(box.transform, L.T(trying ? "look_preview" : "look_now"), 32, trying ? Art.Purple : Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(504, 14, 460, 46);
+            void Line(string s, int size, Color col, float y, float x = 504, string name = null)
+            {
+                var t = UIKit.Label(box.transform, "", size, col, TextAnchor.MiddleLeft, false); t.rectTransform.TL(x, y, 964 - x, size + 12);
+                if (name != null) t.name = name;
+                UIKit.Fit(t, s, size);
+            }
+            Line(L.T("looks_costume") + " : " + (cr?.name ?? "-") + (cr != null ? "  [" + GradeName(cr.grade) + "]" : ""), 30, Art.Ink, 64);
+            Line(StatLine(cr), 28, Art.Soft, 104, 520);
+            Line(ActiveLine(cr), 28, Art.Hex("#c0612b"), 142, 520, "Active");
+            Line(L.T("looks_mount") + " : " + (mr?.name ?? "-") + (mr != null && mr.id != "none" ? "  [" + GradeName(mr.grade) + "]" : ""), 30, Art.Ink, 186);
+            Line(mr != null && mr.id != "none" ? StatLine(mr) : "", 28, Art.Soft, 226, 520);
             if (trying)
             {
-                var back = UIKit.Btn(box.transform, "btn_cream", L.T("look_back_now"), 26, () => { previewCostume = previewMount = null; Game.Lobby?.SetTab(6); }, "BackNow");
-                ((RectTransform)back.transform).TL(504, 252, 260, 62);
+                var back = UIKit.Btn(box.transform, "btn_cream", L.T("look_back_now"), 28, () => { previewCostume = previewMount = null; Game.Lobby?.SetTab(6); }, "BackNow");
+                ((RectTransform)back.transform).TL(504, 264, 280, 58);
             }
-            else UIKit.Label(box.transform, L.T("look_tap_tip"), 22, Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(504, 262, 460, 40);
+            else Line(L.T("look_tap_tip"), 28, Art.Soft, 276);
             return top + 344;
         }
 
@@ -533,22 +552,39 @@ namespace EarthDef
         {
             bool has = Store.Owns(r, mount), on = Store.Wearing(r, mount);
             bool pv = mount ? (previewMount ?? S.mount) == r.id : (previewCostume ?? S.costume) == r.id;
-            var card = UIKit.Panel(list, pv ? "card_white" : "card", (mount ? "M_" : "C_") + r.id); card.rectTransform.TL(20, y, 960, 170);
+            float rowH = mount ? 170 : 204;      // 12-02 11차 #8: 코스튬은 액티브 줄이 하나 더 (170 > 204)
+            var gr = r.grade > 0 ? Tables.Grade(r.grade) : null;
+            var card = UIKit.Panel(list, pv ? "card_white" : "card", (mount ? "M_" : "C_") + r.id); card.rectTransform.TL(20, y + 8, 960, rowH);
+            if (gr != null)
+            {   // 장비 등급 색과 같은 테두리 · 영웅 이상은 숨쉬는 빛 (전설은 반짝이)
+                var bdr = UIKit.Img(card.transform, Art.UI("glow_frame"), "GradeBorder"); bdr.color = gr.color; bdr.raycastTarget = false; bdr.rectTransform.Fill(-16, -16, -16, -16);
+                if (r.grade >= 4) { var gp = bdr.gameObject.AddComponent<GlowPulse>(); gp.sparkle = r.grade >= 5; }
+            }
             var hit = card.gameObject.AddComponent<Button>(); hit.transition = Selectable.Transition.None;
             hit.onClick.AddListener(() => { if (mount) previewMount = r.id; else previewCostume = r.id; Game.Lobby?.SetTab(6); });
-            var tile = UIKit.Tile(card.transform, "slot", Color.white, null, 0.9f, "Icon"); tile.rectTransform.TL(16, 16, 236, 138);
+            var tile = UIKit.Tile(card.transform, "slot", gr != null ? Color.Lerp(Color.white, gr.color, 0.75f) : Color.white, null, 0.9f, "Icon"); tile.rectTransform.TL(16, 16, 236, rowH - 32);
             var icon = tile.transform.Find("Icon"); if (icon) icon.gameObject.SetActive(false);
             var lv = LookView.Build(tile.transform, mount ? S.costume : r.id, mount ? r.id : "none", new Vector2(216, 122), 0.6f, "Look");
             lv.anchorMin = lv.anchorMax = new Vector2(0.5f, 0.5f); lv.anchoredPosition = Vector2.zero;
-            UIKit.Label(card.transform, r.name, 34, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(270, 14, 440, 50);
+            var nmT = UIKit.Label(card.transform, "", 38, Art.Ink, TextAnchor.MiddleLeft, false); nmT.rectTransform.TL(270, 12, 300, 54); UIKit.Fit(nmT, r.name, 38);
+            // 이름 옆 등급 배지 (장비 등급 색)
+            var gb = UIKit.Panel(card.transform, "pill", "Grade"); gb.color = gr != null ? gr.color : Art.Cream2; gb.raycastTarget = false;
+            gb.rectTransform.TL(276 + Mathf.Min(300, nmT.preferredWidth), 18, 104, 44);
+            UIKit.Label(gb.transform, GradeName(r.grade), 26, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 3, 0, 0);
             string line = mount && r.id == "none" ? L.T("look_no_mount") : StatLine(r);
-            var d = UIKit.Label(card.transform, line, 26, Art.Soft, TextAnchor.UpperLeft, false);
-            d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(270, 76, 440, 80);
+            var d = UIKit.Label(card.transform, "", 30, Art.Soft, TextAnchor.MiddleLeft, false); d.name = "Stat";
+            d.rectTransform.TL(270, 72, 440, 44); UIKit.Fit(d, line, 30);
+            if (!mount)
+            {
+                var a = UIKit.Label(card.transform, "", 28, Art.Hex("#c0612b"), TextAnchor.UpperLeft, false); a.name = "Active";
+                a.horizontalOverflow = HorizontalWrapMode.Wrap; a.rectTransform.TL(270, 118, 440, 80);
+                a.text = ActiveLine(r); if (a.preferredHeight > 80) a.fontSize = 24;
+            }
             Button btn;
             if (!has && r.free != "")
             {   // 12-01 무료 외형: 파는 대신 받는 조건
                 btn = UIKit.Btn(card.transform, "btn_gray", L.T("free_tag"), 32, () => Toast.Show(Store.FreeText(r)), "Free");
-                var ft = UIKit.Label(card.transform, Store.FreeText(r), 26, Art.Purple, TextAnchor.MiddleLeft, false); ft.rectTransform.TL(270, 114, 440, 40); ft.name = "FreeText";
+                var ft = UIKit.Label(card.transform, "", 28, Art.Purple, TextAnchor.MiddleLeft, false); ft.rectTransform.TL(720, rowH - 44, 230, 40); ft.name = "FreeText"; UIKit.Fit(ft, Store.FreeText(r), 28);
             }
             else if (!has)
             {
@@ -568,8 +604,8 @@ namespace EarthDef
                 if (mount) previewMount = null; else previewCostume = null;
                 changed?.Invoke();
             }, "Equip");
-            ((RectTransform)btn.transform).TL(720, 40, 220, 92);
-            return y + 182;
+            ((RectTransform)btn.transform).TL(720, (rowH - 92) * 0.5f - (!has && r.free != "" ? 16 : 0), 220, 92);
+            return y + rowH + 28;
         }
     }
 }

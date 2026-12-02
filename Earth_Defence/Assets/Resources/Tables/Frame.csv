@@ -1,8 +1,8 @@
-﻿Id,Name,Effect,Base,Per_Star,Cooldown,Price_Dia,Tint,Glow,Desc,Enabled,,효과 값 = Base + Per_Star x (별-1) · Effect: none · revive · starfall · freeze · thorn · regen · gold · Tint = 돔 색 · Glow = 둘레 빛
-basic,기본 돔,none,0,0,0,0,#ffffff,#cfeeff,효과 없음,1,,
-prism,무지개 돔,revive,20,10,0,2500,#f3dcff,#d9b8ff,한 번 버티기 (체력 {0}%),1,,
-starsea,별바다 장막,starfall,400,200,40,2200,#d8e0ff,#9fb2ff,{1}초마다 별똥별 비 ({0}%),0,,
-frost,얼음 돔,freeze,1.5,0.5,30,2000,#dff6ff,#9fe8ff,{1}초마다 적 {0}초 얼림,1,,
-thorn,가시 돔,thorn,150,75,0,1500,#e8f4d8,#b8e08f,때린 적에게 반격 ({0}%),1,,
-bloom,꽃 돔,regen,0.5,0.25,5,1500,#ffe4ec,#ffb3c8,{1}초마다 체력 {0}% 회복,1,,
-gold,황금 돔,gold,10,5,0,1800,#fff2c8,#ffd34d,골드 +{0}%,0,,
+﻿Id,Name,Effect,Base,Per_Star,Cooldown,Price_Dia,Tint,Glow,Desc,Enabled,Skill_Name,Uses,Duration,,효과 값 = Base + Per_Star x (별-1) · 11차: 모두 전투 오른쪽 단추 액티브 (Uses = 한 판 횟수 · Cooldown = 다음 사용까지 초 · Duration = 지속 초) · Effect: none(단추 숨김) · freeze_all(빙결 {0}초) · atk_buff(공격력 +{0}%) · invuln({0}초 무적) · heal_pct(체력 {0}% 회복) · starfall_act · gold_act · Tint = 돔 색 · Glow = 둘레 빛
+basic,기본 돔,none,0,0,0,0,#ffffff,#cfeeff,특수 능력 없음,1,,0,0,,
+prism,무지개 돔,atk_buff,100,20,20,2500,#f3dcff,#d9b8ff,액티브(2회): 5초간 전체 공격력 +{0}%,1,무지개 증폭,2,5,,
+starsea,별바다 장막,starfall_act,600,150,20,2200,#d8e0ff,#9fb2ff,액티브(2회): 전체 적 {0}% 유성 폭격,0,별똥별 폭격,2,0,,
+frost,얼음 돔,freeze_all,3,0.5,20,2000,#dff6ff,#9fe8ff,액티브(2회): 적 전체 {0}초 빙결,1,얼음 파동,2,0,,
+thorn,가시 돔,invuln,5,0.75,20,1500,#e8f4d8,#b8e08f,액티브(2회): {0}초간 적 공격 무시(무적),1,가시 무적,2,0,,
+bloom,꽃 돔,heal_pct,20,4,20,1500,#ffe4ec,#ffb3c8,액티브(2회): 기지 체력 {0}% 즉시 회복,1,생명의 꽃,2,0,,
+gold,황금 돔,gold_act,2,0.4,20,1800,#fff2c8,#ffd34d,"액티브(2회): 전체 {0}초 정지, 8초 골드 2배",0,황금 섬광,2,8,,

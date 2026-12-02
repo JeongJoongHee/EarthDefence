@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace EarthDef
@@ -53,7 +53,7 @@ namespace EarthDef
             }
             double late = t.late;   // 3차: 스킨 Final DMG (가지고 있으면)
             crit = R < t.CritRate;
-            double critMul = crit ? Tables.C("Crit_Dmg", 1.25) + (Battle.I?.lo?.critDmg ?? 0) / 100.0 + t.S("crit_dmg") / 100.0 + (bb != null && bb.Buffing ? bb.buffCritDmg : 0) : 1;   // 11-22 치명 사격 · 치명 파열 · 극대화 증폭
+            double critMul = crit ? Tables.C("Crit_Dmg", 1.25) + (Battle.I?.lo?.critDmg ?? 0) / 100.0 + t.S("crit_dmg") / 100.0 + (bb != null && bb.Buffing ? bb.buffCritDmg : 0) + (bb != null ? bb.TeamCritDmg : 0) : 1;   // 12-02 11차 코스튬 액티브 team_crit   // 11-22 치명 사격 · 치명 파열 · 극대화 증폭
             // 밸런스 2차: 스테이지 약점(Stage 표 Weak) — 이 스테이지 적은 모두(보스 포함) 그 속성에 약함. 적 자기 약점과 같은 값(Weak_Mul), 겹치진 않음
             // 11-30 상성 3단계: 약점 2.2 · 저항(적 · 스테이지) 0.35 · 스테이지 약점이 있으면 나머지 0.65 (Battle.Affinity)
             double weak = Battle.Affinity(t, e) * (bb != null ? bb.GimAmp(e) : 1);
@@ -63,7 +63,8 @@ namespace EarthDef
             if (t.Has("hp_hi_dmg") && e.hp >= e.maxHp * 0.8) d *= 1 + t.S("hp_hi_dmg") / 100.0;                // 11-29 고전압 처형 낙뢰 (체력 80% 이상 2배)
             if (bb != null && t.copperUntil > bb.time) d *= t.copperMul;                                      // 11-29 구리선 전도 (다음 공격 1.2배)   // 11-22 장갑 무시 (톱날 · 플라즈마 · 관통 부메랑)
             // 칩 "치명 때 적 최대 체력 N% 더" (상한 = 원래 피해 x Crit_Hp_Cap)
-            if (t.row.id == "guardian" && Battle.I != null) d *= Battle.I.BurnDmgMul;   // 11-21 대장 카피 버닝
+            if (t.row.id == "guardian" && Battle.I != null) d *= Battle.I.BurnDmgMul;   // 11-21 대장 카피 버닝 → 12-02 코스튬 액티브 overdrive
+            if (bb != null) d *= bb.TeamDmgMul;                                          // 12-02 11차: 코스튬 액티브 아군 피해 + · 무지개 돔 공격력 +100%
             double ch = Battle.I?.lo?.B("crit_hp") ?? 0;
             if (crit && ch > 0) d += Math.Min(e.maxHp * ch / 100.0, d * (Tables.C("Crit_Hp_Cap", 4) - 1));
             return d;

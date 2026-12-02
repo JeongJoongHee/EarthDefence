@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -66,6 +66,8 @@ namespace EarthDef
     public class FrameRow
     {
         public string id, name, effect, desc; public double baseV, perStar, cd; public int price; public Color tint, glow;
+        /// <summary>12-02 11차 #6 #14: 돔 액티브 — 한 판 사용 횟수 · 지속 초(atk_buff) · 단추 이름 (effect none = 단추 숨김)</summary>
+        public int uses; public float dur; public string skillName = "";
         /// <summary>11-22 오픈 스펙: 0 = 숨김(업데이트 때 열 것) — 화면 목록에 안 나옴</summary>
         public bool enabled = true;
         public double Val(int star) => baseV + perStar * (Mathf.Max(1, star) - 1);
@@ -97,7 +99,7 @@ namespace EarthDef
         }
     }
     /// <summary>9차 스토리 한 줄 (Story.xlsx Story 시트): id = prologue · s&lt;스테이지&gt; · who = capy · rabbit · queen · planet · narr</summary>
-    public class StoryRow { public string id, who, text; public int seq; }
+    public class StoryRow { public string id, who, text, cut; public int seq; }   // 12-02 11차 #2: cut = 카툰 컷 그림 (Art/Story/<cut>, 없으면 안 보임)
     /// <summary>9차 로비 대장 카피 말풍선 (Story.xlsx Lobby_Talk 시트)</summary>
     public class TalkRow { public string id, text; public int weight; }
     /// <summary>11-20 코스튬 · 탈것 (Look.xlsx 시트 Costume · Mount). 능력치 Stat1/Val1 · Stat2/Val2 = 장비와 같은 키 (비우면 없음 — 아직 미정)</summary>
@@ -111,6 +113,11 @@ namespace EarthDef
         /// <summary>12-01 무료로 받는 외형 (Look 표 Free 칸 "attend:7" = 출석 7번 · "stage:10" = 스테이지 10 클리어 — 비우면 다이아로 삼). 무료인 것은 팔지 않음</summary>
         public string free = ""; public int freeN;
         public bool HasStat => (!string.IsNullOrEmpty(stat1) && val1 != 0) || (!string.IsNullOrEmpty(stat2) && val2 != 0);
+        /// <summary>12-02 11차 #7 #8: 등급 0 기본 · 1 일반 ~ 5 전설 (장비 등급 색 · 목록 순서)</summary>
+        public int grade;
+        /// <summary>12-02 11차 #13: 코스튬 액티브 (전투 왼쪽 단추) — kind = overdrive · shield_haste · burst_vuln · meteor_burn · team_crit · yuzu_blessing (비우면 없음)</summary>
+        public string skillName = "", skillKind = "", skillDesc = ""; public double skillVal1, skillVal2; public float skillDur, skillCd;
+        public bool HasSkill => !string.IsNullOrEmpty(skillKind);
     }
     public class ShopItemRow { public string id, name, kind, desc; public int costDia, perDay; public double value; }
 
@@ -252,6 +259,7 @@ namespace EarthDef
                 {
                     id = r.S("Id"), name = r.S("Name"), effect = r.S("Effect"), desc = r.S("Desc"), baseV = r.D("Base"), perStar = r.D("Per_Star"),
                     cd = r.D("Cooldown"), price = r.I("Price_Dia"), tint = Art.Hex(r.S("Tint")), glow = Art.Hex(r.S("Glow")), enabled = r.S("Enabled") != "0",
+                    uses = r.I("Uses"), dur = r.F("Duration"), skillName = r.S("Skill_Name"),
                 });
             foreach (var r in Read("Skin"))
                 Skins.Add(new SkinRow
@@ -275,7 +283,7 @@ namespace EarthDef
             foreach (var r in Read("Box_Rate")) BoxRates.Add((r.I("Grade"), r.D("Rate")));
             foreach (var r in Read("Story", true))
             {
-                var row = new StoryRow { id = r.S("Id"), seq = r.I("Seq"), who = r.S("Who"), text = r.S("Text") };
+                var row = new StoryRow { id = r.S("Id"), seq = r.I("Seq"), who = r.S("Who"), text = r.S("Text"), cut = r.S("Cut") };
                 if (string.IsNullOrEmpty(row.text)) continue;
                 if (!Story.TryGetValue(row.id, out var l)) Story[row.id] = l = new List<StoryRow>();
                 l.Add(row);
@@ -290,6 +298,8 @@ namespace EarthDef
                         free = fr.Length == 2 ? fr[0].Trim() : "", freeN = fr.Length == 2 && int.TryParse(fr[1], out var fn) ? fn : 0,
                         id = r.S("Id"), name = r.S("Name"), desc = r.S("Desc"), price = r.I("Price_Dia"), stat1 = r.S("Stat1"), val1 = r.D("Val1"), stat2 = r.S("Stat2"), val2 = r.D("Val2"),
                         bob = r.I("Bob") == 1, lift = r.F("Lift"), scale = r.F("Scale") > 0 ? r.F("Scale") : 1f, enabled = r.S("Enabled") != "0", moveFx = r.S("Move_Fx"),
+                        grade = r.I("Grade"), skillName = r.S("Skill_Name"), skillKind = r.S("Skill_Kind"), skillDesc = r.S("Skill_Desc"),
+                        skillVal1 = r.D("Skill_Val1"), skillVal2 = r.D("Skill_Val2"), skillDur = r.F("Skill_Dur"), skillCd = r.F("Skill_Cd"),
                     });
                 }
             foreach (var r in Read("Lobby_Talk", true)) if (!string.IsNullOrEmpty(r.S("Text"))) LobbyTalk.Add(new TalkRow { id = r.S("Id"), text = r.S("Text"), weight = Mathf.Max(1, r.I("Weight")) });

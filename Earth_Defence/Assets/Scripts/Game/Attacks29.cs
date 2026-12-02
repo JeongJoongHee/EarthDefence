@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace EarthDef
@@ -32,11 +32,11 @@ namespace EarthDef
         {
             src = tr; this.from = from; pos = at; r = radius; dur = duration; tick = tickSec; this.rate = rate; this.sub = sub;
             fly = flyTime >= 0 ? flyTime : Tables.Cf("Drone_Fly_Slime", 0.45f);
-            MakeSprite("slime", Art.Fx("slime_pool"), at, 8);   // 11-30 발사체 v2 전용 그림 (보라 젤리 채색 → 덧칠 없이 흰색) · 보통 그리기
+            MakeSprite("slime", Art.Fx("slime_pool"), at, 3);   // 12-02 11차 #15: 바닥층 3 (대장 카피 5 · 적 10~12 아래)   // 11-30 발사체 v2 전용 그림 (보라 젤리 채색 → 덧칠 없이 흰색) · 보통 그리기
             sr.color = new Color(1, 1, 1, 0);
             go.transform.localScale = Vector3.zero;
             var g = new GameObject("rim"); g.transform.SetParent(go.transform, false);
-            rim = g.AddComponent<SpriteRenderer>(); rim.sprite = Art.Fx("ring"); rim.sortingOrder = 9;
+            rim = g.AddComponent<SpriteRenderer>(); rim.sprite = Art.Fx("ring"); rim.sortingOrder = 4;
             var rc = Art.Hex("#8a6cc8"); rc.a = 0; rim.color = rc;
             if (fly > 0)
             {
@@ -87,14 +87,15 @@ namespace EarthDef
             float grow = Mathf.Clamp01(lt / 0.2f), a = Mathf.Clamp01(Mathf.Min(lt / 0.2f, (dur - lt) / 0.4f));
             float wob = 1f + 0.03f * Mathf.Sin(lt * 5f);
             go.transform.localScale = new Vector3(r / 0.4f * grow * wob, r / 0.4f * grow / wob, 1);
-            var c = sr.color; c.a = 0.85f * a; sr.color = c;
-            var rc = rim.color; rc.a = 0.25f * a; rim.color = rc;          // 그림에 외곽선이 있어 범위 고리는 옅게
+            // 12-02 11차 #15 "끈끈이 범위를 반투명으로, 유성을 가리지 않게": 본체 0.85 > Slime_Alpha 0.32 · 범위 고리 0.25 > Slime_Rim_Alpha 0.48 (경계는 또렷하게)
+            var c = sr.color; c.a = Tables.Cf("Slime_Alpha", 0.32f) * a; sr.color = c;
+            var rc = rim.color; rc.a = Tables.Cf("Slime_Rim_Alpha", 0.48f) * a; rim.color = rc;
             rim.transform.localScale = Vector3.one * (0.4f / 0.4f) * 2.0f;
             if ((bubT -= dt) <= 0)
             {   // 보글보글
-                bubT = 0.12f;
+                bubT = 0.35f;      // 11차 #15: 0.12 > 0.35 · 크기 0.7 > 0.45 (적 위를 덮는 보글보글 줄임)
                 var bp = pos + Random.insideUnitCircle * r * 0.8f;
-                Fx.Sparks(bp, Color.Lerp(Goo, Color.white, 0.4f), 1, 0.8f, 0.7f, 30f, 90f);
+                Fx.Sparks(bp, Color.Lerp(Goo, Color.white, 0.4f), 1, 0.8f, 0.45f, 30f, 90f);
             }
             if (pops.Count > 0)
             {

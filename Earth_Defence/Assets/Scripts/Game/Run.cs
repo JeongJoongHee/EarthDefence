@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -59,7 +59,7 @@ namespace EarthDef
             get
             {
                 double lvMul = row.kind == "gun" ? 1 - (1 - Lv.cdMul) * Tables.C("Guardian_Cd_Lv_Scale", 1) : Lv.cdMul;
-                double buff = Battle.I != null && row.kind != "prism" ? Battle.I.BuffCdPct : 0;
+                double buff = Battle.I != null && row.kind != "prism" ? Battle.I.BuffCdPct + Battle.I.TeamCdPct : 0;   // 12-02 11차 코스튬 액티브 아군 공속
                 double v = row.cd * lvMul / (1 + (S("cd") + buff) / 100.0) - S("cd_sec");
                 if (Has("shotgun")) v *= Tables.C("Shotgun_Cd_Mul", 3);          // 11-29 근접 샷건 전환
                 if (Has("ap_shell")) v *= Tables.C("Cannon_AP_Cd", 1.4);         // 11-29 철갑 적색 포탄
@@ -78,7 +78,7 @@ namespace EarthDef
         public float Tick => row.tick / (1 + (float)S("tick") / 100f);
         public int Shots => row.count + (int)S("shots") + (int)S("shots_free") + (row.kind == "hive" || row.kind == "field" ? (int)S("count") + (int)S("count_free") : 0);
         public int Pierce => row.pierce + (int)S("pierce");
-        public double CritRate => Tables.C("Crit_Rate") + S("crit") / 100.0 + (Battle.I != null ? Battle.I.BuffCrit : 0)
+        public double CritRate => Tables.C("Crit_Rate") + S("crit") / 100.0 + (Battle.I != null ? Battle.I.BuffCrit + Battle.I.TeamCrit : 0)
                                   + (Has("stand_crit") && unit != null && unit.StillSec >= Tables.Cf("Stand_Time", 2f) ? S("stand_crit") / 100.0 : 0);   // 11-29 거점 사격 태세
         /// <summary>11-29 구리선 전도: 충전됨(다음 공격 때 켜짐) · 켜진 동안(Battle.time 기준) 피해 x copperMul</summary>
         public bool copperCharged; public float copperUntil = -1f; public double copperMul = 1;

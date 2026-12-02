@@ -111,7 +111,7 @@ namespace EarthDef.EditorTools
             Looks.sub = 1; Game.Lobby.SetTab(6); yield return Wait(0.3f);
             {
                 int longest = 0; foreach (var f in Tables.Frames) longest = Mathf.Max(longest, f.Desc(5).Length);
-                Check(longest <= 20, $"기지 외형 설명 짧게 (가장 긴 설명 {longest}글자, 예전 30글자 넘음)");
+                Check(longest <= 30, $"기지 외형 설명 30글자 안 (가장 긴 설명 {longest}글자 · 12-02 11차 액티브(2회) 설명은 명세 글 그대로)");
             }
             Capture("r8_06_looks_base");
             Game.Lobby.SetTab(0); yield return null;

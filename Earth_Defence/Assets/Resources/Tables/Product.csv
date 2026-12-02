@@ -7,7 +7,7 @@ p_dia5,다이아 금고,9500,59000,1,earth_dia_5000,,,dia,dia,diamond,,,,
 p_dia6,다이아 산더미,19000,110000,1,earth_dia_19000,,,dia,dia,diamond,,,,
 p_welcome,신입 대원 웰컴 팩,0,1500,0,earth_pack_welcome,,,pack,pick,g_weapon_4,once,gear_grade:4:weapon;dia:300;shards:30;stamina:60,,"영웅 무기 확정, 열린 터렛 조각 30"
 p_starter,초보자 스타터 번들,0,5900,0,earth_pack_starter,,,pack,pick,chest,once,gear_box:11;chip_box:5;dia:1000;parts:150,,"장비 상자 10+1, 회로 상자 5"
-p_noads,영구 광고 제거,0,7900,0,earth_noads,,,noads,pick,ad,,dia:500,,모든 광고 보상을 광고 없이 바로
+p_noads,영구 광고 제거,0,7900,0,earth_noads,,,noads,pick,ad,,dia:500,,"광고 없이 즉시 보상, 전투 배속 해금"
 p_pass_dia,월간 다이아 패스,0,5900,0,earth_pass_dia,,,pass,pick,calendar,days:30,dia:600,dia:120,30일 동안 매일 다이아 120
 p_boost,월간 방위 특권 카드,0,9900,0,earth_gold_boost,,,boost,pick,coin,days:30,,dia:80;shards:5,
 p_week_shard,주간 터렛 조각 팩,0,5900,0,earth_week_shard,,,pack,pack,shard,week:2,dia:800;shards:80;gold_h:12,,"열린 터렛 조각 80, 순찰 12시간 골드"

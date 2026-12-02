@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -56,6 +56,7 @@ namespace EarthDef.EditorTools
         public static void RunExpand() => Start("expand");
         /// <summary>11-21 전투 요청 3개 — 좌우 이동 · 특수 능력 · 속도 (Editor/PlayTest11.cs)</summary>
         public static void RunR11() => Start("r11");
+        public static void RunRev11() => Start("rev11");   // 12-02 11차 수정안
         public static void RunOpen() => Start("open");
         public static void RunR12() => Start("r12");
         /// <summary>11-29 탈것 이동 효과 — 오픈 9종 (Editor/PlayTestMountFx.cs)</summary>
@@ -115,7 +116,7 @@ namespace EarthDef.EditorTools
             float timeout = Time.realtimeSinceStartup + (mode == "bal" ? 7000f : 420f);
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && mode != "art" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
-            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
+            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "rev11" ? Rev11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
             while (running && Time.realtimeSinceStartup < timeout) yield return null;
             if (running) { errors++; Log("FAIL 시간 초과"); StopCoroutine(main); }
             Log($"DONE errors={errors}");
@@ -299,7 +300,7 @@ namespace EarthDef.EditorTools
                 } yield return Wait(0.3f);
                 var card = GameObject.Find("StageCard").GetComponent<RectTransform>();
                 var pat = GameObject.Find("Patrol").GetComponent<RectTransform>(); var st = GameObject.Find("Start").GetComponent<RectTransform>();
-                Check(card.sizeDelta.y <= 300 + 180 && pat.position.y < st.position.y, $"스테이지 칸 {card.sizeDelta.y} · 순찰이 [전투 시작] 아래");
+                Check(card.sizeDelta.y <= 900 && pat.position.y < st.position.y,   /* 12-02 11차 #3: 늘 펼친 칸 (약 788) */ $"스테이지 칸 {card.sizeDelta.y} · 순찰이 [전투 시작] 아래");
                 S.patrolFrom = SaveData.Clock - 7200;
                 double pg = System.Math.Floor(S.PatrolGold), gb = S.gold;
                 pat.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return Wait(0.3f);     // 6차: 순찰 단추 → 안내 창 → [광고 보고 2배]
@@ -310,7 +311,7 @@ namespace EarthDef.EditorTools
                       $"순찰 광고 2배 (+{Num.F(S.gold - gb)}) · 토스트가 스테이지 칸과 [전투 시작] 사이");
                 Capture("61_lobby_patrol_toast");
                 Lobby.enemiesOpen = true; Game.Lobby.SetTab(0); yield return Wait(0.3f);
-                Check(GameObject.Find("WeakHint") != null && GameObject.Find("EnemiesToggle").GetComponentInChildren<UnityEngine.UI.Text>().text == L.T("enemies_show"), "적 정보 · 약점 안내 강조");
+                Check(GameObject.Find("WeakBadge") != null && GameObject.Find("StageCard/EnemyBox/Enemies") != null && GameObject.Find("EnemiesToggle") == null, "적 정보는 늘 펼침 (11차 #3) · 약점 배지 강조");
                 Capture("62_lobby_enemies");
                 Lobby.enemiesOpen = false; Game.Lobby.SetTab(0);
                 // 장비 강화 창 · 회로 창 · 레벨별 능력
@@ -357,8 +358,8 @@ namespace EarthDef.EditorTools
                 Lobby.enemiesOpen = false; Game.Lobby.SetTab(0); yield return Wait(0.3f);
                 Toast.Show("토스트 시험"); yield return null;
                 var tt = Object.FindAnyObjectByType<Toast>();
-                Check(tt != null && tt.GetComponent<UnityEngine.UI.Image>() == null && GameObject.Find("StageCard").GetComponent<RectTransform>().sizeDelta.y <= 300 + 180      // 11-30 던전 기믹 칸(124, 복합 180)만큼 커짐
-                      && GameObject.Find("StageCard").transform.Find("EnemyBox/Weak") != null, "토스트 = 글자만 · 스테이지 칸 300 · 적 약점은 [적 정보] 안");
+                Check(tt != null && tt.GetComponent<UnityEngine.UI.Image>() == null && GameObject.Find("StageCard").GetComponent<RectTransform>().sizeDelta.y <= 900      // 12-02 11차 #3: 늘 펼친 칸 (약 788)
+                      && GameObject.Find("StageCard").transform.Find("EnemyBox/Enemies") != null, "토스트 = 글자만 · 스테이지 칸 (늘 펼침, 900 이하) · 적 정보는 칸 안");
                 Capture("70_lobby");
                 var navBg = GameObject.Find("NavBg").GetComponent<RectTransform>(); var nb = new Vector3[4]; navBg.GetWorldCorners(nb);
                 bool inside = true;
@@ -561,8 +562,8 @@ namespace EarthDef.EditorTools
                 Check(B.bossRages == 1 && B.enemies.Count >= en0 + Tables.Ci("Boss_Rage_Summon", 6), $"보스 분노: 부하 {B.enemies.Count - en0}마리 · 화남 {B.bossRages}번");
                 Game.ToLobby(); yield return null; Popup.CloseAll();
                 S.stage = 2; Lobby.enemiesOpen = true; Game.Lobby.SetTab(0); yield return Wait(0.3f);
-                var wtx = GameObject.Find("WeakHint").GetComponentInChildren<UnityEngine.UI.Text>().text;
-                Check(!string.IsNullOrEmpty(Tables.Stage(2).weak) && wtx.Contains(Elem.Name(Tables.Stage(2).weak)), $"로비 스테이지 약점 안내: {wtx}");
+                var wtx = ""; foreach (var tx in GameObject.Find("WeakBadge").GetComponentsInChildren<UnityEngine.UI.Text>()) wtx += tx.text + " ";
+                Check(!string.IsNullOrEmpty(Tables.Stage(2).weak) && wtx.Contains(Elem.Name(Tables.Stage(2).weak)), $"로비 스테이지 약점 배지: {wtx.Trim()}");
                 Capture("91_stage_weak");
                 Lobby.enemiesOpen = false; Game.Lobby.SetTab(0);
                 Game.ToLobby(); yield return null; Popup.CloseAll();
@@ -591,19 +592,26 @@ namespace EarthDef.EditorTools
             Popup.CloseAll();
             Game.StartStage(10, 3); yield return null;
             Check(B.frame?.id == "starsea" && System.Math.Abs(B.frameVal - star.Val(2)) < 0.01, "전투에 외형 들어감");
-            for (int i = 0; i < 45; i++) { B.baseHp = B.baseMax; FF(1f); }   // 11-18: 새 배치에서 시험 세이브가 스테이지 10 을 40초 못 버팀(밸런스 3차에서 다시) → 외형 효과만 봄
-            Check(B.frameFired >= 1, $"별똥별 비 {B.frameFired}번 (40초마다) · 판 {B.st} {B.time:0}초 · 기지 {B.baseHp / B.baseMax:P0}");
+            {   // 12-02 11차 #14: 돔 효과는 전투 오른쪽 단추(한 판 2번)로만 — 자동으로는 안 남
+                for (int i = 0; i < 45; i++) { B.baseHp = B.baseMax; FF(1f); }
+                Check(B.frameFired == 0 && B.HasDome, $"별바다 장막: 자동 별똥별 없음 ({B.frameFired}번) · 단추 있음");
+                B.skillCdD = 0; int k0 = B.enemies.Count; bool used = B.UseDome(); B.Tick(Battle.StepSec);
+                Check(used && B.frameFired == 1 && B.domeUsed == 1, $"별바다 장막 단추: 별똥별 {B.frameFired}번 · 남은 {B.DomeLeft}");
+            }
             Store.BuyFrame(Tables.Frame("prism")); Store.EquipFrame("prism");
             Game.StartStage(10, 4); yield return null;
-            B.HurtBase(B.baseHp * 5, Vector2.zero); B.Tick(Battle.StepSec);
-            double hr = B.baseHp;
             B.HurtBase(B.baseMax * 5, Vector2.zero); B.Tick(Battle.StepSec);
-            Check(B.st == Battle.St.Play && hr > 0 && B.baseHp == hr, $"무지개 돔: 무너질 때 체력 {hr / B.baseMax:P0} 로 버티고 3초 무적");
+            Check(B.st != Battle.St.Play || B.baseHp <= 0, "무지개 돔: 예전 자동 버티기 없음 (단추 효과 = 공격력)");
             Store.BuyFrame(Tables.Frame("thorn")); Store.EquipFrame("thorn");
             Game.StartStage(10, 5); yield return null;
-            var at = B.Spawn("beetle", new Vector2(World.ShieldX + 0.6f, 0f)); B.Tick(Battle.StepSec);
-            B.HurtBase(10, at.Pos, at);
-            Check(B.frameFired == 1, "가시 돔: 때린 적에게 반격");
+            {
+                var at = B.Spawn("beetle", new Vector2(World.ShieldX + 0.6f, 0f)); B.Tick(Battle.StepSec);
+                double ah = at.hp; B.HurtBase(10, at.Pos, at);
+                Check(B.frameFired == 0 && at.hp == ah, "가시 돔: 예전 자동 반격 없음");
+                B.skillCdD = 0; B.UseDome(); double hb = B.baseHp; B.HurtBase(10, at.Pos, at);
+                Check(B.Invulnerable && B.baseHp == hb, "가시 돔 단추: 무적 동안 체력 그대로");
+            }
+            Popup.CloseAll();
 
             // --- 스킨 · 필살기
             foreach (var k in Tables.Skins) Store.BuySkin(k);

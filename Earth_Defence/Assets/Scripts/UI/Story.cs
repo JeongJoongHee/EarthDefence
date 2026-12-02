@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,7 +33,10 @@ namespace EarthDef
         List<StoryRow> lines;
         int idx = -1; float shown, speed; string full = "";
         Action done; int stage;
-        Text text, nameT; Image face, ring; RectTransform box, nameTag, faceRT; Button nextB;
+        Text text, nameT, pageT, cutNo; Image face, ring, dim, cutImg; RectTransform box, nameTag, faceRT, cutBox; Button nextB, prevB;
+        CanvasGroup cutCg; string curCut; float cutT = 1f;
+        /// <summary>시험용: 지금 보이는 컷 (그림이 없으면 "")</summary>
+        public string ShownCut => cutBox && cutBox.gameObject.activeSelf ? curCut : "";
         string who; float rabbitT;
         public int Index => idx;
         public int LineCount => lines.Count;
@@ -54,21 +57,29 @@ namespace EarthDef
             v.lines = l; v.done = done; v.stage = stage;
             v.speed = Tables.Cf("Story_Type_Speed", 38f);
             v.Build(root);
-            v.Next();
+            v.ShowLine(0, false);
             return v;
         }
 
         void Build(RectTransform root)
         {
-            var dim = UIKit.Plain(root, new Color(0.06f, 0.06f, 0.15f, stage > 0 ? 0.62f : 0.62f), "Dim"); dim.rectTransform.Fill(); dim.raycastTarget = true;
+            dim = UIKit.Plain(root, new Color(0.06f, 0.06f, 0.15f, 0.62f), "Dim"); dim.rectTransform.Fill(); dim.raycastTarget = true;
             UIKit.Clickable(dim, Next);
             if (stage > 0) StageCard(root);
+            // 12-02 11차 #2 카툰 컷 액자 (위 가운데, 대화창과 안 겹침) — 그림이 없는 줄에선 숨김 (스테이지 카드 그대로)
+            cutBox = UIKit.Panel(root, "card_white", "CutBox").rectTransform;
+            cutBox.Place(0.5f, 1, new Vector2(0, -148), new Vector2(940, 840), new Vector2(0.5f, 1));
+            cutCg = cutBox.gameObject.AddComponent<CanvasGroup>(); cutCg.blocksRaycasts = false;
+            cutImg = UIKit.Img(cutBox, null, "Cut"); cutImg.preserveAspect = true; cutImg.raycastTarget = false; cutImg.rectTransform.Fill(16, 16, 16, 16);
+            var cn = UIKit.Panel(cutBox, "pill", "CutNo"); cn.color = Art.Orange; cn.rectTransform.Place(1, 1, new Vector2(-14, -14), new Vector2(96, 54), new Vector2(1, 1));
+            cutNo = UIKit.Label(cn.transform, "", 30, Color.white); cutNo.rectTransform.Fill(0, 3, 0, 0);
+            cutBox.gameObject.SetActive(false);
             // 건너뛰기 (오른쪽 위)
             var sk = UIKit.Btn(root, "btn_cream", L.T("story_skip_btn"), 32, Skip, "Skip");
             ((RectTransform)sk.transform).Place(1, 1, new Vector2(-30, -40), new Vector2(230, 92), new Vector2(1, 1));
             // 대화창 (아래) — 요청 그림: 왼쪽 동그라미 얼굴 · 오른쪽 긴 대화창 · 다음 단추
             box = UIKit.Panel(root, "card_white", "Box").rectTransform;
-            box.Place(0.5f, 0, new Vector2(0, 150), new Vector2(1010, 380), new Vector2(0.5f, 0));
+            box.Place(0.5f, 0, new Vector2(0, 150), new Vector2(1010, 400), new Vector2(0.5f, 0));   // 11차 #11: 380 > 400 (아래 단추 줄)
             text = UIKit.Label(box, "", 40, Art.Ink, TextAnchor.UpperLeft, false); text.name = "Text";
             text.horizontalOverflow = HorizontalWrapMode.Wrap; text.lineSpacing = 1.1f;
             nameTag = UIKit.Panel(root, "pill", "NameTag").rectTransform; nameTag.GetComponent<Image>().color = Art.Orange;
@@ -77,9 +88,13 @@ namespace EarthDef
             faceRT = ring.rectTransform; faceRT.Place(0, 0, new Vector2(34, 360), new Vector2(290, 290), new Vector2(0, 0));
             face = UIKit.Img(ring.transform, null, "Face"); face.raycastTarget = false; face.preserveAspect = true;
             face.rectTransform.Fill(28, 28, 28, 28);
+            // 11차 #11: 왼쪽 [이전] · 가운데 쪽수 · 오른쪽 [다음]
             nextB = UIKit.Btn(box, "btn_green", L.T("story_next"), 36, Next, "Next");
-            ((RectTransform)nextB.transform).Place(1, 0, new Vector2(-26, 24), new Vector2(240, 96), new Vector2(1, 0));
-            var tap = UIKit.Label(box, L.T("story_tap"), 24, Art.Soft, TextAnchor.LowerLeft, false); tap.rectTransform.Fill(40, 30, 300, 0);
+            ((RectTransform)nextB.transform).Place(1, 0, new Vector2(-26, 22), new Vector2(240, 92), new Vector2(1, 0));
+            prevB = UIKit.Btn(box, "btn_cream", L.T("story_prev"), 34, Prev, "Prev");
+            ((RectTransform)prevB.transform).Place(0, 0, new Vector2(28, 22), new Vector2(210, 92), new Vector2(0, 0));
+            pageT = UIKit.Label(box, "", 28, Art.Brown, TextAnchor.MiddleCenter, false); pageT.name = "Page";
+            pageT.rectTransform.Place(0.5f, 0, new Vector2(-10, 42), new Vector2(260, 44), new Vector2(0.5f, 0));
         }
 
         void StageCard(RectTransform root)
@@ -107,12 +122,26 @@ namespace EarthDef
         public void Next()
         {
             if (idx >= 0 && Typing) { shown = full.Length; text.text = full; return; }
-            idx++;
-            if (idx >= lines.Count) { Finish(); return; }
+            if (idx + 1 >= lines.Count) { Finish(); return; }
+            ShowLine(idx + 1, false);
+        }
+
+        /// <summary>12-02 11차 #11 [이전]: 앞 줄을 타자 없이 바로 (그 줄의 컷 · 얼굴도)</summary>
+        public void Prev()
+        {
+            if (idx <= 0) return;
             Audio.Play(Audio.Sfx.UiClick, 0.6f);
+            ShowLine(idx - 1, true);
+        }
+
+        /// <summary>한 줄 보여 주기 (Next · Prev 공용) — instant 면 글자를 한 번에</summary>
+        public void ShowLine(int target, bool instant)
+        {
+            idx = Mathf.Clamp(target, 0, lines.Count - 1);
+            if (!instant) Audio.Play(Audio.Sfx.UiClick, 0.6f);
             var r = lines[idx];
             string ow = who; who = r.who;
-            full = r.text.Replace("\\n", "\n"); shown = speed > 0 ? 0 : full.Length;
+            full = r.text.Replace("\\n", "\n"); shown = speed > 0 && !instant ? 0 : full.Length;
             text.text = full.Substring(0, (int)shown);
             bool narr = who == "narr" || string.IsNullOrEmpty(who);
             ring.gameObject.SetActive(!narr);
@@ -128,7 +157,24 @@ namespace EarthDef
                 face.color = Color.white;
                 if (ow != who) { var pi = ring.gameObject.GetComponent<PopIn>(); if (pi) Destroy(pi); ring.gameObject.AddComponent<PopIn>(); }
             }
-            UIKit.LabelOf(nextB).text = idx == lines.Count - 1 && stage > 0 ? L.T("story_start") : L.T("story_next");
+            bool last = idx == lines.Count - 1;
+            UIKit.LabelOf(nextB).text = last ? (stage > 0 ? L.T("story_start") : L.T("ok")) : L.T("story_next");
+            prevB.interactable = idx > 0; UIKit.SetKind(prevB.transform, idx > 0 ? "btn_cream" : "btn_gray");
+            pageT.text = $"{idx + 1} / {lines.Count}";
+            // 컷: 그림이 있으면 액자에 (다른 컷이면 아래에서 올라오며 나타남) · 없으면 숨김
+            var sp = Art.StoryCut(r.cut);
+            bool has = sp != null;
+            cutBox.gameObject.SetActive(has);
+            dim.color = new Color(0.06f, 0.06f, 0.15f, has ? 0.82f : 0.62f);
+            if (has)
+            {
+                if (r.cut != curCut) { cutT = instant ? 1f : 0f; cutImg.sprite = sp; }
+                int n = 1; string pc = null;
+                for (int i = 0; i <= idx; i++) { var c = lines[i].cut; if (string.IsNullOrEmpty(c) || c == pc) continue; if (pc != null) n++; pc = c; }
+                cutNo.text = n.ToString();
+            }
+            curCut = has ? r.cut : null;
+            if (cutT >= 1f && cutCg) { cutCg.alpha = 1; cutBox.anchoredPosition = new Vector2(0, -148); }
         }
 
         static Sprite Face(string who, bool alt)
@@ -156,6 +202,12 @@ namespace EarthDef
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (cutT < 1f && cutBox)
+            {   // 컷 넘김: 0.22초 동안 아래(-24)에서 올라오며 나타남
+                cutT = Mathf.Min(1f, cutT + dt / 0.22f);
+                float e = 1 - (1 - cutT) * (1 - cutT);
+                cutCg.alpha = e; cutBox.anchoredPosition = new Vector2(0, -148 - 24 * (1 - e));
+            }
             if (Typing) { shown = Mathf.Min(full.Length, shown + speed * dt); text.text = full.Substring(0, (int)shown); }
             // 달토끼는 말하는 동안 방아를 찧음 · 다른 인물은 말하는 동안 살짝 들썩
             if (who == "rabbit") { rabbitT += dt; face.sprite = Face("rabbit", Mathf.Repeat(rabbitT, 0.6f) > 0.38f); }

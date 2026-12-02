@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11차 수정안 반영 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  .pair h3{font-size:15px;margin:18px 0 6px}.two{display:flex;gap:12px;flex-wrap:wrap}.two figure{max-width:360px;margin:0}.w{color:#b0432f}figure.none{width:360px;min-height:60px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center}
+</style>
+
+</head><body><main>
+<h1>11차 수정안 — 반영 결과</h1>
+<p class="note">2026-12-02 · <code>요청 사항/11차_수정안_기획서.md</code> (Antigravity, 17개 항목) 중 코드 · 표 · 화면(트랙 1)을 모두 넣었습니다. 새 그림(트랙 2)은 Gemini 가 그리면 코드 수정 없이 바로 보입니다.</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+
+<div class="tip blue"><b>먼저 알려 드릴 것 (제 해석)</b><ul>
+<li><b><code>11차_수정안_기획서.html</code> 의 결정 칸이 모두 비어 있어서 명세의 기본값 · 추천값 그대로</b> 넣었습니다.</li>
+<li><b>배속은 광고 제거를 산 사람만</b> — 지금 폰에서는 결제가 아직 꺼져 있어(라이선스 키 없음) 테스터는 배속을 못 씁니다. 비공개 테스트 동안 열어 두려면 Config <code>Speed_Need_NoAds</code> 0 하나로 됩니다.</li>
+<li><b>돔의 예전 자동 효과는 모두 뺐습니다</b> (가시 반격 · 무지개 버티기 · 별바다 별똥별 비 · 황금 골드). 명세 표에 없던 <b>별바다 · 황금 돔도 같은 방식(단추 2번)</b>으로 바꿨습니다 — 별바다 = 전체 유성 폭격, 황금 = 정지 + 8초 골드 2배.</li>
+<li><b>꽃 돔은 체력이 가득이면 눌러도 횟수를 쓰지 않습니다</b> (안내만, 요청 밖).</li>
+<li>스테이지 칸 <b>[스토리 다시 보기]</b> 는 명세 2.2절대로 넣었고, 다시 보기는 전투를 시작하지 않고 로비로 돌아옵니다.</li>
+<li>작은 글자는 "칸이 좁으면 28 의 0.75 배까지 저절로 줄임" 으로 했습니다 (글자가 칸 밖으로 나가지 않게).</li>
+<li>기믹 · 보스 이름 등 <b>기획 · 밸런스 값은 명세 그대로</b>이고 제가 바꾼 숫자는 없습니다.</li>
+</ul></div>
+
+<h2>17개 항목</h2><table><tr><th>번호</th><th>요청</th><th>한 일</th></tr><tr><td>#1</td><td>지구를 더 지구스럽게 + 온천 김</td><td><b>김 넣음</b> (로비 · 타이틀 · 전투, Config Earth_Steam_On) · <span class="w">지구 그림 earth_big 은 Gemini 몫 — 대기</span></td></tr><tr><td>#2</td><td>스토리 카툰 컷</td><td><b>코드 · 표 넣음</b> — Story Cut 칸 (처음 13줄 = 8컷 · 엔딩 4줄), 액자 · 번호 · 올라오며 나타남 · <span class="w">그림 12장 Art/Story/ 대기 — 없으면 액자 숨김 (오류 없음)</span></td></tr><tr><td>#3</td><td>스테이지 정보 UI</td><td><b>넣음</b> — 늘 펼침 · 기믹 : 설명 · 일반 몬스터 / 중간 보스 / 보스 가운데 · 약점 · 저항 배지 · 추천 터렛 화면에서 뺌(표 Counter 칸은 남김) · 보통/엘리트 설명 따로</td></tr><tr><td>#4</td><td>중요 정보 크게 + 강조 테두리</td><td><b>넣음</b> — EmphLabel · FrameBox: 기믹 상자 · 보스 줄 · 약점 배지 · 전투 약점 · 결과 보상 칸 · 첫 클리어 34 · 장비 능력치 36</td></tr><tr><td>#5 #17</td><td>기지 집 → 유자 온천 · 아기 카피바라 · 돔 넓게</td><td><b>빛 폭만 넓힘</b> (전투 돔 둘레 빛 21 x 8.5) · <span class="w">ground_earth_v · dome 8장 · framed 7장은 Gemini 몫 — 대기</span></td></tr><tr><td>#6 #14</td><td>돔 능력 = 단추로 2번</td><td><b>넣음</b> — 얼음 3초 빙결 · 무지개 5초 공격력 +100% · 가시 5초 무적 · 꽃 20% 회복 · 별바다 · 황금도 액티브. 기본 돔은 단추 없음 · 예전 자동 효과(반격 · 버티기 · 별똥별 비 · 골드)는 뺌</td></tr><tr><td>#7 #8</td><td>코스튬 · 탈것 등급 · 테두리</td><td><b>넣음</b> — 5등급 · 가격 · 능력치 (명세 표 그대로) · 목록 등급 순 · 장비 등급 색 테두리 (영웅 이상 숨쉬는 빛 · 전설 반짝)</td></tr><tr><td>#9</td><td>작은 글씨 키우기</td><td><b>넣음</b> — 20~26 → 26~28 (칸이 좁으면 28 x 0.75 까지 저절로 줄임) · 제목 · 이름 34~44. 화면 7탭 + 전투에서 21 아래 글자 0곳 (시험)</td></tr><tr><td>#10</td><td>~요 장문 → 짧은 단문</td><td><b>넣음</b> — 터렛 Info 18 · 카드 24 · 스킨 16 · 글자 표 명세 대조표 그대로</td></tr><tr><td>#11</td><td>스토리 [이전] [다음]</td><td><b>넣음</b> — 첫 줄에선 [이전] 꺼짐 · "n / N" · 로비 스테이지 칸 [스토리 다시 보기] (스테이지 1 = 처음 스토리부터, 끝나면 로비 그대로)</td></tr><tr><td>#12</td><td>타이틀 카피바라 1.3배</td><td><b>넣음</b> — Config Title_Walker_Scale 1.3 (탈것 · 총 포함, 로비에선 1)</td></tr><tr><td>#13</td><td>버닝 = 코스튬 액티브</td><td><b>넣음</b> — 27종 모두 (Look 표 Skill_*), 왼쪽 단추 그림 = 지금 모습 · 이름 = 스킬 이름</td></tr><tr><td>#15</td><td>끈끈이 반투명</td><td><b>넣음</b> — Slime_Alpha 0.32 · Slime_Rim_Alpha 0.48 · 바닥층 3 (운석 10 아래) · 감속선 장판도 Field_Alpha 0.35</td></tr><tr><td>#16</td><td>배속 = 광고 제거만</td><td><b>넣음</b> — 없으면 x1 + 자물쇠 + 안내 · 있으면 x1 → x1.5 → x2 (x0.5 는 Speed_Allow_Half 1 일 때만) · 광고 제거 설명 "광고 없이 즉시 보상, 전투 배속 해금"</td></tr></table>
+
+<h2>밸런스 (공식 씨앗 18판)</h2>
+<p>공식 씨앗 18판 기준 7/7 (k50 · 돌파 A/B · 자동 시험 포함) — 스테이지 1 카운터 · 섞어 11~16판 · 남은 체력 25~90%: 카운터 15/18 > 15/18 (체력 72%) · 섞어 13/18 > 11/18 (체력 68%) · 스테이지 1 아무거나 · 안 고름 4판 이하: 0/18 > 1/18 · 1/18 > 1/18 · 스테이지 2~10 · 14 · 20 섞어 9판 이상: 11/11 · 스테이지 2~20 안 고름 4판 이하: 19/19</p>
+<p class="note">대장 카피 버닝이 바뀌고(8초 x2 공속 x1.5 피해 → 6초 공속 +60% 피해 +25%) 기본 돔의 얼음 파동이 사라져서 다시 쟀습니다. 터렛 세기(k50 · 돌파 A/B)는 터렛 · 카드 값이 안 바뀌어 지난 측정 그대로입니다. 값은 바꾸지 않았고, 어긋난 것은 Gemini 에 넘길 자료입니다.</p>
+
+<h2>Gemini 가 그릴 그림 (트랙 2)</h2>
+<table><tr><th>파일</th><th>폴더</th><th>크기</th><th>쓰는 곳</th></tr><tr><td><code>earth_big.png</code></td><td>Art/Bg</td><td>1080x760</td><td>로비 · 타이틀 큰 지구 (대륙 · 구름 · 노천 유자 온천)</td></tr><tr><td><code>ground_earth_v.png</code></td><td>Art/Bg</td><td>1080x700</td><td>전투 바닥 (집 2채 · 관제탑 → 유자 온천 + 아기 카피바라 4마리)</td></tr><tr><td><code>dome.png + dome_basic/prism/starsea/frost/thorn/bloom/gold.png (8장)</code></td><td>Art/Bg</td><td>1080x560</td><td>넓은 돔 (가로 반경 330 → 496px)</td></tr><tr><td><code>framed_*.png (7장)</code></td><td>Art/Icon</td><td>380x210</td><td>외형 목록 돔 그림</td></tr><tr><td><code>pro_01 ~ pro_08 · epi_01 ~ epi_04 (12장)</code></td><td>Art/Story</td><td>920x820</td><td>스토리 카툰 컷 — Story 표 Cut 칸 이름 그대로</td></tr><tr><td><code>(제안) 온천 김 전용 그림</code></td><td>Art/Fx</td><td>-</td><td>지금은 Fx/puff(회색 육각 연기)를 크림색으로 씀 — 어두운 하늘에서 연기처럼 보임</td></tr></table>
+<p class="note">사용자가 저장 경로를 정해 주시면 Antigravity 가 그리고, 들어오면 제가 넣고 같은 장면을 다시 찍어 비교합니다.</p>
+
+<h2>화면 전 · 뒤 (누르면 크게)</h2><div class="pair"><h3>로비 스테이지 칸 (#3 #4) — 늘 펼침 · 가운데 · 추천 터렛 없음 · 강조 테두리 · 오른쪽 위 [스토리 다시 보기]</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_18_lobby_battle.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_18_lobby_battle.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_04_stage_card.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_04_stage_card.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>엘리트 (#3) — 엘리트용 기믹 설명 + 보상 줄 · 보라 테두리</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_18b_lobby_elite.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_18b_lobby_elite.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_06_stage_elite.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_06_stage_elite.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>타이틀 (#12 · #1) — 대장 카피 1.3배 · 온천 김</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_art_10_title.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_art_10_title.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_01_title.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_01_title.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>스토리 (#11 · #2) — [이전] / [다음] · 줄 번호 (컷 그림은 아직 없음 → 액자 숨김)</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_r9_01_prologue_narr.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_r9_01_prologue_narr.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_05_story_replay.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_05_story_replay.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>코스튬 (#7 · #8 · #13) — 등급 순 · 장비 등급 색 테두리 · 액티브 줄</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_r10_01_looks_costume.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_r10_01_looks_costume.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_07_looks_costume.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_07_looks_costume.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>탈것 (#8) — 등급 순 · 테두리</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_r10_03_looks_mount.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_r10_03_looks_mount.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_08_looks_mount.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_08_looks_mount.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>미리 보기 — 등급 · 액티브 · [지금 모습으로]</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_r10_02_looks_preview.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_r10_02_looks_preview.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_09_preview_onsen.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_09_preview_onsen.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>전투 (#4 #13 #16) — 약점 배지 · 왼쪽 = 코스튬 액티브 · 속도 자물쇠 (기본 돔은 오른쪽 단추 없음)</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_04_battle_full.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_04_battle_full.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_10_battle.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_10_battle.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>돔 액티브 (#6 #14) — 얼음 돔 &quot;얼음 파동&quot; 남은 횟수</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_r11_2_skills.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_r11_2_skills.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_r11_2_skills.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_r11_2_skills.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>코스튬 액티브 (#13) — 온천 유자 &quot;황금 유자 온천&quot;</h3><div class="two"><figure class="none"><figcaption>전 (없음)</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_r11_4_costume_active.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_r11_4_costume_active.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>끈끈이 (#15) — 본체 0.32 · 테두리 0.48 · 운석보다 아래</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_c6_2_laser_slime.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_c6_2_laser_slime.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_v11_03_slime.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_v11_03_slime.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>터렛 정보 (#9 #10) — 짧은 글 · 큰 글자</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_19b_turret_info.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_19b_turret_info.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_19b_turret_info.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_19b_turret_info.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>장비 탭 (#4 #9) — 능력치 숫자 강조</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_13_gear_tab.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_13_gear_tab.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_13_gear_tab.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_13_gear_tab.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>미션 (#9)</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_20_lobby_mission.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_20_lobby_mission.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_20_lobby_mission.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_20_lobby_mission.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>결과 창 (#4) — 보상 칸 금빛 테두리</h3><div class="two"><figure><a href="캡쳐본 모음/11차_수정안/b_08_result_win.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/b_08_result_win.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/11차_수정안/a_08_result_win.jpg"><img loading="lazy" src="캡쳐본 모음/11차_수정안/a_08_result_win.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+
+
+<h2>확인</h2>
+<ul class="todo">
+<li data-id="v11-speed"><label><input type="checkbox"><span><span class="tag">결정</span>배속 잠금을 비공개 테스트 동안에도 켤지<span class="why">추천: 테스트 동안은 Speed_Need_NoAds 0 (결제가 꺼져 있어 아무도 못 씀) → 결제가 켜지는 판에서 1</span></span></label></li>
+
+<li data-id="v11-dome"><label><input type="checkbox"><span><span class="tag">확인</span>돔 자동 효과를 모두 뺀 것 · 별바다 · 황금 돔도 단추로 바꾼 것<span class="why"></span></span></label></li>
+
+<li data-id="v11-stage"><label><input type="checkbox"><span><span class="tag">확인</span>스테이지 칸 (늘 펼침 · 가운데 · 강조 상자)<span class="why">로비 아래 빈 곳이 넓어짐 — 위치를 내릴지 의견에</span></span></label></li>
+
+<li data-id="v11-font"><label><input type="checkbox"><span><span class="tag">확인</span>글자 크기 · 짧은 글<span class="why">아직 작게 느껴지는 화면이 있으면 화면 이름을</span></span></label></li>
+
+<li data-id="v11-look"><label><input type="checkbox"><span><span class="tag">확인</span>외형 등급 · 테두리 · 액티브 줄<span class="why"></span></span></label></li>
+
+<li data-id="v11-art"><label><input type="checkbox"><span><span class="tag">결정</span>트랙 2 그림 저장 경로<span class="why">예: 요청 사항/11차_아트/ — Antigravity 에 전달</span></span></label></li>
+
+<li data-id="v11-play"><label><input type="checkbox"><span><span class="tag">확인</span>직접 플레이 느낌 (코스튬 액티브 · 돔 2번)<span class="why"></span></span></label></li>
+
+</ul>
+
+<h2>시험</h2><p>시험 19종 784줄 오류 0 (기본 137 · 11차 16 · 11 전투 스킬 38 · 시험장 23 · 3차 109 · 7차 24 · 8차 28 · 9차 54 · 10 35 · Closed 24 · 인앱 50 · 확장 24 · 12 38 · 오픈 30 · 탈것 34 · 카드 6축 48 · 발사체 6 · 리밸런싱 62 · 아트 4) · 안드로이드 컴파일(실제 광고 · 시험 광고) 성공</p>
+<p class="note">표 = <code>tools/rev11_tables.py</code> (그 뒤에 iap1_tables · look_stats_tables · card6_tables · fix9_tables · story46_apply 를 다시 돌리면 11차 값이 되돌아감 → 그러면 rev11_tables.py 를 마지막에 다시) · 보고서 = <code>tools/report_rev11.py</code> · 새 시험 <code>PlayTest.RunRev11</code> (Editor/PlayTestRev11.cs).</p>
+<script>
+(function(){
+  var KEY='earthdef-rev11-r-1202', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -70,8 +70,8 @@ namespace EarthDef
                 var t = UIKit.Tile(bg.transform, "slot", best > 0 ? Color.Lerp(Color.white, Tables.Grade(q).color, 0.75f) : new Color(0.78f, 0.75f, 0.7f), Art.Icon("chip_" + q), 0.62f, "Icon");
                 t.raycastTarget = false; t.rectTransform.TL(12, 12, 108, 108);
                 if (best <= 0) { var ic = t.transform.Find("Icon")?.GetComponent<Image>(); if (ic) ic.color = new Color(0.25f, 0.22f, 0.2f, 0.55f); }
-                UIKit.Label(bg.transform, r.name + (best > 0 ? $"  ({Tables.Grade(best).name})" : ""), 30, best > 0 ? Art.Ink : Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(136, 10, 740, 44);
-                var d = UIKit.Label(bg.transform, best > 0 ? r.Desc(best) : L.T("codex_unknown"), 26, best > 0 ? Art.Green2 : Art.Soft, TextAnchor.UpperLeft, false);
+                UIKit.LabelS(bg.transform, r.name + (best > 0 ? $"  ({Tables.Grade(best).name})" : ""), 36, best > 0 ? Art.Ink : Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(136, 10, 740, 44);
+                var d = UIKit.LabelS(bg.transform, best > 0 ? r.Desc(best) : L.T("codex_unknown"), 28, best > 0 ? Art.Green2 : Art.Soft, TextAnchor.UpperLeft, false);
                 d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(136, 54, 740, 70);
                 y += 140;
             }
@@ -116,7 +116,7 @@ namespace EarthDef
             var t = UIKit.Tile(p.win, "slot", Color.Lerp(Color.white, Tables.Grade(Mathf.Max(1, best)).color, 0.75f), Art.Icon("chip_" + Mathf.Max(1, best)), 0.7f, "Pic"); t.rectTransform.TL(40, 118, 150, 150);
             UIKit.Label(p.win, r.name, 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(214, 120, 640, 56);
             UIKit.Label(p.win, best > 0 ? L.F("codex_best", Tables.Grade(best).name) : L.T("codex_unknown"), 28, best > 0 ? Art.Brown : Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(214, 176, 640, 44);
-            var pt = UIKit.Label(p.win, L.F("codex_parts", PartsText(r)) + (string.IsNullOrEmpty(r.turret) || !Tables.TurretById.ContainsKey(r.turret) ? "" : "  /  " + Tables.TurretById[r.turret].name), 26, Art.Soft, TextAnchor.MiddleLeft, false);
+            var pt = UIKit.LabelS(p.win, L.F("codex_parts", PartsText(r)) + (string.IsNullOrEmpty(r.turret) || !Tables.TurretById.ContainsKey(r.turret) ? "" : "  /  " + Tables.TurretById[r.turret].name), 28, Art.Soft, TextAnchor.MiddleLeft, false);
             pt.horizontalOverflow = HorizontalWrapMode.Wrap; pt.rectTransform.TL(214, 220, 640, 50);
             UIKit.Label(p.win, L.T("codex_range"), 30, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(44, 288, 400, 48);
             float y = 342;
@@ -125,8 +125,8 @@ namespace EarthDef
                 var gr = Tables.Grade(q);
                 var bg = UIKit.Panel(p.win, q <= best ? "card_white" : "slot", "Q" + q); bg.rectTransform.TL(40, y, 820, 92);
                 var tag = UIKit.Panel(bg.transform, "badge", "Grade"); tag.color = gr.color; tag.rectTransform.TL(14, 16, 150, 60);
-                UIKit.Label(tag.transform, gr.name, 26, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
-                var d = UIKit.Label(bg.transform, r.Desc(q), 26, q <= best ? Art.Green2 : Art.Soft, TextAnchor.MiddleLeft, false);
+                UIKit.LabelS(tag.transform, gr.name, 28, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
+                var d = UIKit.LabelS(bg.transform, r.Desc(q), 28, q <= best ? Art.Green2 : Art.Soft, TextAnchor.MiddleLeft, false);
                 d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(180, 4, 626, 84);
                 y += 100;
             }
@@ -139,13 +139,13 @@ namespace EarthDef
         {
             int n = ChipPreset.Count;
             var p = Popup.Make(L.T("preset_title"), 900, 300 + n * 170);
-            var tip = UIKit.Label(p.win, L.T("preset_tip"), 26, Art.Soft, TextAnchor.MiddleCenter, false);
+            var tip = UIKit.LabelS(p.win, L.T("preset_tip"), 28, Art.Soft, TextAnchor.MiddleCenter, false);
             tip.horizontalOverflow = HorizontalWrapMode.Wrap; tip.rectTransform.TL(40, 108, 820, 70);
             for (int i = 0; i < n; i++)
             {
                 int k = i;
                 var row = UIKit.Panel(p.win, "card", "Preset" + (i + 1)); row.rectTransform.TL(40, 190 + i * 170, 820, 150);
-                UIKit.Label(row.transform, L.F("preset_n", i + 1), 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(30, 20, 300, 56);
+                UIKit.LabelS(row.transform, L.F("preset_n", i + 1), 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(30, 20, 300, 56);
                 int size = ChipPreset.Size(i);
                 UIKit.Label(row.transform, size > 0 ? L.F("preset_count", size) : L.T("preset_empty"), 28, size > 0 ? Art.Brown : Art.Soft, TextAnchor.MiddleLeft, false).rectTransform.TL(30, 78, 300, 48);
                 var sv = UIKit.Btn(row.transform, "btn_orange", L.T("preset_save"), 34, () =>

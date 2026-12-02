@@ -84,6 +84,14 @@ namespace EarthDef
             return t;
         }
 
+        /// <summary>12-02 11차 #2 스토리 카툰 컷 (Art/Story/&lt;cut&gt;, PPU 100) — 그림이 아직 없으면 오류 없이 null (Antigravity 그림이 들어오면 바로 보임)</summary>
+        public static Sprite StoryCut(string cut)
+        {
+            if (string.IsNullOrEmpty(cut)) return null;
+            if (!cache.ContainsKey(("Story/" + cut, 100f, new Vector2(0.5f, 0.5f), default(Vector4))) && Resources.Load<Texture2D>("Art/Story/" + cut) == null) return null;
+            return Get("Story/" + cut, 100f);
+        }
+
         public static Sprite Get(string path, float ppu = PPU, Vector2? pivot = null, Vector4 border = default)
         {
             var key = (path, ppu, pivot ?? new Vector2(0.5f, 0.5f), border);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -72,7 +72,7 @@ namespace EarthDef
         // ---------- 3차: 도전 모드 · 기지 외형 · 다이아 ----------
         public string mode = "stage";
         public bool IsStage => mode == "stage";
-        public FrameRow frame; public double frameVal; float frameT, invulnT; bool revived;
+        public FrameRow frame; public double frameVal; float frameT; public float invulnT;   // 12-02 11차: 돔 효과는 모두 액티브 (BattleSkills.UseDome)
         public double rewardDia; public bool adDoubled;
         float nextElite, nextBoss;
         public int frameFired;   // 시험용: 외형 효과가 난 횟수
@@ -98,8 +98,13 @@ namespace EarthDef
             nextWave = Tables.Cf("Wave_Len", 30);
             AddUnit(run.turrets[0]);
             World.I.ShowSlots(true);
+            // 12-02 11차 #16: 전투 배속은 광고 제거를 산 사람만 (터렛 시험장은 그대로) — 없으면 x1 로 시작
+            if (SpeedLocked) { LastSpeed = 1f; speed = 1f; }
             Time.timeScale = 1;
         }
+
+        /// <summary>11차 #16: 광고 제거가 없으면 배속 잠금 (Config Speed_Need_NoAds 0 = 예전처럼 누구나)</summary>
+        public bool SpeedLocked => lab == null && Tables.Ci("Speed_Need_NoAds", 1) == 1 && !Store.NoAds;
 
         /// <summary>6차 수정안 "무한 모드에서 레벨업 창이 너무 빨리 뜸": 무한 모드는 필요 경험치 x Endless_Exp_Mul</summary>
         //   처음 몇 레벨(Endless_Exp_From 아래)은 그대로 — 첫 터렛이 늦으면 적을 못 잡고 막힘 (시험에서 확인)
@@ -307,42 +312,10 @@ namespace EarthDef
             }
         }
 
-        /// <summary>기지 외형 효과 (3차): 별똥별 비 · 얼림 · 회복 은 쿨다운마다, 부활 · 반격 · 골드는 다른 곳에서</summary>
+        /// <summary>기지 외형 효과: 12-02 11차 #6 #14 — 예전 자동 효과(별똥별 비 · 얼림 · 회복 · 반격 · 부활 · 골드)는 없앰, 돔 단추(UseDome)만. 여기선 무적 시간만 줄임</summary>
         void FrameStep(float dt)
         {
             if (invulnT > 0) invulnT -= dt;
-            if (frame == null || frame.cd <= 0 || lab != null) return;
-            if ((frameT -= dt) > 0) return;
-            frameT = (float)frame.cd;
-            switch (frame.effect)
-            {
-                case "starfall":
-                {
-                    frameFired++;
-                    var g = run.turrets[0];
-                    for (int i = enemies.Count - 1; i >= 0; i--) if (i < enemies.Count && !enemies[i].dead) Combat.Hit(g, enemies[i], frameVal, false, true);
-                    for (int i = 0; i < 14; i++)
-                    {
-                        var p = new Vector2(Mathf.Lerp(World.FieldX0 + 0.5f, World.HalfW - 0.4f, (float)rnd.NextDouble()), Mathf.Lerp(World.FieldLo + 1f, World.SpawnY - 1f, (float)rnd.NextDouble()));
-                        Fx.Glow(p, 0.5f, new Color(0.75f, 0.82f, 1f, 0.9f), 0.35f);
-                        Fx.Sparks(p, new Color(0.85f, 0.9f, 1f), 3, 5f, 1f, 30f, -110f);
-                    }
-                    Audio.Play(Audio.Sfx.Break, 0.8f);
-                    break;
-                }
-                case "freeze":
-                {
-                    frameFired++;
-                    foreach (var e in enemies)
-                        if (!e.dead && e.VY < World.ShieldY + 3.5f) { e.Paralyze((float)frameVal); Fx.Ring(e.Pos, 0.5f, Art.Hex("#9fe8ff")); }   // 방어선까지 3.5칸 안
-                    Fx.Ring(World.BaseCenter, 4f, Art.Hex("#9fe8ff"));
-                    Audio.Play(Audio.Sfx.Zap);
-                    break;
-                }
-                case "regen":
-                    if (baseHp < baseMax) { frameFired++; Heal(frameVal / 100.0); Fx.Glow(World.BaseCenter, 1.2f, new Color(1f, 0.7f, 0.8f, 0.5f), 0.4f); }
-                    break;
-            }
         }
 
 
@@ -428,8 +401,6 @@ namespace EarthDef
             if (st == St.End) return;
             if (lab != null) { Fx.Hit(at + World.BaseDir * 0.3f, 0.8f); return; }   // 시험장: 기지는 안 닳음 (11-18: 기지 = 왼쪽)
             if (invulnT > 0) { Fx.Ring(at + World.BaseDir * 0.2f, 0.6f, Art.Hex("#f3dcff")); return; }
-            // 가시 돔: 때린 적에게 반격
-            if (src != null && !src.dead && frame != null && frame.effect == "thorn") { frameFired++; Combat.Hit(run.turrets[0], src, frameVal, false, true); Fx.Sparks(src.Pos, Art.Hex("#b8e08f"), 4, 4f, 0.9f); }
             // 2차 칩: 처음 N번 막음 → 받는 피해 -N(최소 1) → 보호막이 먼저 받음
             if (immune > 0) { immune--; Fx.Ring(at + World.BaseDir * 0.2f, 0.8f, Art.Sky); return; }
             d = Tables.C("Reduce_K", 0) > 0 ? Math.Max(1, d * lo.ReduceMul) : Math.Max(1, d - lo.reduce);   // 밸런스 3차: 방어력 = 비율 감소
@@ -437,15 +408,6 @@ namespace EarthDef
             baseHp = Math.Max(0, baseHp - d);
             Fx.Hit(at + World.BaseDir * 0.3f, 1.2f);
             Audio.Play(Audio.Sfx.BaseHit);
-            // 무지개 돔: 처음 무너질 때 한 번 버팀
-            if (baseHp <= 0 && frame != null && frame.effect == "revive" && !revived)
-            {
-                revived = true; frameFired++;
-                baseHp = baseMax * frameVal / 100.0; invulnT = 3f;
-                Banner?.Invoke(L.T("frame_eff_revive"));
-                Fx.Ring(World.BaseCenter, 5f, Art.Hex("#f3dcff"));
-                Audio.Play(Audio.Sfx.Break);
-            }
         }
 
         public void Heal(double frac) { if (st != St.End) baseHp = Math.Min(baseMax, baseHp + baseMax * frac); }
@@ -607,7 +569,6 @@ namespace EarthDef
             if (eliteMode) FirstClear = win && stageNo > s.eliteBest;
             double mul = win ? (FirstClear ? Tables.C("First_Clear_Mul", 2) : 1) : Tables.C("Lose_Mul", 0.35) * Mathf.Clamp01(time / RunTime);
             if (eliteMode) mul *= Tables.C("Elite_Mode_Reward", 2);
-            if (frame != null && frame.effect == "gold") goldGot *= 1 + frameVal / 100.0;
             double min = time / 60.0, stMul = 1 + 0.1 * (stageNo - 1);
             if (mode == "endless")
             {

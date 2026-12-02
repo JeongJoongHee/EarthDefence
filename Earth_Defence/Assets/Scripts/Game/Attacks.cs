@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -305,7 +305,7 @@ namespace EarthDef
                 lo = World.V ? -World.HalfW - 0.2f : World.ShieldX - 0.3f; hi = World.HalfW + 0.1f;     // 9차 세로 전장 = 예전처럼 화면 폭 가득
                 pos = new Vector2((lo + hi) * 0.5f, c); size = new Vector2(hi - lo + 0.1f, half * 2);
             }
-            MakeSprite("field", Art.Fx("field", new Vector4(28, 24, 28, 24)), pos, 8);
+            MakeSprite("field", Art.Fx("field", new Vector4(28, 24, 28, 24)), pos, 3);   // 12-02 11차 #15: 바닥층
             sr.drawMode = SpriteDrawMode.Sliced;      // 장판은 보통 그리기 (빛 더하기면 겹칠 때 하얗게 탐 — 11-16 캡처로 확인)
             sr.color = Elem.Color("grav");
             sr.size = size; size0 = size;
@@ -344,7 +344,7 @@ namespace EarthDef
         {
             if (dead) return;
             t += dt; tickT -= dt;
-            var col = sr.color; col.a = Mathf.Clamp01(Mathf.Min(t / 0.2f, (dur - t) / 0.4f)); sr.color = col;
+            var col = sr.color; col.a = Tables.Cf("Field_Alpha", 0.35f) * Mathf.Clamp01(Mathf.Min(t / 0.2f, (dur - t) / 0.4f)); sr.color = col;   // 11차 #15 반투명
             if (line && (t - dt) < flyT + 0.05f) Layout();
             var list = Battle.I.enemies;
             if (src.Has("pull"))

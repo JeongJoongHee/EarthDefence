@@ -26,7 +26,7 @@ PRODUCTS = [
      'gear_grade:4:weapon;dia:300;shards:30;stamina:60', '', '영웅 무기 확정, 열린 터렛 조각 30'),
     ('p_starter', '초보자 스타터 번들', 0, 5900, 0, 'earth_pack_starter', 'pack', 'pick', 'chest', 'once',
      'gear_box:11;chip_box:5;dia:1000;parts:150', '', '장비 상자 10+1, 회로 상자 5'),
-    ('p_noads', '영구 광고 제거', 0, 7900, 0, 'earth_noads', 'noads', 'pick', 'ad', '', 'dia:500', '', '모든 광고 보상을 광고 없이 바로'),
+    ('p_noads', '영구 광고 제거', 0, 7900, 0, 'earth_noads', 'noads', 'pick', 'ad', '', 'dia:500', '', '광고 없이 즉시 보상, 전투 배속 해금'),   # 12-02 11차 #16
     ('p_pass_dia', '월간 다이아 패스', 0, 5900, 0, 'earth_pass_dia', 'pass', 'pick', 'calendar', 'days:30', 'dia:600', 'dia:120', '30일 동안 매일 다이아 120'),
     ('p_boost', '월간 방위 특권 카드', 0, 9900, 0, 'earth_gold_boost', 'boost', 'pick', 'coin', 'days:30', '', 'dia:80;shards:5', ''),
     ('p_week_shard', '주간 터렛 조각 팩', 0, 5900, 0, 'earth_week_shard', 'pack', 'pack', 'shard', 'week:2', 'dia:800;shards:80;gold_h:12', '', '열린 터렛 조각 80, 순찰 12시간 골드'),
@@ -39,12 +39,15 @@ COLS = ['Id', 'Name', 'Dia', 'Price_KRW', 'First_Double', 'Product_Id', 'Kind', 
 SKIN = dict.fromkeys('rail laser drone hive missile bolt'.split(), 1200)
 SKIN.update(dict.fromkeys('cannon focus vortex wheel tesla boomerang frost_cannon flamethrower plasma_saw meteor_mortar prism_beacon'.split(), 1800))
 FRAME = dict(bloom=1500, thorn=1500, frost=2000, prism=2500, gold=1800, starsea=2200)
-COSTUME = dict.fromkeys('rain duck sleepy onsen chef bee farmer detective bunny frog strawberry winter'.split(), 900)
-COSTUME.update(dict.fromkeys('lion dino panda ninja pirate knight gnome shark pumpkin cowboy'.split(), 1800))
-COSTUME.update(dict.fromkeys('king wizard hero angel'.split(), 3200))
-MOUNT = dict.fromkeys('ladybug duckboat corgi cloud'.split(), 1200)
-MOUNT.update(dict.fromkeys('surf broom tub seahorse carpet plane whale'.split(), 2200))
-MOUNT.update(dict.fromkeys('unicorn star hoverbike trex ufo'.split(), 3800))
+# 12-02 11차 수정안 4.2~4.3절: 등급(Grade)에 맞춘 가격 — 등급 · 능력치는 tools/rev11_tables.py
+COSTUME = {k: 600 for k in 'ninja sleepy chef bee farmer winter'.split()}
+COSTUME.update({'rain': 500}); COSTUME.update(dict.fromkeys('lion dino duck detective bunny frog strawberry'.split(), 1200))
+COSTUME.update(dict.fromkeys('panda king gnome pirate knight shark pumpkin cowboy'.split(), 2000))
+COSTUME.update(dict.fromkeys('onsen wizard hero angel'.split(), 3500))
+MOUNT = {'ladybug': 700}; MOUNT.update(dict.fromkeys('star seahorse cloud'.split(), 800))
+MOUNT.update(dict.fromkeys('broom surf duckboat carpet'.split(), 1500))
+MOUNT.update(dict.fromkeys('unicorn corgi plane whale'.split(), 2500))
+MOUNT.update(dict.fromkeys('tub hoverbike trex ufo'.split(), 4000))
 # 무료로 받는 외형 (12-01 의견 "넣음"): Look 표 Free 칸 — 무료인 것은 팔지 않음 (Price_Dia 는 남겨 둠)
 FREE = dict(Costume=dict(rain='attend:7'), Mount=dict(ladybug='stage:10'))
 # 기획서 3장 합계 (오픈, 비축)

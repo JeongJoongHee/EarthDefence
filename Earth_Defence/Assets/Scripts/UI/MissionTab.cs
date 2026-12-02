@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +19,7 @@ namespace EarthDef
             lobby = l; root = (RectTransform)transform;
             var at = UIKit.Panel(root, "card", "Attend"); at.rectTransform.TL(20, 4, 1040, 430);
             var ic = UIKit.Img(at.transform, Art.Icon("calendar"), "Icon"); ic.rectTransform.TL(26, 18, 74, 74);
-            UIKit.Label(at.transform, L.T("attend_title"), 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(112, 22, 600, 66);
+            UIKit.LabelS(at.transform, L.T("attend_title"), 42, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(112, 22, 600, 66);
             AttendRow(at.transform, 104, attendTiles);
             attendB = UIKit.Btn(at.transform, "btn_green", "", 36, () => { ClaimAttend(); }, "Claim"); ((RectTransform)attendB.transform).TL(300, 318, 440, 98);
 
@@ -27,8 +27,8 @@ namespace EarthDef
             mp.rectTransform.anchorMin = Vector2.zero; mp.rectTransform.anchorMax = Vector2.one;
             mp.rectTransform.offsetMin = new Vector2(20, 6); mp.rectTransform.offsetMax = new Vector2(-20, -448);
             var mi = UIKit.Img(mp.transform, Art.Icon("mission"), "Icon"); mi.rectTransform.TL(26, 18, 70, 70);
-            UIKit.Label(mp.transform, L.T("mission_title"), 40, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(108, 20, 500, 66);
-            UIKit.Label(mp.transform, L.T("mission_reset"), 24, Art.Soft, TextAnchor.MiddleRight, false).rectTransform.TL(560, 30, 440, 50);
+            UIKit.LabelS(mp.transform, L.T("mission_title"), 42, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(108, 20, 500, 66);
+            UIKit.LabelS(mp.transform, L.T("mission_reset"), 28, Art.Soft, TextAnchor.MiddleRight, false).rectTransform.TL(560, 30, 440, 50);
             list = UIKit.Scroll(mp.transform, "Scroll"); list.parent.GetComponent<RectTransform>().Fill(8, 12, 8, 100);
         }
 
@@ -45,10 +45,10 @@ namespace EarthDef
                 bool now = i == today && Meta.AttendReady;
                 var t = UIKit.Panel(p, now ? "btn_orange" : got ? "btn_gray" : "slot", "Day" + i);
                 t.rectTransform.TL(x0 + i * (w + gap), y, w, 196);
-                UIKit.Label(t.transform, L.F("attend_day", r.day), 26, now ? Color.white : Art.Ink, TextAnchor.MiddleCenter, now).rectTransform.Place(0.5f, 1, new Vector2(0, -8), new Vector2(w, 34), new Vector2(0.5f, 1));
+                UIKit.LabelS(t.transform, L.F("attend_day", r.day), 28, now ? Color.white : Art.Ink, TextAnchor.MiddleCenter, now).rectTransform.Place(0.5f, 1, new Vector2(0, -8), new Vector2(w, 34), new Vector2(0.5f, 1));
                 var ic = UIKit.Img(t.transform, Art.Icon(Meta.RewardIcon(r.reward)), "Icon"); ic.raycastTarget = false;
                 ic.rectTransform.Place(0.5f, 1, new Vector2(0, -44), new Vector2(76, 76), new Vector2(0.5f, 1));
-                var amt = UIKit.Label(t.transform, Meta.RewardText(r.reward, r.value), r.reward is "chip" or "gear" ? 20 : 26, Color.white);
+                var amt = UIKit.LabelS(t.transform, Meta.RewardText(r.reward, r.value), r.reward is "chip" or "gear" ? 26 : 28, Color.white);   // 11차 #9: 20/26 > 26/28 (칸 넘치면 저절로 줄임)
                 amt.rectTransform.Place(0.5f, 0, new Vector2(0, 16), new Vector2(w, 40), new Vector2(0.5f, 0));
                 if (got) { var ck = UIKit.Img(t.transform, Art.Icon("check"), "Got"); ck.raycastTarget = false; ck.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 10), new Vector2(80, 80)); }
                 tiles.Add(t);
@@ -90,12 +90,12 @@ namespace EarthDef
                 var m = Tables.Missions[i]; int idx = i;
                 int prog = Meta.MissionProg(i); bool got = Meta.MissionGot(i), ready = Meta.MissionReady(i);
                 var r = UIKit.Panel(list, got ? "btn_gray" : "card", "M_" + m.id); r.rectTransform.TL(10, y, 980, 150);
-                UIKit.Label(r.transform, m.name.Replace("{0}", Num.F(m.target)), 32, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(26, 14, 560, 50);
+                UIKit.LabelS(r.transform, m.name.Replace("{0}", Num.F(m.target)), 36, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(26, 14, 560, 50);
                 var bar = UIKit.Bar(r.transform, Art.Green, "Prog"); bar.transform.parent.GetComponent<RectTransform>().TL(26, 76, 440, 40);
                 UIKit.SetBar(bar, (float)prog / m.target);
-                UIKit.Label(bar.transform.parent, $"{Num.F(prog)}/{Num.F(m.target)}", 24, Color.white).rectTransform.Fill(0, 2, 0, 0);
+                UIKit.LabelS(bar.transform.parent, $"{Num.F(prog)}/{Num.F(m.target)}", 28, Color.white).rectTransform.Fill(0, 2, 0, 0);
                 var ic = UIKit.Img(r.transform, Art.Icon(Meta.RewardIcon(m.reward)), "Reward"); ic.rectTransform.TL(500, 28, 84, 84);
-                UIKit.Label(r.transform, Meta.RewardText(m.reward, m.value), 26, Art.Brown, TextAnchor.MiddleLeft, false).rectTransform.TL(590, 40, 170, 60);
+                UIKit.LabelS(r.transform, Meta.RewardText(m.reward, m.value), 28, Art.Brown, TextAnchor.MiddleLeft, false).rectTransform.TL(590, 40, 170, 60);
                 var b = UIKit.Btn(r.transform, ready ? "btn_green" : "btn_gray", got ? L.T("claimed") : L.T("claim"), 32, () =>
                 {
                     var s = Meta.MissionClaim(idx);
@@ -182,7 +182,7 @@ namespace EarthDef
             var ld = UIKit.Btn(p.win, "btn_cream", L.T("cloud_load"), 30, () => { p.Close(); CloudCompare(); }, "CloudLoad");
             ((RectTransform)ld.transform).TL(460, y, 380, 96);
             y += 110;
-            p.Text(L.T("cloud_draft"), y, 24, Art.Soft);
+            p.Text(L.T("cloud_draft"), y, 28, Art.Soft);
             } else y += 16;
             // 8차 수정안 "종료 기능 추가": [게임 종료] → 확인 창 (폰 뒤로 가기로도 — BackKey)
             var qb = UIKit.Btn(p.win, "btn_red", L.T("quit_btn"), 32, () => { p.Close(); Quit.Ask(); }, "Quit");
@@ -202,10 +202,10 @@ namespace EarthDef
             var p = Popup.Make(L.T("cloud_cmp"), 920, 760);
             string Info(SaveData d) => $"{L.F("best", d.best)}\n{L.T("r_gold")} {Num.F(d.gold)}\n{L.T("dia")} {Num.Comma(d.dia)}\n{L.T("base")} Lv {d.baseLv}";
             var a = UIKit.Panel(p.win, "card", "Local"); a.rectTransform.TL(40, 130, 400, 400);
-            UIKit.Label(a.transform, L.T("cloud_local"), 36, Art.Ink, TextAnchor.UpperCenter, false).rectTransform.Fill(10, 20, 10, 24);
+            UIKit.LabelS(a.transform, L.T("cloud_local"), 36, Art.Ink, TextAnchor.UpperCenter, false).rectTransform.Fill(10, 20, 10, 24);
             UIKit.Label(a.transform, Info(S), 28, Art.Brown, TextAnchor.MiddleCenter, false).rectTransform.Fill(10, 30, 10, 70);
             var b = UIKit.Panel(p.win, "card", "Cloud"); b.rectTransform.TL(480, 130, 400, 400);
-            UIKit.Label(b.transform, L.T("cloud_remote"), 36, Art.Ink, TextAnchor.UpperCenter, false).rectTransform.Fill(10, 20, 10, 24);
+            UIKit.LabelS(b.transform, L.T("cloud_remote"), 36, Art.Ink, TextAnchor.UpperCenter, false).rectTransform.Fill(10, 20, 10, 24);
             UIKit.Label(b.transform, Info(c), 28, Art.Brown, TextAnchor.MiddleCenter, false).rectTransform.Fill(10, 30, 10, 70);
             p.Btn("btn_cream", L.T("cloud_local"), -220, 50, 380, p.Close, 110);
             p.Btn("btn_green", L.T("cloud_remote"), 220, 50, 380, () => { p.Close(); Store.CloudLoad(); }, 110);
@@ -244,8 +244,11 @@ namespace EarthDef
     {
         float t;
         float life = 1.8f;
+        /// <summary>시험용: 마지막으로 띄운 글</summary>
+        public static string Last;
         public static void Show(string s, float life = 1.8f)
         {
+            Last = s;
             if (UIRoot.I == null) return;
             foreach (var old in UIRoot.I.popups.GetComponentsInChildren<Toast>()) Destroy(old.gameObject);
             // 요청 사항_05 "토스트는 테두리 없이 글자만": 판 없이 흰 글자 + 진한 테두리
@@ -307,7 +310,7 @@ namespace EarthDef
             box.rectTransform.Place(0.5f, 0.5f, at, new Vector2(860, 170));
             var tx = UIKit.Label(box.transform, text, 34, Art.Ink, TextAnchor.MiddleCenter, false); tx.rectTransform.Fill(24, 16, 24, 8);
             tx.horizontalOverflow = HorizontalWrapMode.Wrap;
-            var tap = UIKit.Label(box.transform, L.T("tap_close"), 22, Art.Soft, TextAnchor.LowerRight, false); tap.rectTransform.Fill(0, 4, 26, 0);
+            var tap = UIKit.LabelS(box.transform, L.T("tap_close"), 26, Art.Soft, TextAnchor.LowerRight, false); tap.rectTransform.Fill(0, 4, 26, 0);
             tap.gameObject.SetActive(!sway);
             tu.hand = UIKit.Img(root, Art.Icon("hand"), "Hand").rectTransform; tu.hand.GetComponent<Image>().raycastTarget = false;
             tu.hand.sizeDelta = new Vector2(120, 120);

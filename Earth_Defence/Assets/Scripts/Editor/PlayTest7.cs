@@ -43,8 +43,8 @@ namespace EarthDef.EditorTools
             Capture("r7_03_enter");
             // 게스트 → 데이터가 저장되지 않는다는 확인
             GameObject.Find("Guest").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
-            bool warn = false; foreach (var t in Object.FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.text.Contains("저장되지 않아요")) warn = true;
-            Check(warn && GameObject.Find("GuestGo") != null, "게스트 → \"데이터가 저장되지 않아요\" 확인 창");
+            bool warn = false; foreach (var t in Object.FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.text.Contains(L.T("title_guest_warn"))) warn = true;   /* 12-02 11차 #10: 짧은 글 */
+            Check(warn && GameObject.Find("GuestGo") != null, $"게스트 → \"{L.T("title_guest_warn")}\" 확인 창");
             Capture("r7_04_guest_warn");
             GameObject.Find("GuestGo").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
             Check(Game.Lobby != null && Title.I == null && !Store.Linked && Title.Guest, "게스트로 입장 → 로비 (연동 안 됨)");

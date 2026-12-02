@@ -54,6 +54,18 @@ namespace EarthDef.EditorTools
                 v.Next(); yield return Wait(0.05f);
                 bool typing = v.Typing; v.Next(); yield return null;
                 Check(typing && !v.Typing && v.Index == 1, "글자가 나오는 중에 누르면 한 번에 다 보임 (다음 줄로 안 넘어감)");
+                {   // 12-02 11차 #11 [이전] · 줄 번호 · #2 컷 (그림이 아직 없으면 액자 숨김)
+                    var pb = FindDeep("Story_prologue/Box/Prev")?.GetComponent<Button>(); var pg = FindDeep("Story_prologue/Box/Page")?.GetComponent<Text>();
+                    string t1 = v.CurText; string p1 = pg ? pg.text : "";
+                    pb.onClick.Invoke(); yield return null;
+                    bool back = v.Index == 0 && !v.Typing && v.CurText == pro[0].text.Replace("\\n", "\n") && !pb.interactable && pg.text == $"1 / {pro.Count}";
+                    v.Prev(); yield return null; bool stay = v.Index == 0;
+                    v.Next(); v.Next(); yield return null;
+                    Check(back && stay && v.Index == 1 && v.CurText == t1 && p1 == $"2 / {pro.Count}", $"[이전] = 앞 줄 바로 · 첫 줄에선 꺼짐 · 줄 번호 {p1}");
+                    bool hasCut = true; foreach (var r in pro) if (string.IsNullOrEmpty(r.cut)) hasCut = false;
+                    bool art = Art.StoryCut(pro[0].cut) != null;
+                    Check(hasCut && (art ? v.ShownCut == pro[1].cut : v.ShownCut == ""), $"컷 이름 {pro[0].cut} … · 그림 {(art ? "있음 → 액자" : "아직 없음 → 액자 숨김")}");
+                }
                 while (v != null && v.CurWho != "rabbit" && v.Index < v.LineCount - 1) { v.Next(); v.Next(); yield return null; }
                 yield return Wait(3f);
                 var face = FindDeep("Story_prologue/Portrait/Face")?.GetComponent<Image>();

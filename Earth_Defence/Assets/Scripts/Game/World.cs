@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace EarthDef
 {
@@ -158,7 +158,7 @@ namespace EarthDef
                 ground.sprite = Art.Get("Bg/ground_earth_v", 100f) ?? Art.Get("Bg/ground_earth", 100f);
                 tower.sprite = Art.Get("Bg/dome", 100f);
                 tower.transform.position = new Vector2(0, Bottom + 2.8f);
-                towerGlow.transform.position = new Vector2(0, Bottom + 3.1f); towerGlow.transform.localScale = new Vector3(15f, 7.5f, 1);
+                towerGlow.transform.position = new Vector2(0, Bottom + 3.1f); towerGlow.transform.localScale = new Vector3(21f, 8.5f, 1);   // 12-02 11차 #17: 넓어진 돔 폭에 맞춰 (15 x 7.5 > 21 x 8.5)
             }
             else
             {
@@ -282,12 +282,61 @@ namespace EarthDef
             if (towerGlow) { glowT += Time.deltaTime; var c = glowCol; c.a = glowCol.a > 0 ? 0.22f + 0.08f * Mathf.Sin(glowT * 1.6f) : 0; towerGlow.color = c; }
             if (cam && Mathf.Abs(cam.aspect - lastAspect) > 0.001f) { lastAspect = cam.aspect; Fit(); if (moon) PlaceMoon(); }
             StarStep(Time.deltaTime);
+            SteamStep(Time.deltaTime);   // 12-02 11차 #1 #5 온천 김
             // 자리 고르기 중이면 빈 칸이 숨쉬듯 반짝 (11-18 "터렛을 고를 때 자리를 고르는 흐름")
             if (pulse)
             {
                 float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
                 foreach (var m in slotMarks) if (m.enabled) { m.color = Color.Lerp(Color.white, Art.Gold, k); m.transform.localScale = Vector3.one * (1.05f + 0.15f * k); }
             }
+        }
+
+        // ---------- 12-02 11차 #1 #5: 유자 온천 김 모락모락 (Config Earth_Steam_On) ----------
+        //   로비 · 타이틀 = 큰 지구 꼭대기 좌우 온천 자리 · 전투(세로 돔) = 기지 가운데 온천탕 수면. 그림 Fx/puff 10개를 돌려 씀
+        readonly SpriteRenderer[] steam = new SpriteRenderer[10];
+        readonly float[] steamAge = new float[10], steamLife = new float[10], steamPh = new float[10], steamUp = new float[10], steamMax = new float[10];
+        readonly Vector2[] steamAt = new Vector2[10];
+        float steamT;
+        public int SteamLive { get { int n = 0; for (int i = 0; i < steam.Length; i++) if (steam[i] && steam[i].enabled) n++; return n; } }
+        // 김은 따로 쓰는 난수 (전투 측정이 Unity 난수 순서에 기대므로 흔들지 않게)
+        readonly System.Random steamRnd = new System.Random(1202);
+        float SR(float a, float b) => a + (float)steamRnd.NextDouble() * (b - a);
+        void SteamStep(float dt)
+        {
+            bool on = Tables.Ci("Earth_Steam_On", 1) == 1 && (Lobby || V);
+            for (int i = 0; i < steam.Length; i++)
+            {
+                var s = steam[i]; if (!s || !s.enabled) continue;
+                steamAge[i] += dt;
+                float k = steamAge[i] / steamLife[i];
+                if (k >= 1 || !on) { s.enabled = false; continue; }
+                var p = steamAt[i] + new Vector2(Mathf.Sin(steamAge[i] * 2.2f + steamPh[i]) * 0.12f, steamUp[i] * steamAge[i]);
+                s.transform.position = p;
+                s.transform.localScale = Vector3.one * Mathf.Lerp(0.35f, 0.75f, k);
+                var c = s.color; c.a = steamMax[i] * (k < 0.35f ? k / 0.35f : (1 - k) / 0.65f); s.color = c;
+            }
+            if (!on || (steamT -= dt) > 0) return;
+            steamT = Lobby ? SR(0.55f, 0.9f) : SR(0.45f, 0.75f);
+            int idx = -1;
+            for (int i = 0; i < steam.Length; i++) if (!steam[i] || !steam[i].enabled) { idx = i; break; }
+            if (idx < 0) return;
+            if (!steam[idx]) { steam[idx] = Spr("Steam" + idx, Art.Fx("puff"), Vector2.zero, -49); steam[idx].color = new Color(1, 1, 1, 0); }
+            var sr = steam[idx];
+            Vector2 at;
+            if (Lobby)
+            {
+                float x = SR(0f, 1f) < 0.5f ? SR(-3.2f, -1.2f) : SR(1.2f, 3.2f);
+                at = new Vector2(x, EarthSurf(x) - 0.15f);
+                sr.sortingOrder = -49; steamUp[idx] = SR(0.45f, 0.7f); steamLife[idx] = SR(2.2f, 3.0f); steamMax[idx] = 0.28f;
+            }
+            else
+            {
+                at = new Vector2(SR(-2.1f, 2.1f), GroundY + 0.15f);
+                sr.sortingOrder = -44; steamUp[idx] = SR(0.45f, 0.7f); steamLife[idx] = SR(1.4f, 1.8f); steamMax[idx] = 0.24f;
+            }
+            sr.color = new Color(1f, 0.976f, 0.92f, 0);     // 크림 흰색 #fff9eb
+            steamAt[idx] = at; steamAge[idx] = 0; steamPh[idx] = SR(0f, 6.28f);
+            sr.transform.position = at; sr.transform.localScale = Vector3.one * 0.35f; sr.enabled = true;
         }
 
         bool pulse;

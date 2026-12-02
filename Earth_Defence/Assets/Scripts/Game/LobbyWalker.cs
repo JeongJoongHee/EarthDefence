@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace EarthDef
 {
@@ -85,9 +85,12 @@ namespace EarthDef
             float breathe = sp < 0.05f ? Mathf.Sin(t * 2.2f) * 0.008f : 0f;
             baseY = World.EarthSurf(x) - 0.06f;
             float tilt = World.EarthTilt(x);
-            if (mount) { mount.Step(dt, vel, false); bob = mount.lift + mount.bobY; }   // 11-29: 걷는 속도 → 탈것 이동 효과   // 탈것: 걸음 뒤뚱 대신 탈것 높이 + 둥실
+            // 12-02 11차 #12: 타이틀 화면에선 대장 카피(탈것 · 총 포함) Title_Walker_Scale 배 — 로비에 들어가면 1
+            float scale = Title.I != null ? Tables.Cf("Title_Walker_Scale", 1.3f) : 1f;
+            if (mount) { mount.Step(dt, vel, false); bob = (mount.lift + mount.bobY) * scale; }   // 11-29: 걷는 속도 → 탈것 이동 효과   // 탈것: 걸음 뒤뚱 대신 탈것 높이 + 둥실
+            else bob *= scale;
             transform.position = new Vector3(x, baseY + bob, 0);
-            transform.localScale = new Vector3(1, 1 + breathe, 1);
+            transform.localScale = new Vector3(scale, scale * (1 + breathe), 1);
             lean = Mathf.Lerp(lean, Mathf.Clamp(-vel * 9f, -6f, 6f) + (wait > 0 ? look * (left ? -6f : 6f) : 0f), Mathf.Min(1, 6f * dt));
             transform.localRotation = Quaternion.Euler(0, 0, tilt + lean + Mathf.Sin(walkPh) * 2.5f * Mathf.Min(1, sp * 2f));
             if (wait > 0 && look > 0 && wait < 0.6f) look = Mathf.MoveTowards(look, 0, dt * 2f);
