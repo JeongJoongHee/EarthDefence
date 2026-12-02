@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-03 아침 — 상성 개편 · 초반 선택지 완화 1차 반영 · 기준선 5/7)
+- 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_1차_적용명세.md` 값 그대로 (Config 7: Exp_Base 16 · Exp_Growth 1.15 · Weak_Mul 1.5 · Resist_Mul 1 · Non_Weak_Mul 1 · Guardian_Min/Max_Aff 0 + Stage 100 · Enemy 19 Resist 비움 + stage_weak_hint + Lobby 저항 배지 숨김 + Gimmick 기본값 + 시험 3곳). 커밋 ac849e9. 표 = `tools/rework1130_tables.py` AFF15_CONFIG · RESIST_OFF → `tools/rev11_tables.py` 순서.
+- 보고 = **`밸런스_상성개편_1차_결과.html`** (키 earthdef-aff1-r-1203, 결정 af-next · 확인 af-feel · af-ui, 캡처 `캡쳐본 모음/상성개편_1차/`) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_2차_Gemini_요청서.md`** (둘 다 `tools/report_aff1.py "<시험>"` + 해석 글 Logs/Bal/aff1_note.html). 측정 자료 = Logs/Bal/rework_aff1* · feature_aff1 · turret_aff1.
+- 결과 5/7: 합격 = 첫 카드 7.4 → 10.7초 · 20레벨 평균 200초(1~100 표본 69/69) · 섞어 11/11 · k50 A 2.80 · B 2.19 · A/B 12/12 · 시험 19종 797줄 오류 0 · 안드로이드 컴파일(실제 · 시험 광고) 성공. 불합격 = 스테이지 1 카운터 15 → 7 · 섞어 11 → 9 / 안 고름 2~20 에서 6판 이하 3/19 (아무거나 평균 13/18). 값은 안 바꿈 (2차는 Gemini).
+- **AAB 굽지 말 것** (2차 마감 전). 명세 감시는 세션이 끝나면 꺼짐 — 내가 쓴 요청서 파일은 감시에서 뺌.
+- **재개 첫 순서**: ① `요청 사항/밸런스_상성개편_경험치완화_2차_적용명세.md` (마지막 줄 `<!-- 작성 완료 -->`) 가 있으면 같은 방식으로 반영 → 시험 19종 → `bash tools/exp_measure.sh aff2 …`(공식 18판 · god · surv · endless) + bal_turret feature/turret → report ② 없으면 `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_상성개편_1차_결과.html` 의 af-next.
+
 ## ▶ 재개 메모 [Claude] (2026-12-02 밤 2 — 11차 결과 의견 7칸 반영 + 11차 아트 25장 넣음)
 - 요청 = "수정안 결과 확인해줘" = `11차_수정안_결과.html` 의견 7칸. 보고 = **`11차_의견_반영_결과.html`** (키 earthdef-rev11fb-1202, 캡처 `캡쳐본 모음/11차_의견_반영/`) — 확인 칸 fb-fold · fb-gear · fb-bar · fb-hit · fb-shake · fb-art. 보고서 `tools/report_rev11fb.py <의견 전 캡처> <아트 전 캡처> "<시험>" "<밸런스>"`.
 - 의견: v11-speed 그대로(Speed_Need_NoAds 1) · v11-dome 이미 그렇게(확인만) · v11-stage 접기/펼치기 단추(`Lobby.StageFold` PlayerPrefs stage_fold, 접으면 몬스터 · 보스 줄만 숨김, 시험은 PlayTestRunner.Start 에서 펼침) · v11-font 장비 탭 능력치 6칸만 11차 전으로(이름 26 · 값 32 갈색) · v11-play 큰 체력바(BattleUI.BuildBossBar/BossBarStep · Battle.BossBarOf = 그 적 머리 위 줄 숨김) + 타격감(Enemy.HitReact/HitVisual 그림만 · Fx.Shake 그릴 때만 카메라) — 직접 요청이라 바로 함(아트 · 기획 숫자는 제가 정한 첫 값).
