@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-03 낮 — 상성 개편 4차 반영 · 공식 7/7, 스테이지 1 새 씨앗 미달 → 5차 요청서)
+- 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_4차_적용명세.md` 값 그대로 (Config 2: Gim_Titan_Beam_Amp 200 · Gim_Titan_Boss_HP 3.3 + PlayTestRework RwConfig · 게임 코드 0줄). 표 = `tools/rework1130_tables.py` AFF4_CONFIG → `tools/rev11_tables.py`.
+- 보고 = **`밸런스_상성개편_4차_결과.html`** (키 earthdef-aff4-r-1203, 결정 a4-next · 확인 a4-feel) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_5차_Gemini_요청서.md`** (`tools/report_aff4.py "<시험>"` + Logs/Bal/aff4_note.html · 새 씨앗 표 포함). 측정 = rework_aff4* · aff4_s1_11000/13000/15000 (스테이지 1 새 씨앗) · feature_aff4 · turret_aff4 (스크래치 run_measure4.sh).
+- 결과: **공식 씨앗 7/7 합격** (스테이지 7 카운터 15 · 섞어 12 · 안 고름 6 · 격차 33%p, 바뀐 곳은 7 · 17 뿐) · 시험 799줄 · 안드로이드 컴파일 성공. **새 씨앗 54판 스테이지 1 = 카운터 26/54 (48%, 기준 61~89%) · 아무거나 13/54 (24%, 기준 22%)** · 섞어 78% · 안 고름 30% 통과. 카운터 진 판 28 중 15 가 100초 전 (48~97초). 값은 안 바꿈.
+- **AAB 굽지 말 것** (사용자 결정 a4-next 전). 명세 감시는 세션이 끝나면 꺼짐.
+- **재개 첫 순서**: ① `요청 사항/밸런스_상성개편_경험치완화_5차_적용명세.md` (마지막 줄 `<!-- 작성 완료 -->`) 가 있으면 같은 방식 (report_aff4.py 를 aff5 판으로: aff4→aff5 · aff3→aff4 · 차수 한 칸씩, 새 씨앗 측정 포함) ② 없으면 `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_상성개편_4차_결과.html` 의 a4-next (① 7/7 확정 · ② 5차 · ③ 되돌림).
+
 ## ▶ 재개 메모 [Claude] (2026-12-03 오전 2 — 상성 개편 3차 마감 반영 · 6/7, 4차 요청서 넘김)
 - 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_3차_적용명세.md` 값 그대로 (Config 5: Gim_Rush_Break_Amp 65 · Gim_Titan_Boss_HP 3.15 · Gim_Titan_Beam_Amp 125 · Gim_Dodge 0.6 · Gim_Split_Chance 0.3 + STAGE_X 7곳 1 1.15 · 5 1.08 · 7 0.82 · 8 0.88 · 11 1.32 · 15 1.10 · 18 1.06 + PlayTestRework 상수 · 게임 코드 0줄). 커밋 0cce74f. 표 = `tools/rework1130_tables.py` AFF3_CONFIG · STAGE_X → `tools/rev11_tables.py`.
 - 보고 = **`밸런스_상성개편_3차_결과.html`** (키 earthdef-aff3-r-1203, 결정 a3-next · 확인 a3-feel) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_4차_Gemini_요청서.md`** (`tools/report_aff3.py "<시험>"` + Logs/Bal/aff3_note.html). 측정 = rework_aff3* · feature_aff3 · turret_aff3 (스크래치 run_measure3.sh).
