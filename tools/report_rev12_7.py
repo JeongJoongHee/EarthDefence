@@ -11,7 +11,8 @@ BAL = os.path.join(ROOT, 'Earth_Defence/Logs/Bal/')
 TESTS = sys.argv[1] if len(sys.argv) > 1 else ''
 NEW = sys.argv[2] if len(sys.argv) > 2 else 'rev12g'
 N = int(sys.argv[3]) if len(sys.argv) > 3 else 7
-PREV = 'rev12f'
+LB = lambda k: 'rev12' + chr(ord('a') + k - 1)
+PREV = LB(N - 1)   # 바로 전 차수 (7차 = 6차 rev12f, 8차 = 7차 rev12g)
 DAYS = (1, 3, 7, 14, 20, 30)
 avg = lambda xs: sum(xs) / len(xs) if xs else 0
 
@@ -20,7 +21,7 @@ def load(label):
     if not os.path.exists(p): return None
     return {x['day']: x for x in json.load(open(p, encoding='utf-8'))['days']}
 SEEDS = ('1000', '5000', '3000', '7000')
-K = [(f'{PREV}p_{s}', f'6차 씨앗 {s}') for s in ('1000', '5000')] + [(f'{NEW}p_{s}', f'{N}차 씨앗 {s}' + ('' if s in ('1000', '5000') else ' (참고)')) for s in SEEDS] + [(f'{NEW}p_ads_1000', f'{N}차 광고 봄 씨앗 1000 (참고)')]
+K = [(f'{PREV}p_{s}', f'{N - 1}차 씨앗 {s}') for s in ('1000', '5000')] + [(f'{NEW}p_{s}', f'{N}차 씨앗 {s}' + ('' if s in ('1000', '5000') else ' (참고)')) for s in SEEDS] + [(f'{NEW}p_ads_1000', f'{N}차 광고 봄 씨앗 1000 (참고)')]
 P = {k: load(k) for k, _ in K}
 K = [(k, n) for k, n in K if P[k]]
 best = lambda k, d: P[k][d]['best'] if P.get(k) and d in P[k] else None
@@ -36,11 +37,11 @@ def gear(s):
 
 CK = [
  ('① 30일 무과금 평균 (씨앗 1000 · 5000) 37~43 (목표 40)',
-  f'{v[30][0]} · {v[30][1]} → 평균 <b>{a[30]:.1f}</b> (6차 {best(PREV + "p_1000", 30)} · {best(PREV + "p_5000", 30)})' if have else '측정 없음',
+  f'{v[30][0]} · {v[30][1]} → 평균 <b>{a[30]:.1f}</b> ({N - 1}차 {best(PREV + "p_1000", 30)} · {best(PREV + "p_5000", 30)})' if have else '측정 없음',
   have and 37 <= a[30] <= 43),
  ('② 30일 두 씨앗 모두 35~45', f'{v[30][0]} · {v[30][1]}' if have else '측정 없음', have and all(35 <= x <= 45 for x in v[30])),
  ('③ 초반 · 중반 페이싱 (평균) 1일 3~9 · 7일 13~23 · 14일 23~33',
-  f'1일 <b>{a[1]:.1f}</b> · 7일 <b>{a[7]:.1f}</b> · 14일 <b>{a[14]:.1f}</b> (6차 1000 · 5000 평균 {avg([best(PREV + "p_1000", 1), best(PREV + "p_5000", 1)]):.1f} · {avg([best(PREV + "p_1000", 7), best(PREV + "p_5000", 7)]):.1f} · {avg([best(PREV + "p_1000", 14), best(PREV + "p_5000", 14)]):.1f})' if have else '측정 없음',
+  f'1일 <b>{a[1]:.1f}</b> · 7일 <b>{a[7]:.1f}</b> · 14일 <b>{a[14]:.1f}</b> ({N - 1}차 1000 · 5000 평균 {avg([best(PREV + "p_1000", 1), best(PREV + "p_5000", 1)]):.1f} · {avg([best(PREV + "p_1000", 7), best(PREV + "p_5000", 7)]):.1f} · {avg([best(PREV + "p_1000", 14), best(PREV + "p_5000", 14)]):.1f})' if have else '측정 없음',
   have and 3 <= a[1] <= 9 and 13 <= a[7] <= 23 and 23 <= a[14] <= 33),
  ('④ 자동 시험 20종 · 안드로이드 컴파일', E(TESTS.split(':')[0]), '오류 0' in TESTS and '성공' in TESTS),
  ('(승계) 6차 전투 9/9 — 스테이지 1 섞어 11/18 · 4~20 섞어 51% · Lv 2 12.4초 · 20레벨 3:21 · 69/69 · k50 1.90/1.96 · A/B 12/12',
@@ -79,7 +80,9 @@ CH = [('Base_Cost_Base', '300 → 450'), ('Base_Cost_Growth', '1.085 → 1.15'),
       ('Patrol_Gold_Growth', '1.05 → 1.025'), ('Win_Shards', '12 → 3'), ('Win_Shards_Per_Stage', '1 → 0.25'), ('Patrol_Shards_Hour', '4 → 1'),
       ('Gear_Up_Gold', '150 → 650'), ('Gear_Up_Gold_Growth', '1.1 → 1.19'), ('Drop_Win_N', '2 → 1'), ('Survival_Drops', '3 → 2'),
       ('Drop_Grade_Step', '25 → 35'), ('Endless_Dia_Min', '4 → 2'), ('Survival_Dia', '30 → 15')]
-if N != 7: CH = []   # 8차부터는 note 에 적음
+if N == 8: CH = [('Base_Cost_Growth', '1.15 → 1.17'), ('Win_Gold_Growth', '1.025 → 1.01'), ('Kill_Gold', '0.25 → 0.22'), ('Patrol_Gold_Growth', '1.025 → 1.01'),
+                 ('Gear_Up_Gold', '650 → 1500'), ('Gear_Up_Gold_Growth', '1.19 → 1.25'), ('Win_Shards', '3 → 2'), ('Win_Shards_Per_Stage', '0.25 → 0.15')]
+elif N != 7: CH = []   # 9차부터는 여기에 더할 것
 cht = '<table><tr><th>Config 칸</th><th>바꾼 값</th></tr>' + ''.join(f'<tr><td><code>{x}</code></td><td>{y}</td></tr>' for x, y in CH) + '</table>' if CH else ''
 body = f"""<h1>12차 밸런스 {N}차 — 무과금 30일 진행 페이싱 반영 · 측정 결과</h1>
 <p class="note">2026-12-04 · <code>{SPEC}</code> (Antigravity) 값 그대로 · 사용자 지시 "무과금 30일 80 → 40 스테이지" + "명세가 오면 반영, 모두 합격할 때까지" · Gemini 전달 = <code>{REQ}</code></p>
@@ -95,7 +98,7 @@ body = f"""<h1>12차 밸런스 {N}차 — 무과금 30일 진행 페이싱 반�
 <div class="tablewrap">{prog}</div>
 <h2>세부 ({N}차 판정 씨앗 · 광고 봄)</h2>{dets}
 <h2>바꾼 것</h2><div class="tablewrap">{cht}</div>
-<p class="note">표: <code>tools/rework1130_tables.py</code> (REV12_7_CONFIG) → <code>tools/rev11_tables.py</code> → TableConverter.RunBatch. 게임 코드 · 시험 코드 0줄 (시험은 표 값을 읽어 비교). 전투 값 (적 · 스테이지 · 터렛 · 카드 · 경험치 · 기믹 · 성장 배율) 은 6차 그대로.</p>
+<p class="note">표: <code>tools/rework1130_tables.py</code> (REV12_7_CONFIG · 8차부터 REV12_8_CONFIG …) → <code>tools/rev11_tables.py</code> → TableConverter.RunBatch. 게임 코드 · 시험 코드 0줄 (시험은 표 값을 읽어 비교). 전투 값 (적 · 스테이지 · 터렛 · 카드 · 경험치 · 기믹 · 성장 배율) 은 6차 그대로.</p>
 <h2>시험</h2><p>{E(TESTS)}</p>
 """
 fo = open(os.path.join(ROOT, f'12차_밸런스_{N}차_결과.html'), 'w', encoding='utf-8'); fo.write(head + body + script); fo.close()

@@ -287,7 +287,8 @@ namespace EarthDef.EditorTools
                     // 무한 모드 골드: 같은 시간 버텨도 높은 스테이지일수록 많이
                     double EndG(int best) { S.best = best; Game.StartStage(best, 43, false, "endless"); B.time = 240; B.goldGot = 0; double g = S.gold; B.baseHp = 0; B.End(false); Popup.CloseAll(); return S.gold - g; }
                     double e10 = EndG(10), e60 = EndG(60);
-                    Check(e60 > e10 * 10, $"무한 모드 4분 골드: 스테이지 10 {Num.F(e10)} · 60 {Num.F(e60)}");
+                    double wantR = (Tables.C("Win_Gold_Base") + Tables.C("Win_Gold_Per_Stage") * 59) / (Tables.C("Win_Gold_Base") + Tables.C("Win_Gold_Per_Stage") * 9) * System.Math.Pow(Tables.C("Win_Gold_Growth", 1), 50);   // 12-04 12차 8차: 옛 "10배 넘음" 은 Win_Gold_Growth 1.05 때 숫자 → 표 식 그대로 (1.01 이면 약 7.4배)
+                    Check(e60 > e10 && System.Math.Abs(e60 / e10 / wantR - 1) < 0.05, $"무한 모드 4분 골드: 스테이지 10 {Num.F(e10)} · 60 {Num.F(e60)} (x{e60 / e10:0.0}, 표 식 x{wantR:0.0})");
                     S.best = 30;
                     // 미션 · 출석 보상이 진행에 맞춰 커짐
                     double rg = Meta.RewardValue("gold", 1500), rs = Meta.RewardValue("shards", 10);

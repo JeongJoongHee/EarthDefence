@@ -364,6 +364,19 @@ REV12_7_CONFIG = [
     ('Survival_Dia', 15, R12G + '30 → 15 (엘리트 군단 승리 다이아)'),
 ]
 CONFIG += REV12_7_CONFIG
+# 12-04 12차 밸런스 8차 (요청 사항/12차_밸런스_8차_적용명세.md 2절): 30일 47.5 → ~40 — 경제 8키 (나머지 7차 11키 그대로)
+R12H = '12차 밸런스 8차: '
+REV12_8_CONFIG = [
+    ('Base_Cost_Growth', 1.17, R12H + '1.15 → 1.17 (중후반 기지 레벨 미세 완화)'),
+    ('Win_Gold_Growth', 1.01, R12H + '1.025 → 1.01 (14~30일차 복리 골드 완화, 1일차 유지)'),
+    ('Kill_Gold', 0.22, R12H + '0.25 → 0.22 (처치 골드 소폭 조정)'),
+    ('Patrol_Gold_Growth', 1.01, R12H + '1.025 → 1.01 (Win_Gold_Growth 와 통일)'),
+    ('Gear_Up_Gold', 1500, R12H + '650 → 1500 (전설 장비 Lv 21 급증 억제 → Lv 12~15 안착)'),
+    ('Gear_Up_Gold_Growth', 1.25, R12H + '1.19 → 1.25 (기지 대비 후반 장비 비용 균형화)'),
+    ('Win_Shards', 2, R12H + '3 → 2 (30일 터렛 평균 Lv 17.2 → ~14~15)'),
+    ('Win_Shards_Per_Stage', 0.15, R12H + '0.25 → 0.15 (스테이지당 조각 미세 조정)'),
+]
+CONFIG += REV12_8_CONFIG
 CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,
