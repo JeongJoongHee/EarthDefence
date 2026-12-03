@@ -33,9 +33,15 @@ namespace EarthDef.EditorTools
                 var noads = Tables.Products.Find(p => p.id == "p_noads");
                 Check(bad.Count == 0 && noads != null && noads.desc.Contains("배속"), $"새 글자 모두 글꼴에 있음 · 광고 제거 설명 \"{noads?.desc}\"" + (bad.Count > 0 ? " 없는 글자 " + new string(new List<char>(bad).ToArray()) : ""));
                 int pro = 0, epi = 0; foreach (var r in Tables.StoryOf("prologue")) if (!string.IsNullOrEmpty(r.cut)) pro++;
-                var ep = Tables.StoryOf("ending"); if (ep != null) foreach (var r in ep) if (!string.IsNullOrEmpty(r.cut)) epi++;
+                var ep = Tables.StoryOf("epilogue"); if (ep != null) foreach (var r in ep) if (!string.IsNullOrEmpty(r.cut)) epi++;
                 var cuts = new HashSet<string>(); foreach (var r in Tables.StoryOf("prologue")) if (!string.IsNullOrEmpty(r.cut)) cuts.Add(r.cut);
                 Check(pro == Tables.StoryOf("prologue").Count && cuts.Count == 8, $"스토리 Cut 칸: 처음 {pro}줄 (컷 {cuts.Count}장) · 엔딩 {epi}줄");
+                {   // 12-03 Antigravity 남은 5컷 (pro_07 · pro_08 · epi_01 · epi_03 · epi_04) → 12컷 모두 그림
+                    var all = new HashSet<string>(cuts); if (ep != null) foreach (var r in ep) if (!string.IsNullOrEmpty(r.cut)) all.Add(r.cut);
+                    var miss = new List<string>(); int okSize = 0;
+                    foreach (var c in all) { var sp = Art.StoryCut(c); if (sp == null) miss.Add(c); else if ((int)sp.rect.width == 920 && (int)sp.rect.height == 820) okSize++; }
+                    Check(all.Count == 12 && miss.Count == 0 && okSize == 12, $"스토리 컷 그림 {all.Count - miss.Count} / {all.Count}장 (920x820 {okSize}장)" + (miss.Count > 0 ? " 없음: " + string.Join(" ", miss) : ""));
+                }
                 int[] gn = new int[6]; foreach (var r in Tables.Costumes) if (r.enabled) gn[Mathf.Clamp(r.grade, 0, 5)]++;
                 int[] mn = new int[6]; foreach (var r in Tables.Mounts) if (r.enabled) mn[Mathf.Clamp(r.grade, 0, 5)]++;
                 bool skills = true; foreach (var r in Tables.Costumes) if (!r.HasSkill || r.skillDur <= 0 || r.skillCd <= 0) skills = false;
@@ -175,9 +181,31 @@ namespace EarthDef.EditorTools
                 var v = StoryView.Cur; string first = v ? v.CurText : "";
                 Check(v != null && first == Tables.StoryOf("prologue")[0].text.Replace("\\n", "\n"), "스테이지 1 다시 보기 = 처음 시작 스토리부터");
                 yield return Wait(2.5f); Capture("v11_05_story_replay");
-                for (int i = 0; i < 80 && StoryView.Cur != null; i++) { StoryView.Cur.Next(); yield return null; }
+                var shownPro = new HashSet<string>();
+                if (StoryView.Cur && !string.IsNullOrEmpty(StoryView.Cur.ShownCut)) shownPro.Add(StoryView.Cur.ShownCut);
+                for (int i = 0; i < 80 && StoryView.Cur != null; i++)
+                {
+                    StoryView.Cur.Next(); yield return null;
+                    var sc = StoryView.Cur ? StoryView.Cur.ShownCut : "";
+                    if (!string.IsNullOrEmpty(sc) && shownPro.Add(sc) && (sc == "pro_07_dome_awaken" || sc == "pro_08_captain_ready")) { yield return Wait(1.2f); Capture("v11_05_" + sc.Substring(0, 6)); }
+                }
+                Check(shownPro.Count == 8, $"처음 시작 스토리 액자 컷 {shownPro.Count} / 8장 (새 pro_07 · pro_08 포함 {shownPro.Contains("pro_07_dome_awaken") && shownPro.Contains("pro_08_captain_ready")})");
                 yield return Wait(0.3f);
                 Check(StoryView.Cur == null && Game.Lobby != null && Battle.I == null, "다시 보기가 끝나면 로비 그대로 (전투 안 함)");
+                {   // 12-03 엔딩 4컷 (epi_01 · epi_03 · epi_04 새로)
+                    StoryView.Play("epilogue", 0, null); yield return Wait(0.3f);
+                    var shownEpi = new HashSet<string>();
+                    var c0 = StoryView.Cur ? StoryView.Cur.ShownCut : "";
+                    if (!string.IsNullOrEmpty(c0) && shownEpi.Add(c0)) { yield return Wait(1.2f); Capture("v11_14_" + c0.Substring(0, 6)); }
+                    for (int i = 0; i < 80 && StoryView.Cur != null; i++)
+                    {
+                        StoryView.Cur.Next(); yield return null;
+                        var sc = StoryView.Cur ? StoryView.Cur.ShownCut : "";
+                        if (!string.IsNullOrEmpty(sc) && shownEpi.Add(sc)) { yield return Wait(1.2f); Capture("v11_14_" + sc.Substring(0, 6)); }
+                    }
+                    yield return Wait(0.3f);
+                    Check(shownEpi.Count == 4 && StoryView.Cur == null, $"엔딩 스토리 액자 컷 {shownEpi.Count} / 4장 ({string.Join(" ", shownEpi)})");
+                }
                 StoryView.Off = off;
                 S.stage = 8; S.elite = true; Game.Lobby.Refresh(); yield return Wait(0.3f); Capture("v11_06_stage_elite");
                 S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.3f); Capture("v11_06b_stage_normal");
