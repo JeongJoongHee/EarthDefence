@@ -21,7 +21,7 @@ namespace EarthDef.EditorTools
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:9 Shotgun_Range_Mul:0.45 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
             "Exp_Base:16 Exp_Growth:1.15 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:3.5 Gim_Regen_Big:2 Gim_Regen_Burn:55 " +
             "Gim_Shield_Gap:8 Gim_Shield_Pct:28 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.3 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.5 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
-            "Guardian_Max_Aff:0 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:230 Gim_Titan_Boss_HP:3.3 Gim_Blink_Gap:5 Gim_Dodge:0.6 Gim_Hyper_Speed:1.65 Gim_Hyper_Amp:65 Gim_Rush_Break_Amp:75 Gim_Titan_Beam_Amp:200 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
+            "Guardian_Max_Aff:0 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:230 Gim_Titan_Boss_HP:3.3 Gim_Blink_Gap:5 Gim_Dodge:0.6 Gim_Hyper_Speed:1.65 Gim_Hyper_Amp:65 Gim_Rush_Break_Amp:120 Gim_Titan_Beam_Amp:200 Drone_Slime_R:1.35 Missile_Focus_Mul:1.8 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 r_dmg:dmg=65 r_dmg2:dmg=110 r_up:dmg=55,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
             "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
@@ -92,10 +92,10 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.21 : kv.Key == 5 ? 1.08 : kv.Key == 10 ? 1.12 : kv.Key == 20 ? 1.04 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
+                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.27 : kv.Key == 5 ? 1.08 : kv.Key == 10 ? 1.12 : kv.Key == 20 ? 1.04 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
                     if (System.Math.Abs(hp / (kv.Value * Tables.C("Mon_HP_Base") / 210 * ten) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-03 5차 마감 1 x1.21, 5 x1.08, 10 x1.12, 20 x1.04 (8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-03 6차 마감 1 x1.27, 5 x1.08, 10 x1.12, 20 x1.04 (8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------
@@ -259,7 +259,7 @@ namespace EarthDef.EditorTools
                 double Rt(string gim, string tid, Enemy x) { var q = Inst(tid); B.SetGimmicks(); double a = Mn(q, x); B.SetGimmicks(gim); double b = Mn(q, x); B.SetGimmicks(); return b / a; }
                 var pe = RwSpawn("pebble", new Vector2(0, 4)); pe.hp = pe.maxHp = 1e9;
                 double ka = 1 + Tables.C("Gim_Rush_Break_Amp") / 100, rRail = Rt("meteor_rush", "rail", pe), rCan = Rt("meteor_rush", "cannon", pe), rGu = Rt("meteor_rush", "guardian", pe), rLa = Rt("meteor_rush", "laser", pe);
-                Check(ka > 1 && System.Math.Abs(rRail - ka) < 0.01 && System.Math.Abs(rCan - ka) < 0.01 && System.Math.Abs(rGu - ka) < 0.01 && System.Math.Abs(rLa - 1) < 0.01, $"유성 폭격: 관통포 x{rRail:0.00} · 쾅쾅 대포 x{rCan:0.00} · 대장 카피 x{rGu:0.00} (표 x{ka:0.00}) · 레이저 x{rLa:0.00}");
+                Check(ka > 1 && System.Math.Abs(rRail - ka) < 0.01 && System.Math.Abs(rCan - ka) < 0.01 && System.Math.Abs(rGu - 1) < 0.01 && System.Math.Abs(rLa - 1) < 0.01, $"유성 폭격: 관통포 x{rRail:0.00} · 쾅쾅 대포 x{rCan:0.00} · (표 x{ka:0.00}) · 대장 카피 x{rGu:0.00} · 레이저 x{rLa:0.00}");
                 var qn = RwSpawn("queen", new Vector2(0, 6)); qn.hp = qn.maxHp = 1e12; var mo = RwSpawn("moth", new Vector2(2, 4)); mo.hp = mo.maxHp = 1e9;
                 double kt = 1 + Tables.C("Gim_Titan_Beam_Amp") / 100, fQ = Rt("titan_boss", "focus", qn), lQ = Rt("titan_boss", "laser", qn), fM = Rt("titan_boss", "focus", mo), rQ = Rt("titan_boss", "rail", qn);
                 Check(kt > 1 && System.Math.Abs(fQ - kt) < 0.01 && System.Math.Abs(lQ - kt) < 0.01 && System.Math.Abs(fM - 1) < 0.01 && System.Math.Abs(rQ - 1) < 0.01, $"거대 괴수: 보스에 집중 빔 x{fQ:0.00} · 레이저 x{lQ:0.00} (표 x{kt:0.00}) · 일반 적 x{fM:0.00} · 관통포 → 보스 x{rQ:0.00}");
