@@ -22,6 +22,10 @@ CHANGES = {   # 차수마다: (표, 칸, 값) · 노란 줄 스테이지 · 표 
       ('Stage 체력 배율 (STAGE_X)', '1 · 20', '0.80 → 0.86 · 0.95 → 0.96 (계단 1.08 상쇄)'), ('String', 'gimd_meteor_rush', '충돌 피해 6배 → 5배 (rev11_tables.py GIM · rework1130_tables.py 같이)'),
       ('시험', 'PlayTestRework', 'RwConfig Gim_Rush_Crash 1.25 · Chapter_Step_HP 1.08 · 기준 BaseHP 1 x0.86 · 20 x0.96')],
      (1, 6, 11, 16, 20), 'REV12D_CONFIG · STAGE_X · gimd_meteor_rush'),
+ 5: ([('Config', 'Gim_Rush_Break_Amp', '120 → 155 (유성 폭격에서 관통포 · 쾅쾅 대포 운석 파쇄 피해 +%, 다른 터렛 0)'),
+      ('Stage 체력 배율 (STAGE_X)', '1', '0.86 → 0.80'),
+      ('시험', 'PlayTestRework', 'RwConfig Gim_Rush_Break_Amp 155 · 기준 BaseHP 1 x0.80')],
+     (1, 6, 11, 16), 'REV12E_CONFIG · STAGE_X'),
 }
 CH, HL, TOOLNOTE = CHANGES[N]
 V = ('aff6', PREV, NEW)
@@ -70,6 +74,10 @@ for sd in ('3000', '7000'):   # 참고 씨앗 (판정은 명세대로 1000 · 50
 P = {k: prog(k) for k in PK}
 def pday(k, d): return P[k][d]['best'] if P[k] and d in P[k] else None
 def prog_ok():
+    if N >= 5:   # 5차 명세 4절 ⑥: 두 씨앗 평균 1일 11~15 · 7일 35~43 · 30일 75~83 + 두 씨앗 모두 30일 75~83
+        ks = (NEW + 'p_1000', NEW + 'p_5000'); v = {d: [pday(k, d) for k in ks] for d in (1, 7, 30)}
+        if None in sum(v.values(), []): return False
+        return 11 <= avg(v[1]) <= 15 and 35 <= avg(v[7]) <= 43 and 75 <= avg(v[30]) <= 83 and all(75 <= x <= 83 for x in v[30])
     for k in (NEW + 'p_1000', NEW + 'p_5000'):
         a, b, c = pday(k, 1), pday(k, 7), pday(k, 30)
         if None in (a, b, c) or not (11 <= a <= 15 and 35 <= b <= 43 and 75 <= c <= 83): return False
@@ -95,8 +103,8 @@ CK = [
  ('④ 1~100 표본 (기지 안 죽음) 20레벨', f'{G20[PREV][0]}/{G20[PREV][1]} → <b>{G20[NEW][0]}/{G20[NEW][1]}</b>판 · 평균 {G20[NEW][2]:.0f}초', G20[NEW][0] == G20[NEW][1]),
  ('⑤ 터렛 k50 3.0배 이내', f'A {KR[PREV]["A"]:.2f} → <b>{KR[NEW]["A"]:.2f}</b> · B {KR[PREV]["B"]:.2f} → <b>{KR[NEW]["B"]:.2f}</b>배', max(KR[NEW].values()) <= 3),
  ('⑤ 돌파 A/B 2.0배 이내', f'{ab}/12' + (' (넘음: ' + ' · '.join(f'{NAME[t]} {v:.2f}' for t, v in AB[NEW].items() if v > 2) + ')' if ab < 12 else ''), ab == 12),
- ('⑥ 30일 진행 (씨앗 1000 · 5000 둘 다): 1일 11~15 · 7일 35~43 · 30일 75~83',
-  ' / '.join(f'씨앗 {k[-4:]} {pday(k, 1)} · {pday(k, 7)} · <b>{pday(k, 30)}</b>' for k in (NEW + 'p_1000', NEW + 'p_5000')) + f' ({P1} 씨앗 1000 {pday(PREV + "p_1000", 1)} · {pday(PREV + "p_1000", 7)} · {pday(PREV + "p_1000", 30)} · 6차 근사 {pday("aff6bp_1000", 1)} · {pday("aff6bp_1000", 7)} · {pday("aff6bp_1000", 30)})',
+ ('⑥ 30일 진행 (씨앗 1000 · 5000 ' + ('평균): 1일 11~15 · 7일 35~43 · 30일 75~83 + 두 씨앗 모두 30일 75~83' if N >= 5 else '둘 다): 1일 11~15 · 7일 35~43 · 30일 75~83'),
+  ' / '.join(f'씨앗 {k[-4:]} {pday(k, 1)} · {pday(k, 7)} · <b>{pday(k, 30)}</b>' for k in (NEW + 'p_1000', NEW + 'p_5000')) + (' · <b>평균 ' + ' · '.join(f'{avg([pday(NEW + "p_1000", d) or 0, pday(NEW + "p_5000", d) or 0]):.1f}' for d in (1, 7, 30)) + '</b>' if N >= 5 else '') + f' ({P1} 씨앗 1000 {pday(PREV + "p_1000", 1)} · {pday(PREV + "p_1000", 7)} · {pday(PREV + "p_1000", 30)} · 6차 근사 {pday("aff6bp_1000", 1)} · {pday("aff6bp_1000", 7)} · {pday("aff6bp_1000", 30)})',
   prog_ok()),
  ('⑦ 자동 시험 20종 · 안드로이드 컴파일', E(TESTS.split(':')[0]), '오류 0' in TESTS and '성공' in TESTS)]
 for a, b, c in CK: print('-' if c is None else 'O' if c else 'X', a, '|', re.sub('<[^>]+>', '', b))
