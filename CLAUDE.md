@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-03 오전 2 — 상성 개편 3차 마감 반영 · 6/7, 4차 요청서 넘김)
+- 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_3차_적용명세.md` 값 그대로 (Config 5: Gim_Rush_Break_Amp 65 · Gim_Titan_Boss_HP 3.15 · Gim_Titan_Beam_Amp 125 · Gim_Dodge 0.6 · Gim_Split_Chance 0.3 + STAGE_X 7곳 1 1.15 · 5 1.08 · 7 0.82 · 8 0.88 · 11 1.32 · 15 1.10 · 18 1.06 + PlayTestRework 상수 · 게임 코드 0줄). 커밋 0cce74f. 표 = `tools/rework1130_tables.py` AFF3_CONFIG · STAGE_X → `tools/rev11_tables.py`.
+- 보고 = **`밸런스_상성개편_3차_결과.html`** (키 earthdef-aff3-r-1203, 결정 a3-next · 확인 a3-feel) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_4차_Gemini_요청서.md`** (`tools/report_aff3.py "<시험>"` + Logs/Bal/aff3_note.html). 측정 = rework_aff3* · feature_aff3 · turret_aff3 (스크래치 run_measure3.sh).
+- 결과 6/7: 스테이지 1 카운터 12 · 섞어 13 · 아무거나 3 · 안 고름 4 (풀림) · 안 고름 6판 이하 19/19 · 섞어 11/11 · 20레벨 201초 · k50 2.33 · A/B 12/12 · 시험 799줄 · 안드로이드 컴파일 성공. **남은 것 = 스테이지 7 섞어 10 - 안 고름 6 격차 22%p (기준 25%p)**, 진 판은 모두 보스. 기준표 밖 = 5 카운터 6/18 그대로 · 8 안 고름 6 (상한과 같음). 값은 안 바꿈.
+- **AAB 굽지 말 것** (마감 전). 명세 감시는 세션이 끝나면 꺼짐.
+- **재개 첫 순서**: ① `요청 사항/밸런스_상성개편_경험치완화_4차_적용명세.md` (마지막 줄 `<!-- 작성 완료 -->`) 가 있으면 같은 방식 (report_aff3.py → aff4 판은 aff3→aff4 · aff2→aff3 로 바꿔 만듦) ② 없으면 `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_상성개편_3차_결과.html` 의 a3-next.
+
 ## ▶ 재개 메모 [Claude] (2026-12-03 오전 — 상성 개편 2차 보정 반영 · 5/7, 3차 요청서 넘김)
 - 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_2차_적용명세.md` 값 그대로 (Turret missile 530/595 · cannon 395/350 + Config 13: 새 Gim_Rush_Break_Amp 35 · Gim_Titan_Beam_Amp 65 · Titan_Boss_HP 2.65 · Regen 3.5/2/55 · Hyper 1.65/65 · Shield 8/28 · Split 0.35/230 · Dodge 0.72 + STAGE_X 18곳 + `Battle.GimAmp(터렛, 적)` · Combat.cs 가 부름 + PlayTestRework 값 · 새 검사 2줄). 커밋 499d59c. 표 = `tools/rework1130_tables.py` AFF2_CONFIG · STAGE_X → `tools/rev11_tables.py` 순서.
 - 보고 = **`밸런스_상성개편_2차_결과.html`** (키 earthdef-aff2-r-1203, 결정 a2-next · 확인 a2-feel) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_3차_Gemini_요청서.md`** (둘 다 `tools/report_aff2.py "<시험>"` + 해석 글 Logs/Bal/aff2_note.html). 측정 자료 = Logs/Bal/rework_aff2* · feature_aff2 · turret_aff2 (측정 묶음 = 스크래치 run_measure2.sh = exp_measure 4번 + bal_turret feature/turret).
