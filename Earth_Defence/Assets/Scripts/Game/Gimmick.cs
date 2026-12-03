@@ -55,6 +55,17 @@ namespace EarthDef
             if (SplitSlowed(e)) k *= 1 + Tables.C("Gim_Split_Slow_Amp", 65) / 100.0;
             return k;
         }
+        /// <summary>기믹 카운터 보너스(터렛 포함, 12-03 상성개편 2차): 유성 폭격 = 관통포/대포 파쇄 · 거대 괴수 = 엘리트·보스 대상 광선 집중</summary>
+        public double GimAmp(TurretInst t, Enemy e)
+        {
+            double k = GimAmp(e);
+            if (!gimOn || t == null) return k;
+            if (Gim("meteor_rush") && (t.row.kind is "rail" or "cannon") && Tables.C("Gim_Rush_Break_Amp", 0) > 0)
+                k *= 1 + Tables.C("Gim_Rush_Break_Amp", 0) / 100.0;
+            if (Gim("titan_boss") && (e.row.IsElite || e.row.IsBoss) && (t.row.kind is "focus" or "laser") && Tables.C("Gim_Titan_Beam_Amp", 0) > 0)
+                k *= 1 + Tables.C("Gim_Titan_Beam_Amp", 0) / 100.0;
+            return k;
+        }
         /// <summary>분열 증식: 둔화 Gim_Split_Slow(6차 보정 30%) 이상 = 받는 피해 + · 추가 분열 억제 (Gim_Split_Slow_Amp 0 = 끔)</summary>
         bool SplitSlowed(Enemy e) => e.slow >= Tables.Cf("Gim_Split_Slow", 0.3f) - 0.001f && Gim("split_flood") && Tables.C("Gim_Split_Slow_Amp", 65) > 0;
 

@@ -56,7 +56,7 @@ namespace EarthDef
             double critMul = crit ? Tables.C("Crit_Dmg", 1.25) + (Battle.I?.lo?.critDmg ?? 0) / 100.0 + t.S("crit_dmg") / 100.0 + (bb != null && bb.Buffing ? bb.buffCritDmg : 0) + (bb != null ? bb.TeamCritDmg : 0) : 1;   // 12-02 11차 코스튬 액티브 team_crit   // 11-22 치명 사격 · 치명 파열 · 극대화 증폭
             // 밸런스 2차: 스테이지 약점(Stage 표 Weak) — 이 스테이지 적은 모두(보스 포함) 그 속성에 약함. 적 자기 약점과 같은 값(Weak_Mul), 겹치진 않음
             // 11-30 상성 3단계: 약점 2.2 · 저항(적 · 스테이지) 0.35 · 스테이지 약점이 있으면 나머지 0.65 (Battle.Affinity)
-            double weak = Battle.Affinity(t, e) * (bb != null ? bb.GimAmp(e) : 1);
+            double weak = Battle.Affinity(t, e) * (bb != null ? bb.GimAmp(t, e) : 1);      // 12-03 상성개편 2차: 터렛까지 봄
             float y = e.VY;   // 11-18 사령탑: 기지 근처 · 먼 적 = 방어선까지 남은 거리로 (예전 세로 높이와 같은 기준)
             double pos = y < Tables.Cf("Pos_Near_Y") ? Tables.C("Pos_Near", 1.1) : y > Tables.Cf("Pos_Far_Y") ? Tables.C("Pos_Far", 0.9) : 1;
             double d = Atk * ratePct / 100.0 * t.MetaMul * (1 + ordinary) * (1 + late) * critMul * weak * pos * t.Penalty * (1 + e.vuln) * (1 + e.shred) * (1 - e.Armor * (1 - t.ArmorPen));   // 11-29 방어력 감소 · 장갑 분쇄

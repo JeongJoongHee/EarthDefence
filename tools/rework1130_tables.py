@@ -21,9 +21,9 @@ TURRET = [
     dict(Id='laser', Rate=58, Cooldown=5.5, Radius=0.35),
     dict(Id='drone', Rate=21, Cooldown=8.5, Duration=7),
     dict(Id='hive', Rate=80, Cooldown=11, Speed=7.5),
-    dict(Id='missile', Rate=485, Rate2=545, Cooldown=2.2, Radius=1.55, Speed=13),
+    dict(Id='missile', Rate=530, Rate2=595, Cooldown=2.2, Radius=1.55, Speed=13),      # 12-03 상성개편 2차: 485/545 → 530/595
     dict(Id='bolt', Rate=185, Cooldown=4.0, Radius=0.68),
-    dict(Id='cannon', Rate=360, Rate2=320, Cooldown=2.8, Range=9.5, Radius=1.45, Speed=16, Knock=1.1),
+    dict(Id='cannon', Rate=395, Rate2=350, Cooldown=2.8, Range=9.5, Radius=1.45, Speed=16, Knock=1.1),      # 12-03 상성개편 2차: 360/320 → 395/350
     dict(Id='focus', Rate=36),
     dict(Id='vortex', Rate=82, Cooldown=5.3, Duration=2.8, Range=8.5, Radius=1.25),
     dict(Id='wheel', Rate=38, Cooldown=9.5, Hits=45, Duration=11, Speed=4.8, Info='벽과 방어막에 튕기며 굴러다니는 불바퀴를 굴려요. 적을 45번 맞히면 사라져요.'),
@@ -114,7 +114,8 @@ R11 = '12-01 11차 직접 조정: '
 REXP2 = '12-02 경험치20 밸런스 보정: '
 RM = '12-01 사용자 요청(운석 느리게 · 갈수록 쏟아짐): '
 # 12-01 11차 직접 조정: 스테이지 체력 x (기준 곡선에 곱함, 4 · 9 는 10차의 x0.9 포함) — 명세 3.2 기준점은 1 · 5 · 10 이 이 배율만큼 낮음 (4 · 9 는 10차 x0.9 를 다시 정한 값)
-STAGE_X = {1: 1.23, 2: .88, 3: .9, 4: .91, 5: .78, 6: .78, 7: .66, 8: .76, 9: .666, 10: .92, 11: .95, 13: .8, 15: .85, 16: 1.05, 17: .75, 19: .9}
+# 12-03 상성개편 2차 (요청 사항/밸런스_상성개편_경험치완화_2차_적용명세.md 2-3) — 예전: {1: 1.23, 2: .88, 3: .9, 4: .91, 5: .78, 6: .78, 7: .66, 8: .76, 9: .666, 10: .92, 11: .95, 13: .8, 15: .85, 16: 1.05, 17: .75, 19: .9}
+STAGE_X = {1: 1.23, 2: 1.16, 3: 1.05, 4: 1.14, 5: 1.15, 6: 1.04, 7: 0.74, 8: 0.90, 9: 0.92, 10: 1.12, 11: 1.24, 12: 1.20, 13: 1.02, 15: 1.15, 16: 1.54, 17: 0.82, 18: 1.12, 19: 0.96, 20: 1.04}
 CONFIG = [
     ('Early_Stage_N', 0, R + '10 → 0 (초저난이도 구간 폐지)'),
     ('Early_HP_Mul', 1, R + '0.03 → 1'),
@@ -237,6 +238,24 @@ AFF15_CONFIG = [
 ]
 RESIST_OFF = True      # 12-03: Stage · Enemy 표 Resist 칸을 모두 비움 (False = 예전 저항 값)
 CONFIG += AFF15_CONFIG
+# 12-03 상성개편 2차 보정 (요청 사항/밸런스_상성개편_경험치완화_2차_적용명세.md 2-2)
+RAFF2 = '12-03 상성개편 2차 보정: '
+AFF2_CONFIG = [
+    ('Gim_Rush_Break_Amp', 35, RAFF2 + '유성 폭격: 관통포 · 쾅쾅 대포 운석 파쇄 피해 +% (0 = 끔)'),
+    ('Gim_Titan_Beam_Amp', 65, RAFF2 + '거대 괴수: 엘리트 · 보스가 집중 빔 · 레이저에 받는 피해 +% (0 = 끔)'),
+    ('Gim_Titan_Boss_HP', 2.65, RAFF2 + '2 → 2.65 · 거대 괴수: 보스 체력 x'),
+    ('Gim_Regen', 3.5, RAFF2 + '2 → 3.5 · 재생 군체: 일반 적 1초 회복 (최대 체력 %)'),
+    ('Gim_Regen_Big', 2, RAFF2 + '1 → 2 · 재생 군체: 엘리트 · 보스 1초 회복 (최대 체력 %)'),
+    ('Gim_Regen_Burn', 55, RAFF2 + '35 → 55 · 재생 군체: 화상 중인 적이 받는 피해 +%'),
+    ('Gim_Hyper_Speed', 1.65, RAFF2 + '1.55 → 1.65 · 초고속 쇄도: 적 속도 x'),
+    ('Gim_Hyper_Amp', 65, RAFF2 + '35 → 65 · 초고속 쇄도: 과부하 때 받는 피해 +%'),
+    ('Gim_Shield_Gap', 8, RAFF2 + '9 → 8 · 에너지 방벽: 보호막 생성 간격(초)'),
+    ('Gim_Shield_Pct', 28, RAFF2 + '16 → 28 · 에너지 방벽: 보호막 = 최대 체력 %'),
+    ('Gim_Split_Chance', 0.35, RAFF2 + '0.25 → 0.35 · 분열 증식: 일반 적 처치 시 꼬마 젤리 확률'),
+    ('Gim_Split_Slow_Amp', 230, RAFF2 + '180 → 230 · 분열 증식: 둔화 적 받는 피해 +%'),
+    ('Gim_Dodge', 0.72, RAFF2 + '0.6 → 0.72 · 광학 점멸: 직선 탄 회피 확률'),
+]
+CONFIG += AFF2_CONFIG
 CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,
