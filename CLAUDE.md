@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-03 낮 2 — 상성 개편 5차 반영 · 후퇴 5/7, 되돌릴지 사용자 결정)
+- 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_5차_적용명세.md` 값 그대로 (Gimmick.cs 1줄 = 유성 폭격 파쇄 보너스에 대장 카피 gun 포함 · Gim_Rush_Break_Amp 75 · STAGE_X 1 1.21 · 16 1.58 + PlayTestRework). 커밋 fa387cc (**4차 = 3c0a859, 공식 7/7 — 돌아갈 자리**).
+- 보고 = **`밸런스_상성개편_5차_결과.html`** (키 earthdef-aff5-r-1203, 결정 a5-next · 확인 a5-feel) · Gemini 전달 = `요청 사항/밸런스_상성개편_경험치완화_6차_Gemini_요청서.md` (`tools/report_aff5.py "<시험>"` + Logs/Bal/aff5_note.html).
+- 결과 **5/7 (4차 7/7 에서 후퇴)**: 대장 카피는 모든 고르기에 늘 있어서 +75% 가 아무거나 · 안 고름까지 올림 → 스테이지 1 카운터 18 · 섞어 17 (상한 16) · 아무거나 8 (기준 4) · 스테이지 6 안 고름 7. 새 씨앗 54판 섞어 93% · 아무거나 50% · 안 고름 39%. 나머지 16곳은 4차와 같음. 시험 799줄 · 안드로이드 컴파일 성공.
+- 추천(a5-next ①) = 5차 커밋 되돌려 4차로. **AAB 굽지 말 것.**
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_상성개편_5차_결과.html` 의 a5-next (① 4차로 되돌림 = `git revert fa387cc` 뒤 표 변환 · 시험 ② 6차 대기 ③ 4차로 되돌린 뒤 6차) ② `요청 사항/밸런스_상성개편_경험치완화_6차_적용명세.md` 가 오면 a5-next 답에 맞춰 반영 (report_aff5.py → aff6 판).
+
 ## ▶ 재개 메모 [Claude] (2026-12-03 낮 — 상성 개편 4차 반영 · 공식 7/7, 스테이지 1 새 씨앗 미달 → 5차 요청서)
 - 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_4차_적용명세.md` 값 그대로 (Config 2: Gim_Titan_Beam_Amp 200 · Gim_Titan_Boss_HP 3.3 + PlayTestRework RwConfig · 게임 코드 0줄). 표 = `tools/rework1130_tables.py` AFF4_CONFIG → `tools/rev11_tables.py`.
 - 보고 = **`밸런스_상성개편_4차_결과.html`** (키 earthdef-aff4-r-1203, 결정 a4-next · 확인 a4-feel) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_5차_Gemini_요청서.md`** (`tools/report_aff4.py "<시험>"` + Logs/Bal/aff4_note.html · 새 씨앗 표 포함). 측정 = rework_aff4* · aff4_s1_11000/13000/15000 (스테이지 1 새 씨앗) · feature_aff4 · turret_aff4 (스크래치 run_measure4.sh).
