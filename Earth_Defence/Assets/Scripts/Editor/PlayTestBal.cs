@@ -315,8 +315,8 @@ namespace EarthDef.EditorTools
                     if (farm)
                     {
                         // 엘리트 난이도 도전: 엘리트 n = 보통 n + off 의 적 → 보통을 그만큼 앞서 깼으면 도전 (지면 힘이 오를 때까지 하루 한 번)
-                        int en = S.eliteBest + 1;
-                        bool eliteOk = a.elite && en <= S.best && en <= top && en + off <= S.best + a.eliteAhead && Meta.EliteOpen(en);   // 12차 #5: 보통 별 3개 스테이지만
+                        int en = Meta.NextEliteStage(S.eliteBest, 1);   // 12차 밸런스 2차 4.3: 별 3개인 다음 스테이지 (예전 eliteBest + 1 은 별이 모자라면 멈춤)
+                        bool eliteOk = a.elite && en > 0 && en <= S.best && en <= top && en + off <= S.best + a.eliteAhead && Meta.EliteOpen(en);   // 12차 #5: 보통 별 3개 스테이지만
                         bool eliteWait = elitePowerAtLoss > 0 && pw < elitePowerAtLoss * (1 + a.retryGain) && elitePushedToday;
                         if (eliteOk && !eliteWait)
                         {
