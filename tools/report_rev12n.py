@@ -18,6 +18,10 @@ CHANGES = {   # 차수마다: (표, 칸, 값) · 노란 줄 스테이지 · 표 
       ('Stage 체력 배율 (STAGE_X)', '1 · 2 · 12 · 19 · 20', '0.90 → 0.80 · 1.04 → 1.10 · 1.32 → 1.38 · 1.08 → 1.16 · 1.04 → 0.95 (계단 1.09 상쇄)'),
       ('시험', 'PlayTestRework', 'RwConfig Gim_Split_Chance 0.25 · Chapter_Step_HP 1.09 · 기준 BaseHP 1 x0.80 · 20 x0.95')],
      (1, 2, 12, 19, 20), 'REV12C_CONFIG · STAGE_X'),
+ 4: ([('Config', 'Gim_Rush_Crash', '1.5 → 1.25 (유성 폭격 충돌 피해 6배 → 5배, 폭탄 운석 7.8 → 6.5배 · 유성 폭격 스테이지 1 · 6 · 11 · 16 … 모두)'), ('Config', 'Chapter_Step_HP', '1.09 → 1.08'),
+      ('Stage 체력 배율 (STAGE_X)', '1 · 20', '0.80 → 0.86 · 0.95 → 0.96 (계단 1.08 상쇄)'), ('String', 'gimd_meteor_rush', '충돌 피해 6배 → 5배 (rev11_tables.py GIM · rework1130_tables.py 같이)'),
+      ('시험', 'PlayTestRework', 'RwConfig Gim_Rush_Crash 1.25 · Chapter_Step_HP 1.08 · 기준 BaseHP 1 x0.86 · 20 x0.96')],
+     (1, 6, 11, 16, 20), 'REV12D_CONFIG · STAGE_X · gimd_meteor_rush'),
 }
 CH, HL, TOOLNOTE = CHANGES[N]
 V = ('aff6', PREV, NEW)
@@ -61,6 +65,8 @@ def prog(label):
     return {day: m[day] for day in (1, 2, 3, 5, 7, 10, 14, 20, 30) if day in m}
 PK = ('aff6bp_1000', PREV + 'p_1000', NEW + 'p_1000', NEW + 'p_5000')
 PN = {'aff6bp_1000': '6차 근사 (씨앗 1000)', PREV + 'p_1000': f'12차 {P1} (씨앗 1000)', NEW + 'p_1000': f'12차 {P2} (씨앗 1000)', NEW + 'p_5000': f'12차 {P2} (씨앗 5000)'}
+for sd in ('3000', '7000'):   # 참고 씨앗 (판정은 명세대로 1000 · 5000 만)
+    if os.path.exists(BAL + 'bal_' + NEW + 'p_' + sd + '.json'): PK += (NEW + 'p_' + sd,); PN[NEW + 'p_' + sd] = f'12차 {P2} (씨앗 {sd}, 참고)'
 P = {k: prog(k) for k in PK}
 def pday(k, d): return P[k][d]['best'] if P[k] and d in P[k] else None
 def prog_ok():
@@ -71,6 +77,7 @@ def prog_ok():
 
 S1 = {p: n2[(1, p)] for p, _ in PO}
 reg = (2, 9, 12, 19); odd = (11, 18)
+RUSH = (1, 6, 11, 16)   # 유성 폭격 스테이지 (4차 충돌 배율이 모두 걸림)
 CK = [
  ('① 스테이지 1 무강화 섞어 9~13/18 (50~75%) · 이긴 판 체력 90% 미만 · 아무거나 / 안 고름 4판 이하',
   ' · '.join(f'{k} {win(o1, 1, p)} → <b>{win(n2, 1, p)}</b>' for p, k in PO) + f' · 섞어 이긴 판 체력 {S1["mixed"]["hp"]:.0%}',
@@ -82,6 +89,7 @@ CK = [
  ('③ 스테이지 4~20 무강화 섞어 평균 40~60%', f'{tot(o6, "mixed", 4, 20):.0%} (6차) · {tot(o1, "mixed", 4, 20):.0%} → <b>{tot(n2, "mixed", 4, 20):.0%}</b>', .4 <= tot(n2, 'mixed', 4, 20) <= .6),
  ('③ 재생 군체 2 · 9 · 12 · 19 (섞어 / 아무거나)', ' · '.join(f'{n} {win(o1, n, "mixed")}/{win(o1, n, "random")} → <b>{win(n2, n, "mixed")}/{win(n2, n, "random")}</b>' for n in reg), None),
  ('③ 이상 벽 11 · 18 (섞어 / 안 고름)', ' · '.join(f'{n} {win(o1, n, "mixed")}/{win(o1, n, "avoid")} → <b>{win(n2, n, "mixed")}/{win(n2, n, "avoid")}</b>' for n in odd), None),
+ ('③ 유성 폭격 1 · 6 · 11 · 16 (섞어 / 안 고름)', ' · '.join(f'{n} {win(o1, n, "mixed")}/{win(o1, n, "avoid")} → <b>{win(n2, n, "mixed")}/{win(n2, n, "avoid")}</b>' for n in RUSH), None),
  ('④ 스테이지 1~10 섞어 Lv 2 10~14초', f'{E10[PREV][2]:.1f} → <b>{E10[NEW][2]:.1f}</b>초 (Lv 5 {E10[NEW][5]:.1f} · Lv 10 {E10[NEW][10]:.1f})', 10 <= E10[NEW][2] <= 14),
  ('④ 스테이지 1~20 섞어 평균 20레벨 3:10~3:30', f'{mmss(avg(L20[PREV]))} → <b>{mmss(avg(L20[NEW]))}</b>', 190 <= avg(L20[NEW]) <= 210),
  ('④ 1~100 표본 (기지 안 죽음) 20레벨', f'{G20[PREV][0]}/{G20[PREV][1]} → <b>{G20[NEW][0]}/{G20[NEW][1]}</b>판 · 평균 {G20[NEW][2]:.0f}초', G20[NEW][0] == G20[NEW][1]),
