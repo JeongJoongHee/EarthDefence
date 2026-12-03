@@ -26,6 +26,10 @@ CHANGES = {   # 차수마다: (표, 칸, 값) · 노란 줄 스테이지 · 표 
       ('Stage 체력 배율 (STAGE_X)', '1', '0.86 → 0.80'),
       ('시험', 'PlayTestRework', 'RwConfig Gim_Rush_Break_Amp 155 · 기준 BaseHP 1 x0.80')],
      (1, 6, 11, 16), 'REV12E_CONFIG · STAGE_X'),
+ 6: ([('Config', 'Gim_Rush_Break_Amp', '155 → 135 (유성 폭격에서 관통포 · 쾅쾅 대포 운석 파쇄 피해 +%)'), ('Config', 'Chapter_Step_HP', '1.08 → 1.07'),
+      ('Stage 체력 배율 (STAGE_X)', '1 · 20', '0.80 → 0.70 · 0.96 → 0.97 (계단 1.07 상쇄)'),
+      ('시험', 'PlayTestRework', 'RwConfig Gim_Rush_Break_Amp 135 · Chapter_Step_HP 1.07 · 기준 BaseHP 1 x0.70 · 20 x0.97')],
+     (1, 6, 11, 16, 20), 'REV12F_CONFIG · STAGE_X'),
 }
 CH, HL, TOOLNOTE = CHANGES[N]
 V = ('aff6', PREV, NEW)
