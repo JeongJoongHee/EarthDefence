@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-03 오전 — 상성 개편 2차 보정 반영 · 5/7, 3차 요청서 넘김)
+- 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_2차_적용명세.md` 값 그대로 (Turret missile 530/595 · cannon 395/350 + Config 13: 새 Gim_Rush_Break_Amp 35 · Gim_Titan_Beam_Amp 65 · Titan_Boss_HP 2.65 · Regen 3.5/2/55 · Hyper 1.65/65 · Shield 8/28 · Split 0.35/230 · Dodge 0.72 + STAGE_X 18곳 + `Battle.GimAmp(터렛, 적)` · Combat.cs 가 부름 + PlayTestRework 값 · 새 검사 2줄). 커밋 499d59c. 표 = `tools/rework1130_tables.py` AFF2_CONFIG · STAGE_X → `tools/rev11_tables.py` 순서.
+- 보고 = **`밸런스_상성개편_2차_결과.html`** (키 earthdef-aff2-r-1203, 결정 a2-next · 확인 a2-feel) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_3차_Gemini_요청서.md`** (둘 다 `tools/report_aff2.py "<시험>"` + 해석 글 Logs/Bal/aff2_note.html). 측정 자료 = Logs/Bal/rework_aff2* · feature_aff2 · turret_aff2 (측정 묶음 = 스크래치 run_measure2.sh = exp_measure 4번 + bal_turret feature/turret).
+- 결과 5/7: 안 고름 6판 이하 3/19 → 18/19 (스테이지 7 만 9/18) · 섞어 11/11 · 20레벨 201초 · k50 A 2.34 · B 2.34 · A/B 12/12 · 시험 19종 799줄 오류 0 · 안드로이드 컴파일 성공. 불합격 = 스테이지 1 카운터 9 · 섞어 10/18 (72~78초 패배 4판 그대로) · 스테이지 7 안 고름 9. 기준표 밖 = 5 카운터 17 → 6 · 8 카운터 7 · 18 섞어 6 · 카운터 8. 값은 안 바꿈.
+- **AAB 굽지 말 것** (마감 전). 명세 감시는 세션이 끝나면 꺼짐.
+- **재개 첫 순서**: ① `요청 사항/밸런스_상성개편_경험치완화_3차_적용명세.md` (마지막 줄 `<!-- 작성 완료 -->`) 가 있으면 같은 방식으로 반영 → 시험 19종 → 측정 aff3 → report_aff2.py 를 aff3 판으로 ② 없으면 `PYTHONUTF8=1 python tools/todo_checks.py 밸런스_상성개편_2차_결과.html` 의 a2-next.
+
 ## ▶ 재개 메모 [Claude] (2026-12-03 아침 — 상성 개편 · 초반 선택지 완화 1차 반영 · 기준선 5/7)
 - 요청 = "Gemini 밸런스 명세가 오면 체크해서 적용 · 검증" → `요청 사항/밸런스_상성개편_경험치완화_1차_적용명세.md` 값 그대로 (Config 7: Exp_Base 16 · Exp_Growth 1.15 · Weak_Mul 1.5 · Resist_Mul 1 · Non_Weak_Mul 1 · Guardian_Min/Max_Aff 0 + Stage 100 · Enemy 19 Resist 비움 + stage_weak_hint + Lobby 저항 배지 숨김 + Gimmick 기본값 + 시험 3곳). 커밋 ac849e9. 표 = `tools/rework1130_tables.py` AFF15_CONFIG · RESIST_OFF → `tools/rev11_tables.py` 순서.
 - 보고 = **`밸런스_상성개편_1차_결과.html`** (키 earthdef-aff1-r-1203, 결정 af-next · 확인 af-feel · af-ui, 캡처 `캡쳐본 모음/상성개편_1차/`) · Gemini 전달 = **`요청 사항/밸런스_상성개편_경험치완화_2차_Gemini_요청서.md`** (둘 다 `tools/report_aff1.py "<시험>"` + 해석 글 Logs/Bal/aff1_note.html). 측정 자료 = Logs/Bal/rework_aff1* · feature_aff1 · turret_aff1.
