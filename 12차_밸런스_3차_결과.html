@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12차 밸런스 3차 반영 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  td.ok{background:#e4f2da} td.warn{background:#fff0c9} td.bad{background:#fbdcd6} tr.hl td{background:#fff7e6}
+  .tablewrap{overflow-x:auto}
+</style></head><body><main>
+</head><body><main>
+<h1>12차 밸런스 3차 — 반영 · 측정 결과</h1>
+<p class="note">2026-12-03 · <code>요청 사항/12차_밸런스_3차_적용명세.md</code> (Antigravity) 값 그대로 · 사용자 지시 "명세가 오면 검토 · 반영, 100% 문제없을 때까지" · Gemini 전달 = <code>요청 사항/12차_밸런스_4차_Gemini_요청서.md</code></p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+<div class="tip"><b>먼저 읽어 주세요</b>
+<p><b>요약</b> — 명세 값 그대로 넣었고 <b>9개 중 7개 합격</b> (2차와 같은 수). 30일 진행은 씨앗 1000 이 13 · 38 · 75 로 목표 안에 들어왔고, 씨앗 5000 은 <b>1일 10</b> (하한 11 보다 한 스테이지) 만 모자랍니다. 스테이지 1 은 섞어 7 → 8/18 로 한 판 올랐지만 하한 9 에 못 미치고, 이긴 판이 거의 안 맞고 이겨 <b>남은 체력 95%</b> 로 "90% 미만" 도 넘었습니다.</p>
+<ul>
+<li><b>스테이지 1</b>: 카운터 5 → 8 · 섞어 7 → 8 · 아무거나 0 · 안 고름 2 → 3. 섞어는 보스까지 간 판 11 → 12 · 진 시각 115~242 → 130~247초 (보스 남은 체력 58 → 68%). 이긴 판은 체력 95% (88 → 95%) — <b>이기면 거의 안 맞고, 지면 140초 뒤 운석 쇄도나 보스에서 집니다</b>. 체력 배율을 0.90 → 0.80 으로 내려도 승수는 한 판만 늘어, 스테이지 1 승패는 적 체력보다 다른 쪽(운석 충돌 피해 · 보스)에 더 걸려 있는 것으로 보입니다.</li>
+<li><b>30일 진행</b>: 씨앗 1000 = 13 · 38 · 75 (모두 목표 안, 30일은 하한과 같음) · 씨앗 5000 = <b>10</b> · 40 · 77. 씨앗 5000 의 1일 10 은 스테이지 11 (유성 폭격지대 2, 이번에 안 바뀜) 에서 그날 막힌 것 — 스테이지 1~19 는 계단과 무관하고 1 · 2 만 바뀌어 흔들림에 가깝습니다 (2차 같은 씨앗 = 12). 엘리트 최고 30일 63 · 58.</li>
+<li><b>재생 군체</b> 섞어 / 아무거나: 2 = 15/7 → 14/6 · 9 = 12/7 (배율 안 바꿈) · 12 = 14/4 → 14/3 · 19 = 15/5 → 15/4. 배율을 5~7% 올려도 섞어 승수는 거의 그대로입니다 (명세 예상 11~13).</li>
+<li><b>분열 증식</b> (분열 확률 0.3 → 0.25): 시작 50초 안에 지는 판 스테이지 5 = 4 → 4 · 15 = 4 → 3 · 엘리트 군단 스테이지 5 = 1/3 그대로 (명세 예상 2~3/3). 2~20 전체 50초 안 패 11 → 10.</li>
+<li>합격 유지: 4~20 섞어 51% · Lv 2 12.4초 · 20레벨 3:21 · 1~100 표본 69/69 · k50 2.04 / 2.22 (터렛 값은 안 바뀌었는데 흔들림 ±17% 안) · A/B 12/12 · 시험 20종 831줄 · 안드로이드 컴파일 (실제 · 테스트 광고) 성공.</li>
+<li>참고: 옛 문서 도구 <code>tools/stage_doc.py</code> 는 Chapter_Step_HP == 1 을 전제로 멈춥니다 (게임과는 상관없음 — 다시 돌릴 일이 있으면 계단을 셈에 넣게 고쳐야 함).</li>
+<li>값은 명세 그대로이고 제가 바꾸지 않았습니다. Gemini 전달 = <code>요청 사항/12차_밸런스_4차_Gemini_요청서.md</code>.</li>
+</ul>
+</div>
+<h2>확인해 주세요</h2><ul class="todo">
+<li data-id="r12c-next"><label><input type="checkbox"><span><span class="tag">결정</span>다음 단계<span class="why">사용자 지시 (12-03): 요청서를 Gemini 에 넘기고, 다음 명세가 오면 묻지 않고 반영 · 시험 · 다시 측정 → 합격 기준이 모두 합격할 때까지 반복합니다. 다르게 하시려면 의견 칸에 적어 주세요.</span></span></label></li>
+<li data-id="r12c-play"><label><input type="checkbox"><span><span class="tag">확인</span>직접 몇 판: 스테이지 1 (강화 없이 1~2별쯤 되는지) · 5 · 15 (시작하자마자 무너지지 않는지) · 20 이후 (계단이 느껴지는지)<span class="why">숫자는 명세 값 그대로입니다.</span></span></label></li>
+</ul>
+<h2>명세 합격 기준 판정 — 7/9 합격</h2><div class="tablewrap"><table><tr><th>명세 합격 기준</th><th>12차 2차 → 3차</th><th>판정</th></tr><tr><td>① 스테이지 1 무강화 섞어 9~13/18 (50~75%) · 이긴 판 체력 90% 미만 · 아무거나 / 안 고름 4판 이하</td><td>카운터 5 → <b>8</b> · 섞어 7 → <b>8</b> · 아무거나 0 → <b>0</b> · 안 고름 2 → <b>3</b> · 섞어 이긴 판 체력 95%</td><td class="bad">확인 필요</td></tr><tr><td>② 시작 50초 안에 지는 판 (섞어) — 스테이지 3 · 4 · 5 · 8 · 15 · 18 / 2~20 전체</td><td>10 → <b>9</b>판 / 11 → <b>10</b>판 (6차 1 / 1)</td><td>참고</td></tr><tr><td>② 엘리트 군단 (스테이지 5 · 10 · 20, 3판씩) 이긴 판</td><td>5 1 → <b>1</b>/3 · 10 3 → <b>3</b>/3 · 20 3 → <b>3</b>/3 (6차 3 · 3 · 3)</td><td>참고</td></tr><tr><td>③ 스테이지 4~20 무강화 섞어 평균 40~60%</td><td>86% (6차) · 51% → <b>51%</b></td><td class="ok">합격</td></tr><tr><td>③ 재생 군체 2 · 9 · 12 · 19 (섞어 / 아무거나)</td><td>2 15/7 → <b>14/6</b> · 9 12/7 → <b>12/7</b> · 12 14/4 → <b>14/3</b> · 19 15/5 → <b>15/4</b></td><td>참고</td></tr><tr><td>③ 이상 벽 11 · 18 (섞어 / 안 고름)</td><td>11 6/3 → <b>6/3</b> · 18 11/1 → <b>11/1</b></td><td>참고</td></tr><tr><td>④ 스테이지 1~10 섞어 Lv 2 10~14초</td><td>12.4 → <b>12.4</b>초 (Lv 5 28.3 · Lv 10 63.2)</td><td class="ok">합격</td></tr><tr><td>④ 스테이지 1~20 섞어 평균 20레벨 3:10~3:30</td><td>3:21 → <b>3:21</b></td><td class="ok">합격</td></tr><tr><td>④ 1~100 표본 (기지 안 죽음) 20레벨</td><td>69/69 → <b>69/69</b>판 · 평균 202초</td><td class="ok">합격</td></tr><tr><td>⑤ 터렛 k50 3.0배 이내</td><td>A 1.95 → <b>2.04</b> · B 1.83 → <b>2.22</b>배</td><td class="ok">합격</td></tr><tr><td>⑤ 돌파 A/B 2.0배 이내</td><td>12/12</td><td class="ok">합격</td></tr><tr><td>⑥ 30일 진행 (씨앗 1000 · 5000 둘 다): 1일 11~15 · 7일 35~43 · 30일 75~83</td><td>씨앗 1000 13 · 38 · <b>75</b> / 씨앗 5000 10 · 40 · <b>77</b> (2차 씨앗 1000 13 · 47 · 87 · 6차 근사 15 · 54 · 88)</td><td class="bad">확인 필요</td></tr><tr><td>⑦ 자동 시험 20종 · 안드로이드 컴파일</td><td>시험 20종 831줄 오류 0 (RunRev12 29 · 기본 137 · 시험장 23 · 3차 109 · 7차 24 · 8차 28 · 9차 54 · 10 35 · Closed 24 · 확장 24 · 11 38 · 11차 32 · Open 30 · 12 38 · MountFx 34 · 카드 6축 48 · 발사체 6 · 리워크 64 · 아트 4 · 인앱 50) · 안드로이드 컴파일 (실제 · 테스트 광고) 성공</td><td class="ok">합격</td></tr></table></div>
+<h3>스테이지 1~20 무강화 (공식 씨앗 18판, 이긴 판 · 12차 2차 → 3차)</h3>
+<p class="note">시험 세이브 = 기지 · 터렛 Lv 1 · 장비 없음. 노란 줄 = 이번에 배율을 바꾼 스테이지. 50초 안 = 섞어가 시작 50초 안에 진 판 수.</p>
+<div class="tablewrap"><table><tr><th>St</th><th>던전</th><th>6차 섞어</th><th>카운터</th><th>섞어</th><th>아무거나</th><th>안 고름</th><th>50초 안 (섞어)</th><th>섞어 남은 체력</th><th>첫 카드</th><th>20레벨</th></tr><tr class="hl"><td>1</td><td>유성 폭격지대</td><td>12</td><td>5 → <b>8</b></td><td>7 → <b>8</b></td><td>0 → <b>0</b></td><td>2 → <b>3</b></td><td>0 → <b>0</b></td><td>95%</td><td>9.6</td><td>3:20</td></tr><tr class="hl"><td>2</td><td>재생 나방 둥지</td><td>17</td><td>8 → <b>7</b></td><td>15 → <b>14</b></td><td>7 → <b>6</b></td><td>1 → <b>1</b></td><td>0 → <b>0</b></td><td>89%</td><td>11.6</td><td>3:23</td></tr><tr><td>3</td><td>초고속 거미 소굴</td><td>16</td><td>6 → <b>6</b></td><td>9 → <b>9</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>2 → <b>2</b></td><td>78%</td><td>10.2</td><td>3:14</td></tr><tr><td>4</td><td>전파 방벽 궤도</td><td>17</td><td>2 → <b>2</b></td><td>6 → <b>6</b></td><td>1 → <b>1</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>44%</td><td>14.8</td><td>3:23</td></tr><tr><td>5</td><td>분열 젤리 홍수</td><td>13</td><td>2 → <b>1</b></td><td>8 → <b>8</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>4 → <b>4</b></td><td>61%</td><td>12.9</td><td>3:23</td></tr><tr><td>6</td><td>거대 운석 충돌구</td><td>13</td><td>7 → <b>7</b></td><td>5 → <b>5</b></td><td>1 → <b>1</b></td><td>2 → <b>2</b></td><td>0 → <b>0</b></td><td>75%</td><td>9.9</td><td>3:19</td></tr><tr><td>7</td><td>타이탄 강림지</td><td>12</td><td>12 → <b>12</b></td><td>10 → <b>10</b></td><td>0 → <b>0</b></td><td>2 → <b>2</b></td><td>0 → <b>0</b></td><td>49%</td><td>15.2</td><td>3:36</td></tr><tr><td>8</td><td>광학 점멸 함대</td><td>17</td><td>7 → <b>7</b></td><td>9 → <b>9</b></td><td>0 → <b>0</b></td><td>2 → <b>2</b></td><td>0 → <b>0</b></td><td>39%</td><td>12.7</td><td>3:20</td></tr><tr><td>9</td><td>혹한 재생 빙원</td><td>17</td><td>6 → <b>6</b></td><td>12 → <b>12</b></td><td>7 → <b>7</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>83%</td><td>11.3</td><td>3:22</td></tr><tr><td>10</td><td>강철 요새 관문</td><td>15</td><td>9 → <b>9</b></td><td>11 → <b>11</b></td><td>3 → <b>3</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>42%</td><td>16.0</td><td>3:23</td></tr><tr><td>11</td><td>유성 폭격지대 2</td><td>15</td><td>6 → <b>6</b></td><td>6 → <b>6</b></td><td>1 → <b>1</b></td><td>3 → <b>3</b></td><td>0 → <b>0</b></td><td>48%</td><td>9.3</td><td>3:23</td></tr><tr class="hl"><td>12</td><td>재생 나방 둥지 2</td><td>18</td><td>13 → <b>9</b></td><td>14 → <b>14</b></td><td>4 → <b>3</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>77%</td><td>13.1</td><td>3:21</td></tr><tr><td>13</td><td>초고속 거미 소굴 2</td><td>15</td><td>6 → <b>6</b></td><td>7 → <b>7</b></td><td>1 → <b>1</b></td><td>0 → <b>0</b></td><td>1 → <b>1</b></td><td>75%</td><td>10.3</td><td>3:13</td></tr><tr><td>14</td><td>중장갑 요새 2</td><td>17</td><td>5 → <b>5</b></td><td>9 → <b>9</b></td><td>3 → <b>3</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>31%</td><td>16.5</td><td>3:20</td></tr><tr><td>15</td><td>분열 젤리 홍수 2</td><td>11</td><td>9 → <b>10</b></td><td>6 → <b>6</b></td><td>1 → <b>0</b></td><td>1 → <b>1</b></td><td>4 → <b>3</b></td><td>73%</td><td>14.0</td><td>3:12</td></tr><tr><td>16</td><td>거대 운석 충돌구 2</td><td>18</td><td>10 → <b>10</b></td><td>8 → <b>8</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>75%</td><td>10.3</td><td>3:24</td></tr><tr><td>17</td><td>타이탄 강림지 2</td><td>14</td><td>14 → <b>14</b></td><td>13 → <b>13</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>53%</td><td>12.9</td><td>3:32</td></tr><tr><td>18</td><td>광학 점멸 함대 2</td><td>16</td><td>10 → <b>10</b></td><td>11 → <b>11</b></td><td>2 → <b>2</b></td><td>1 → <b>1</b></td><td>0 → <b>0</b></td><td>50%</td><td>13.6</td><td>3:17</td></tr><tr class="hl"><td>19</td><td>혹한 재생 빙원 2</td><td>18</td><td>8 → <b>8</b></td><td>15 → <b>15</b></td><td>5 → <b>4</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>67%</td><td>12.0</td><td>3:20</td></tr><tr class="hl"><td>20</td><td>강철 요새 관문 2</td><td>17</td><td>6 → <b>5</b></td><td>6 → <b>7</b></td><td>1 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>33%</td><td>17.7</td><td>3:21</td></tr></table></div>
+<h3>진행 곡선 (30일)</h3><table><tr><th>날</th><th>6차 근사 (씨앗 1000)<br>최고 · 엘리트 최고 · 기지 Lv</th><th>12차 2차 (씨앗 1000)<br>최고 · 엘리트 최고 · 기지 Lv</th><th>12차 3차 (씨앗 1000)<br>최고 · 엘리트 최고 · 기지 Lv</th><th>12차 3차 (씨앗 5000)<br>최고 · 엘리트 최고 · 기지 Lv</th></tr><tr><td>1일</td><td>15 · 1 · 43</td><td>13 · 0 · 39</td><td>13 · 0 · 39</td><td>10 · 0 · 36</td></tr><tr><td>2일</td><td>23 · 5 · 60</td><td>22 · 5 · 57</td><td>20 · 5 · 56</td><td>23 · 0 · 56</td></tr><tr><td>3일</td><td>36 · 5 · 73</td><td>32 · 7 · 69</td><td>27 · 11 · 67</td><td>27 · 14 · 67</td></tr><tr><td>5일</td><td>46 · 25 · 87</td><td>42 · 21 · 85</td><td>36 · 19 · 80</td><td>32 · 17 · 79</td></tr><tr><td>7일</td><td>54 · 43 · 99</td><td>47 · 35 · 96</td><td>38 · 29 · 89</td><td>40 · 29 · 89</td></tr><tr><td>10일</td><td>58 · 47 · 109</td><td>56 · 47 · 106</td><td>46 · 32 · 99</td><td>46 · 35 · 99</td></tr><tr><td>14일</td><td>67 · 56 · 118</td><td>67 · 52 · 117</td><td>57 · 47 · 110</td><td>54 · 41 · 109</td></tr><tr><td>20일</td><td>80 · 69 · 130</td><td>79 · 69 · 130</td><td>64 · 48 · 120</td><td>63 · 52 · 120</td></tr><tr><td>30일</td><td>88 · 79 · 143</td><td>87 · 73 · 143</td><td>75 · 63 · 133</td><td>77 · 58 · 132</td></tr></table><p class="note">하루 18판 · 광고 안 봄 · 무과금 (PlayTest.RunBal, 2차부터 별 3개 스테이지에서 엘리트도 함). 6차 근사 = 적 체력 · 공격 · 판 진행만 6차 62 · 42 · 3.9 (2차 때 잼, 나머지는 12차 2차 값). 한 번 잰 값이라 흔들림이 큽니다.</p>
+<h3>터렛 세기</h3><p class="note">터렛 · 카드 성능은 그대로라 같은 값이 나와야 하는 확인용입니다 (k50 ±17% 흔들림).</p><div class="tablewrap"><table><tr><th>터렛</th><th>2차 k50 A / B</th><th>3차 k50 A / B</th><th>돌파 A/B 차이 (2차 → 3차)</th></tr><tr><td>찌릿 코일</td><td>6.82 / 6.32</td><td><b>6.56 / 6.55</b></td><td>1.19 → 1.19배</td></tr><tr><td>벼락탑</td><td>6.19 / 5.94</td><td><b>6.51 / 6.52</b></td><td>1.54 → 1.54배</td></tr><tr><td>벌집</td><td>5.12 / 5.43</td><td><b>6.00 / 5.43</b></td><td>1.47 → 1.47배</td></tr><tr><td>관통포</td><td>6.22 / 6.30</td><td><b>6.00 / 6.33</b></td><td>1.59 → 1.59배</td></tr><tr><td>집중 빔</td><td>5.94 / 5.94</td><td><b>5.94 / 5.60</b></td><td>1.71 → 1.71배</td></tr><tr><td>레이저 포</td><td>5.15 / 5.40</td><td><b>5.61 / 5.12</b></td><td>1.38 → 1.38배</td></tr><tr><td>불바퀴</td><td>5.62 / 4.66</td><td><b>5.42 / 5.63</b></td><td>1.65 → 1.65배</td></tr><tr><td>소용돌이포</td><td>5.12 / 5.63</td><td><b>5.15 / 5.12</b></td><td>1.53 → 1.53배</td></tr><tr><td>끈끈이 드론</td><td>5.30 / 5.12</td><td><b>5.12 / 5.12</b></td><td>1.19 → 1.19배</td></tr><tr><td>대장 카피</td><td>3.77 / 4.02</td><td><b>3.79 / 4.00</b></td><td>1.21 → 1.21배</td></tr><tr><td>쾅쾅 대포</td><td>3.67 / 3.79</td><td><b>3.66 / 4.00</b></td><td>1.36 → 1.36배</td></tr><tr><td>유도 미사일</td><td>3.50 / 3.44</td><td><b>3.22 / 2.95</b></td><td>1.70 → 1.70배</td></tr></table></div>
+<h2>바꾼 것</h2><div class="tablewrap"><table><tr><th>표</th><th>칸</th><th>바꾼 값</th></tr><tr><td>Config</td><td><code>Chapter_Step_HP</code></td><td>1 → 1.09 (스테이지 20 부터 10 스테이지마다 적 체력 계단)</td></tr><tr><td>Config</td><td><code>Gim_Split_Chance</code></td><td>0.3 → 0.25 (분열 증식)</td></tr><tr><td>Stage 체력 배율 (STAGE_X)</td><td><code>1 · 2 · 12 · 19 · 20</code></td><td>0.90 → 0.80 · 1.04 → 1.10 · 1.32 → 1.38 · 1.08 → 1.16 · 1.04 → 0.95 (계단 1.09 상쇄)</td></tr><tr><td>시험</td><td><code>PlayTestRework</code></td><td>RwConfig Gim_Split_Chance 0.25 · Chapter_Step_HP 1.09 · 기준 BaseHP 1 x0.80 · 20 x0.95</td></tr></table></div>
+<p class="note">표: <code>tools/rework1130_tables.py</code> (REV12C_CONFIG · STAGE_X) → <code>tools/rev11_tables.py</code> → TableConverter.RunBatch. 게임 코드 0줄.</p>
+<h2>시험</h2><p>시험 20종 831줄 오류 0 (RunRev12 29 · 기본 137 · 시험장 23 · 3차 109 · 7차 24 · 8차 28 · 9차 54 · 10 35 · Closed 24 · 확장 24 · 11 38 · 11차 32 · Open 30 · 12 38 · MountFx 34 · 카드 6축 48 · 발사체 6 · 리워크 64 · 아트 4 · 인앱 50) · 안드로이드 컴파일 (실제 · 테스트 광고) 성공</p>
+<script>
+(function(){
+  var KEY='earthdef-rev12c-r-1203', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>
