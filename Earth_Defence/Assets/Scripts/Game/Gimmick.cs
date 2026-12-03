@@ -60,7 +60,8 @@ namespace EarthDef
         {
             double k = GimAmp(e);
             if (!gimOn || t == null) return k;
-            if (Gim("meteor_rush") && (t.row.kind is "rail" or "cannon") && Tables.C("Gim_Rush_Break_Amp", 0) > 0)
+            if (Gim("meteor_rush") && (t.row.kind is "rail" or "cannon" or "gun") &&      // 12-03 5차: 대장 카피(gun)도
+                Tables.C("Gim_Rush_Break_Amp", 0) > 0)
                 k *= 1 + Tables.C("Gim_Rush_Break_Amp", 0) / 100.0;
             if (Gim("titan_boss") && (e.row.IsElite || e.row.IsBoss) && (t.row.kind is "focus" or "laser") && Tables.C("Gim_Titan_Beam_Amp", 0) > 0)
                 k *= 1 + Tables.C("Gim_Titan_Beam_Amp", 0) / 100.0;
