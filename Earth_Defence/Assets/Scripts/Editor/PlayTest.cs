@@ -660,7 +660,7 @@ namespace EarthDef.EditorTools
             double dia0 = S.dia;
             for (int i = 0; i < 20 && B.st == Battle.St.Pick; i++) B.Choose(0);      // 12-02: 위 0.3초 기다리는 사이 레벨업 카드 창이 뜨면 판이 안 끝남 (시험 흔들림)
             B.immune = 0; B.HurtBase(B.baseMax * 10, Vector2.zero); B.Tick(Battle.StepSec);
-            Check(B.st == Battle.St.End && S.endlessBest >= 70 && B.rewardDia >= 4 && S.dia == dia0 + B.rewardDia, $"무한 모드 끝: 버틴 {S.endlessBest:0}초 · 다이아 +{B.rewardDia}");
+            Check(B.st == Battle.St.End && S.endlessBest >= 70 && B.rewardDia > 0 && B.rewardDia >= System.Math.Floor(Tables.C("Endless_Dia_Min") * 70 / 60.0) && S.dia == dia0 + B.rewardDia, $"무한 모드 끝: 버틴 {S.endlessBest:0}초 · 다이아 +{B.rewardDia} (분당 {Tables.C("Endless_Dia_Min")})");   // 12-04 12차 7차: 옛 값 4 를 박아 두던 것 → 표 값 (Endless_Dia_Min 2 x 70초)
             double gold1 = S.gold;
             Check(B.AdDouble() && S.gold > gold1 && !B.AdDouble(), "[초안] 광고 보고 보상 2배 (1번만)");
             yield return Wait(0.4f);

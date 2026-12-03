@@ -66,19 +66,19 @@ Chain_Range,2.4,연쇄 번개가 튀는 거리
 Base_HP,3000,Lv1 기지 체력
 Base_HP_Per_Lv,120,레벨마다 체력
 Base_Atk_Per_Lv,4,레벨마다 공격력
-Base_Cost_Base,300,Lv1 → 2 골드 — 밸런스 1차: 120 → 300
-Base_Cost_Growth,1.085,레벨마다 비용 배율 — 밸런스 1차: 1.11 → 1.085
+Base_Cost_Base,450,12차 밸런스 7차: 300 → 450 (무과금 30일 40스테이지 페이싱)
+Base_Cost_Growth,1.15,12차 밸런스 7차: 1.085 → 1.15 (기지 레벨 폭주 완화)
 Base_Max_Lv,300,기지 최대 레벨
-Win_Gold_Base,200,승리 골드 (스테이지 1) — 밸런스 1차: 300 → 200
-Win_Gold_Per_Stage,40,스테이지마다 더하는 골드 — 밸런스 1차: 60 → 40
-Kill_Gold,1,적 1마리 골드 (스테이지 배율 곱함)
+Win_Gold_Base,65,12차 밸런스 7차: 200 → 65 (승리 기본 골드 조정)
+Win_Gold_Per_Stage,12,12차 밸런스 7차: 40 → 12 (스테이지당 승리 골드 조정)
+Kill_Gold,0.25,12차 밸런스 7차: 1 → 0.25 (처치 골드 비중 정상화)
 Lose_Mul,0.35,지면 보상 x (버틴 시간 비율도 곱함)
-Win_Shards,12,승리 터렛 조각 (무작위 터렛에 나눠 줌)
-Win_Shards_Per_Stage,1,스테이지마다 더하는 조각
+Win_Shards,3,12차 밸런스 7차: 12 → 3 (승리 조각 조정)
+Win_Shards_Per_Stage,0.25,12차 밸런스 7차: 1 → 0.25 (스테이지당 조각 조정)
 First_Clear_Mul,2,처음 깬 스테이지 보상 배율
-Patrol_Gold_Hour,400,순찰 시간당 골드 (최고 스테이지 1)
-Patrol_Gold_Per_Stage,80,최고 스테이지마다 더하는 시간당 골드
-Patrol_Shards_Hour,4,순찰 시간당 조각
+Patrol_Gold_Hour,130,"12차 밸런스 7차: 400 → 130 (순찰, 골드 주머니 시간당 골드)"
+Patrol_Gold_Per_Stage,24,12차 밸런스 7차: 80 → 24 (스테이지당 순찰 골드)
+Patrol_Shards_Hour,1,"12차 밸런스 7차: 4 → 1 (순찰 시간당 조각, 정수 유지 필수)"
 Patrol_Max_Hours,12,순찰 최대 시간
 Patrol_Min_Sec,60,이보다 짧으면 받기 버튼 꺼짐
 Start_Gold,0,처음 골드
@@ -100,16 +100,16 @@ Elite_Mode_Atk,1,엘리트 난이도 적 공격력 x — 밸런스 3차: 1.6 →
 Elite_Mode_Spawn,1.25,엘리트 난이도 나오는 적 수 x
 Elite_Mode_Reward,2,엘리트 난이도 골드 · 조각 x
 Elite_Mode_Grade,1,엘리트 난이도 떨어지는 장비 · 칩 등급 +
-Drop_Win_N,2,이기면 장비 · 칩 몇 개
+Drop_Win_N,1,"12차 밸런스 7차: 2 → 1 (반복 승리 드롭 1개, 첫 클리어 +1 · 엘리트 +1 유지)"
 Drop_Elite_N,1,엘리트 난이도면 더
 Drop_First_N,1,처음 깨면 더
 Drop_Gear_Chance,0.4,떨어지는 것이 장비일 확률 (나머지 = 칩)
-Drop_Grade_Step,25,스테이지 몇 개마다 기본 등급 +1 — 밸런스 2차: 12 → 25 (무과금은 100 에서 전설 · 신화부터는 합성 · 상자)
+Drop_Grade_Step,35,"12차 밸런스 7차: 25 → 35 (30일 무과금 전설 안착, 신화 이상은 장기/합성)"
 Drop_Grade_Up,0.2,한 등급 위로 나올 확률
 Drop_Grade_Down,0.25,한 등급 아래로 나올 확률
 Inv_Max,200,장비 · 칩 가방 최대 (넘으면 가장 낮은 등급을 부품으로)
-Gear_Up_Gold,150,장비 Lv1 → 2 골드 (등급 배율 곱함)
-Gear_Up_Gold_Growth,1.1,장비 레벨마다 골드 배율
+Gear_Up_Gold,650,12차 밸런스 7차: 150 → 650 (기지 대비 장비 쏠림 방지)
+Gear_Up_Gold_Growth,1.19,12차 밸런스 7차: 1.1 → 1.19 (장비 레벨업 비용 곡선)
 Gear_Up_Parts,1,장비 강화 부품 (레벨 5마다 +1)
 Gear_Scrap_Parts,2,장비 분해 부품 = 이 값 x 등급 + 레벨/2
 Merge_N,3,"같은 것 몇 개를 합쳐 한 등급 위로 (장비 = 같은 부위 · 같은 등급, 칩 = 같은 칩 · 같은 등급)"
@@ -152,14 +152,14 @@ Endless_Growth,1.55,무한 모드: 1분마다 적 체력 x
 Endless_Boss_Gap,150,무한 모드: 보스 간격(초) · 그 절반에 중간 보스
 Endless_Level_Max,30,무한 모드 레벨 상한
 Endless_Gold_Min,600,무한 모드: 버틴 1분마다 골드 (스테이지 배율 곱함)
-Endless_Dia_Min,4,무한 모드: 버틴 1분마다 다이아
+Endless_Dia_Min,2,12차 밸런스 7차: 4 → 2 (무한 모드 분당 다이아)
 Endless_Spawn_Growth,0.35,무한 모드: 1분마다 초당 적 +
 Survival_Tickets,2,엘리트 군단 하루 입장
 Survival_Time,180,엘리트 군단: 버틸 시간(초)
 Survival_Elite_Gap,15,엘리트 군단 중간 보스 간격(초) — 밸런스 3차: 12 → 15
 Survival_HP,0.75,엘리트 군단 적 체력 x — 밸런스 3차: 1.4 → 0.75 (51판 중 7승 → 0.6 은 84% 로 쉬움 → 60~70% 쯤)
-Survival_Dia,30,엘리트 군단 승리 다이아
-Survival_Drops,3,엘리트 군단 승리 장비 · 칩
+Survival_Dia,15,12차 밸런스 7차: 30 → 15 (엘리트 군단 승리 다이아)
+Survival_Drops,2,12차 밸런스 7차: 3 → 2 (엘리트 군단 승리 드롭)
 Ult_On,1,1 = 스킨을 끼우면 필살기 (0 = 끔)
 Ad_Reward_Mul,2,"결과 창 ""광고 보고 2배"""
 Ad_Box_Per_Day,1,상점 광고 상자 하루 횟수
@@ -181,8 +181,8 @@ Endless_Exp_From,5,6차: 무한 모드 — 이 레벨부터 필요 경험치 x E
 Early_Stage_N,0,11-30 리밸런싱: 10 → 0 (초저난이도 구간 폐지)
 Early_HP_Mul,1,11-30 리밸런싱: 0.03 → 1
 Ten_Stage_HP_Mul,1.08,12-01 4차 보정: 1.15 → 1.08 · 11-30 리밸런싱: 0.8 → 1.15 (10의 배수 = 관문)
-Win_Gold_Growth,1.05,밸런스 2차: 1.065 → 1.05
-Patrol_Gold_Growth,1.05,밸런스 2차: 1.065 → 1.05
+Win_Gold_Growth,1.025,12차 밸런스 7차: 1.05 → 1.025 (복리 골드 완만화)
+Patrol_Gold_Growth,1.025,12차 밸런스 7차: 1.05 → 1.025 (Win_Gold_Growth 와 통일)
 Base_Atk_Growth,1.04,밸런스 1차: 기지 공격력이 레벨마다 곱으로도 커짐 (1 = 예전처럼 +4 만)
 Base_HP_Growth,1.03,밸런스 1차: 기지 체력이 레벨마다 곱으로도 커짐 (1 = 예전처럼 +120 만)
 Boss_Rage_At,0.5,밸런스 2차 보스 패턴: 체력이 이 비율 아래로 처음 내려가면 화냄 (0 = 끔)

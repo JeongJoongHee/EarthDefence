@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12차 밸런스 7차 반영 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  td.ok{background:#e4f2da} td.warn{background:#fff0c9} td.bad{background:#fbdcd6}
+  .tablewrap{overflow-x:auto}
+</style></head><body><main>
+</head><body><main>
+<h1>12차 밸런스 7차 — 무과금 30일 진행 페이싱 반영 · 측정 결과</h1>
+<p class="note">2026-12-04 · <code>요청 사항/12차_밸런스_7차_적용명세.md</code> (Antigravity) 값 그대로 · 사용자 지시 "무과금 30일 80 → 40 스테이지" + "명세가 오면 반영, 모두 합격할 때까지" · Gemini 전달 = <code>요청 사항/12차_밸런스_8차_Gemini_요청서.md</code></p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+<div class="tip"><b>먼저 읽어 주세요</b>
+<p><b>요약</b> — 명세 값 19개를 그대로 넣었고 <b>4개 중 1개 합격</b> (시험 · 컴파일만 합격). 30일이 80 → <b>48 · 47</b> (평균 <b>47.5</b>) 로 크게 줄었지만 목표 37~43 보다 7~8 스테이지 빠릅니다. 14일 평균 34 도 상한 33 보다 하나 많습니다. 1일 4 · 4 · 7일 23 · 23 은 기준 안.</p>
+<ul>
+<li><b>힘은 명세 예상대로, 스테이지만 예상보다 앞섬</b>: 30일 기지 Lv 44~48 (예상 46~54) · 터렛 평균 Lv 16.3~17.2 (예상 16~20) · 장비 전 부위 5등급 (전설) Lv 19~22 (예상 전설) — 경제 예측은 맞았는데, 그 힘으로 가는 스테이지가 예상 (38~42) 보다 높음. 14일도 33~35 (예상 26~31).</li>
+<li><b>네 씨앗</b> (판정 1000 · 5000, 3000 · 7000 참고): 1일 4 · 4 · 7 · 3 / 7일 23 · 23 · 22 · 22 / 14일 35 · 33 · 29 · 29 / 30일 <b>48 · 47</b> · 41 · 45. 참고 씨앗 둘은 30일 41 · 45 로 판정 씨앗보다 낮음 — 씨앗 흔들림이 30일에서 ±4 쯤.</li>
+<li><b>광고 봄 (씨앗 1000, 참고)</b>: 1일 5 · 7일 27 · 14일 35 · 30일 48 · 기지 Lv 54 · 터렛 21.5 — 30일 도달은 광고 안 봄과 같고 힘만 조금 위 (명세 예상 45~51 안).</li>
+<li>막힌 곳: 네 씨앗 모두 30 · 40 스테이지 (10배수, 체력 계단) 에서 처음 도전 0% · 여러 번 (2~7번) 도전 뒤 넘음. 31~50 일반 스테이지 처음 승률 33~67%.</li>
+<li><b>시험 고침 1줄</b> (게임 코드 아님): 3차 시험 "무한 모드 끝" 이 옛 값 (분당 다이아 4) 을 숫자로 박아 둬 Endless_Dia_Min 2 에서 실패 → 표 값을 읽게 고침 (PlayTest.cs, 70초 x 분당 다이아). 다시 돌려 109줄 오류 0.</li>
+<li>전투 측정 (스테이지 1~20 승수 · 레벨 시각 · 터렛 k50 · A/B) 은 명세 4.1 대로 6차 결과 승계 (전투 값 안 바뀜).</li>
+<li>값은 명세 그대로이고 제가 바꾸지 않았습니다. Gemini 전달 = <code>요청 사항/12차_밸런스_8차_Gemini_요청서.md</code>.</li>
+</ul>
+</div>
+<h2>확인해 주세요</h2><ul class="todo">
+<li data-id="r12g-next"><label><input type="checkbox"><span><span class="tag">결정</span>다음 단계<span class="why">사용자 지시 (12-04): "아까처럼 모두 합격할 때까지" — 요청서를 Gemini 에 넘기고, 8차 명세가 오면 묻지 않고 반영 · 시험 · 다시 측정합니다. 다르게 하시려면 의견 칸에 적어 주세요.</span></span></label></li>
+<li data-id="r12g-play"><label><input type="checkbox"><span><span class="tag">확인</span>직접 몇 판: 처음 하루 (스테이지 몇까지 가는지 · 골드가 너무 모자라 강화할 게 없지 않은지) · 장비 강화 비용 · 순찰 보상 체감<span class="why">숫자는 명세 값 그대로입니다.</span></span></label></li>
+</ul>
+<h2>명세 합격 기준 판정 — 1/4 합격</h2><div class="tablewrap"><table><tr><th>명세 합격 기준 (4.2)</th><th>결과</th><th>판정</th></tr><tr><td>① 30일 무과금 평균 (씨앗 1000 · 5000) 37~43 (목표 40)</td><td>48 · 47 → 평균 <b>47.5</b> (6차 77 · 81)</td><td class="bad">확인 필요</td></tr><tr><td>② 30일 두 씨앗 모두 35~45</td><td>48 · 47</td><td class="bad">확인 필요</td></tr><tr><td>③ 초반 · 중반 페이싱 (평균) 1일 3~9 · 7일 13~23 · 14일 23~33</td><td>1일 <b>4.0</b> · 7일 <b>23.0</b> · 14일 <b>34.0</b> (6차 1000 · 5000 평균 12.0 · 38.5 · 57.0)</td><td class="bad">확인 필요</td></tr><tr><td>④ 자동 시험 20종 · 안드로이드 컴파일</td><td>시험 20종 831줄 오류 0 (3차 무한 모드 검사 줄을 표 값으로 고친 뒤 다시 109줄) · 안드로이드 컴파일 (실제 · 테스트 광고) 성공</td><td class="ok">합격</td></tr><tr><td>(승계) 6차 전투 9/9 — 스테이지 1 섞어 11/18 · 4~20 섞어 51% · Lv 2 12.4초 · 20레벨 3:21 · 69/69 · k50 1.90/1.96 · A/B 12/12</td><td>전투 값을 안 바꿔 명세 4.1 대로 다시 재지 않음 (rework_rev12f · feature_rev12f · turret_rev12f)</td><td>참고</td></tr></table></div>
+<h2>진행 곡선 30일 (최고 · 엘리트 최고 · 기지 Lv · 터렛 평균 Lv)</h2>
+<p class="note">하루 18판 · 순찰 16시간 · 무과금 (PlayTest.RunBal). 판정 = 씨앗 1000 · 5000, 3000 · 7000 · 광고 봄은 참고. 한 번 잰 값이라 씨앗마다 흔들립니다.</p>
+<div class="tablewrap"><table><tr><th>날</th><th>6차 씨앗 1000</th><th>6차 씨앗 5000</th><th>7차 씨앗 1000</th><th>7차 씨앗 5000</th><th>7차 씨앗 3000 (참고)</th><th>7차 씨앗 7000 (참고)</th><th>7차 광고 봄 씨앗 1000 (참고)</th></tr><tr><td>1일</td><td><b>15</b> · 1 · 기지 43 · 터렛 5.2</td><td><b>9</b> · 0 · 기지 35 · 터렛 4.3</td><td><b>4</b> · 0 · 기지 10 · 터렛 2.3</td><td><b>4</b> · 0 · 기지 10 · 터렛 2.3</td><td><b>7</b> · 0 · 기지 12 · 터렛 2.2</td><td><b>3</b> · 0 · 기지 9 · 터렛 2.1</td><td><b>5</b> · 0 · 기지 13 · 터렛 2.3</td></tr><tr><td>3일</td><td><b>29</b> · 12 · 기지 69 · 터렛 10.6</td><td><b>29</b> · 6 · 기지 66 · 터렛 9.8</td><td><b>14</b> · 2 · 기지 21 · 터렛 4.7</td><td><b>14</b> · 0 · 기지 22 · 터렛 4.0</td><td><b>12</b> · 3 · 기지 23 · 터렛 4.7</td><td><b>7</b> · 0 · 기지 19 · 터렛 4.4</td><td><b>15</b> · 2 · 기지 26 · 터렛 6.3</td></tr><tr><td>7일</td><td><b>38</b> · 29 · 기지 91 · 터렛 16.8</td><td><b>39</b> · 27 · 기지 89 · 터렛 15.2</td><td><b>23</b> · 14 · 기지 33 · 터렛 7.9</td><td><b>23</b> · 7 · 기지 32 · 터렛 7.4</td><td><b>22</b> · 8 · 기지 32 · 터렛 7.8</td><td><b>22</b> · 12 · 기지 31 · 터렛 7.7</td><td><b>27</b> · 14 · 기지 38 · 터렛 11.3</td></tr><tr><td>14일</td><td><b>57</b> · 47 · 기지 112 · 터렛 23.4</td><td><b>57</b> · 46 · 기지 110 · 터렛 22.4</td><td><b>35</b> · 24 · 기지 42 · 터렛 11.5</td><td><b>33</b> · 23 · 기지 41 · 터렛 11.7</td><td><b>29</b> · 19 · 기지 39 · 터렛 11.3</td><td><b>29</b> · 20 · 기지 39 · 터렛 11.0</td><td><b>35</b> · 26 · 기지 47 · 터렛 15.6</td></tr><tr><td>20일</td><td><b>66</b> · 56 · 기지 121 · 터렛 26.4</td><td><b>67</b> · 56 · 기지 122 · 터렛 26.3</td><td><b>39</b> · 28 · 기지 46 · 터렛 14.1</td><td><b>39</b> · 29 · 기지 43 · 터렛 13.9</td><td><b>33</b> · 22 · 기지 43 · 터렛 13.5</td><td><b>36</b> · 23 · 기지 42 · 터렛 13.3</td><td><b>43</b> · 32 · 기지 51 · 터렛 18.8</td></tr><tr><td>30일</td><td><b>77</b> · 67 · 기지 135 · 터렛 31.0</td><td><b>81</b> · 71 · 기지 137 · 터렛 31.0</td><td><b>48</b> · 35 · 기지 48 · 터렛 17.2</td><td><b>47</b> · 37 · 기지 44 · 터렛 17.2</td><td><b>41</b> · 29 · 기지 44 · 터렛 16.3</td><td><b>45</b> · 29 · 기지 44 · 터렛 16.7</td><td><b>48</b> · 37 · 기지 54 · 터렛 21.5</td></tr></table></div>
+<h2>세부 (7차 판정 씨앗 · 광고 봄)</h2><h3>7차 씨앗 1000</h3><div class="tablewrap"><table><tr><th>날</th><th>최고 · 엘리트</th><th>기지 Lv</th><th>기지 공격 / 장비 공격</th><th>터렛 평균 Lv</th><th>장비</th><th>힘</th><th>다이아 쓴 양</th><th>남은 골드</th></tr><tr><td>1일</td><td>4 · 0</td><td>10</td><td>178 / 50</td><td>2.3</td><td>1~2등급 Lv 1~3 · 빈 칸 2</td><td>246</td><td>100</td><td>308</td></tr><tr><td>3일</td><td>14 · 2</td><td>21</td><td>299 / 240</td><td>4.7</td><td>1~3등급 Lv 3~6</td><td>658</td><td>400</td><td>5,311</td></tr><tr><td>7일</td><td>23 · 14</td><td>33</td><td>479 / 661</td><td>7.9</td><td>3~4등급 Lv 5~7</td><td>1,613</td><td>800</td><td>11,385</td></tr><tr><td>14일</td><td>35 · 24</td><td>42</td><td>663 / 1,346</td><td>11.5</td><td>4등급 Lv 12~13</td><td>3,275</td><td>1,500</td><td>60,305</td></tr><tr><td>20일</td><td>39 · 28</td><td>46</td><td>764 / 1,795</td><td>14.1</td><td>4~5등급 Lv 12~14</td><td>4,568</td><td>2,100</td><td>150,169</td></tr><tr><td>30일</td><td>48 · 35</td><td>48</td><td>820 / 3,524</td><td>17.2</td><td>5등급 Lv 21~22</td><td>8,559</td><td>2,900</td><td>96,512</td></tr></table></div><h3>7차 씨앗 5000</h3><div class="tablewrap"><table><tr><th>날</th><th>최고 · 엘리트</th><th>기지 Lv</th><th>기지 공격 / 장비 공격</th><th>터렛 평균 Lv</th><th>장비</th><th>힘</th><th>다이아 쓴 양</th><th>남은 골드</th></tr><tr><td>1일</td><td>4 · 0</td><td>10</td><td>178 / 69</td><td>2.3</td><td>1~2등급 Lv 1~3 · 빈 칸 1</td><td>267</td><td>100</td><td>417</td></tr><tr><td>3일</td><td>14 · 0</td><td>22</td><td>312 / 219</td><td>4.0</td><td>1~3등급 Lv 1~6</td><td>627</td><td>300</td><td>4,446</td></tr><tr><td>7일</td><td>23 · 7</td><td>32</td><td>461 / 561</td><td>7.4</td><td>2~4등급 Lv 5~10</td><td>1,415</td><td>800</td><td>33,282</td></tr><tr><td>14일</td><td>33 · 23</td><td>41</td><td>640 / 1,295</td><td>11.7</td><td>4~5등급 Lv 9~12</td><td>3,174</td><td>1,500</td><td>46,075</td></tr><tr><td>20일</td><td>39 · 29</td><td>43</td><td>687 / 2,073</td><td>13.9</td><td>4~5등급 Lv 14~16</td><td>4,898</td><td>2,000</td><td>69,777</td></tr><tr><td>30일</td><td>47 · 37</td><td>44</td><td>712 / 3,455</td><td>17.2</td><td>5등급 Lv 21~21</td><td>8,209</td><td>2,800</td><td>12,512</td></tr></table></div><h3>7차 광고 봄 씨앗 1000 (참고)</h3><div class="tablewrap"><table><tr><th>날</th><th>최고 · 엘리트</th><th>기지 Lv</th><th>기지 공격 / 장비 공격</th><th>터렛 평균 Lv</th><th>장비</th><th>힘</th><th>다이아 쓴 양</th><th>남은 골드</th></tr><tr><td>1일</td><td>5 · 0</td><td>13</td><td>208 / 82</td><td>2.3</td><td>1~2등급 Lv 1~4 · 빈 칸 1</td><td>312</td><td>100</td><td>2,087</td></tr><tr><td>3일</td><td>15 · 2</td><td>26</td><td>367 / 238</td><td>6.3</td><td>1~3등급 Lv 1~6</td><td>795</td><td>700</td><td>8,748</td></tr><tr><td>7일</td><td>27 · 14</td><td>38</td><td>575 / 605</td><td>11.3</td><td>3~4등급 Lv 4~9</td><td>1,912</td><td>1,800</td><td>66,473</td></tr><tr><td>14일</td><td>35 · 26</td><td>47</td><td>791 / 1,337</td><td>15.6</td><td>4등급 Lv 12~13</td><td>3,990</td><td>3,100</td><td>187,248</td></tr><tr><td>20일</td><td>43 · 32</td><td>51</td><td>911 / 1,950</td><td>18.8</td><td>4~5등급 Lv 13~16</td><td>5,908</td><td>4,200</td><td>269,231</td></tr><tr><td>30일</td><td>48 · 37</td><td>54</td><td>1,011 / 3,645</td><td>21.5</td><td>5~6등급 Lv 19~21</td><td>10,382</td><td>5,500</td><td>277,125</td></tr></table></div>
+<h2>바꾼 것</h2><div class="tablewrap"><table><tr><th>Config 칸</th><th>바꾼 값</th></tr><tr><td><code>Base_Cost_Base</code></td><td>300 → 450</td></tr><tr><td><code>Base_Cost_Growth</code></td><td>1.085 → 1.15</td></tr><tr><td><code>Win_Gold_Base</code></td><td>200 → 65</td></tr><tr><td><code>Win_Gold_Per_Stage</code></td><td>40 → 12</td></tr><tr><td><code>Win_Gold_Growth</code></td><td>1.05 → 1.025</td></tr><tr><td><code>Kill_Gold</code></td><td>1 → 0.25</td></tr><tr><td><code>Patrol_Gold_Hour</code></td><td>400 → 130</td></tr><tr><td><code>Patrol_Gold_Per_Stage</code></td><td>80 → 24</td></tr><tr><td><code>Patrol_Gold_Growth</code></td><td>1.05 → 1.025</td></tr><tr><td><code>Win_Shards</code></td><td>12 → 3</td></tr><tr><td><code>Win_Shards_Per_Stage</code></td><td>1 → 0.25</td></tr><tr><td><code>Patrol_Shards_Hour</code></td><td>4 → 1</td></tr><tr><td><code>Gear_Up_Gold</code></td><td>150 → 650</td></tr><tr><td><code>Gear_Up_Gold_Growth</code></td><td>1.1 → 1.19</td></tr><tr><td><code>Drop_Win_N</code></td><td>2 → 1</td></tr><tr><td><code>Survival_Drops</code></td><td>3 → 2</td></tr><tr><td><code>Drop_Grade_Step</code></td><td>25 → 35</td></tr><tr><td><code>Endless_Dia_Min</code></td><td>4 → 2</td></tr><tr><td><code>Survival_Dia</code></td><td>30 → 15</td></tr></table></div>
+<p class="note">표: <code>tools/rework1130_tables.py</code> (REV12_7_CONFIG) → <code>tools/rev11_tables.py</code> → TableConverter.RunBatch. 게임 코드 · 시험 코드 0줄 (시험은 표 값을 읽어 비교). 전투 값 (적 · 스테이지 · 터렛 · 카드 · 경험치 · 기믹 · 성장 배율) 은 6차 그대로.</p>
+<h2>시험</h2><p>시험 20종 831줄 오류 0 (3차 무한 모드 검사 줄을 표 값으로 고친 뒤 다시 109줄) · 안드로이드 컴파일 (실제 · 테스트 광고) 성공: RunRev12 29 · Run 137 · RunLab 23 · RunP3 109 · R7 24 · R8 28 · R9 54 · R10 35 · Closed 24 · Expand 24 · R11 38 · Rev11 32 · Open 30 · R12 38 · MountFx 34 · Card6 48 · Proj 6 · Rework 64 · Art 4 · Iap 50</p>
+<script>
+(function(){
+  var KEY='earthdef-rev12g-r-1204', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

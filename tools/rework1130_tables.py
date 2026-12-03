@@ -340,6 +340,30 @@ REV12F_CONFIG = [
     ('Chapter_Step_HP', 1.07, R12F + '1.08 → 1.07 · 스테이지 20 부터 10 스테이지마다 적 체력 계단 (Chapter_Step_From)'),
 ]
 CONFIG += REV12F_CONFIG
+# 12-04 12차 밸런스 7차 (요청 사항/12차_밸런스_7차_적용명세.md 2절): 무과금 30일 80 → 40 스테이지 — 경제 19키, 전투 값 그대로
+R12G = '12차 밸런스 7차: '
+REV12_7_CONFIG = [
+    ('Base_Cost_Base', 450, R12G + '300 → 450 (무과금 30일 40스테이지 페이싱)'),
+    ('Base_Cost_Growth', 1.15, R12G + '1.085 → 1.15 (기지 레벨 폭주 완화)'),
+    ('Win_Gold_Base', 65, R12G + '200 → 65 (승리 기본 골드 조정)'),
+    ('Win_Gold_Per_Stage', 12, R12G + '40 → 12 (스테이지당 승리 골드 조정)'),
+    ('Win_Gold_Growth', 1.025, R12G + '1.05 → 1.025 (복리 골드 완만화)'),
+    ('Kill_Gold', 0.25, R12G + '1 → 0.25 (처치 골드 비중 정상화)'),
+    ('Patrol_Gold_Hour', 130, R12G + '400 → 130 (순찰, 골드 주머니 시간당 골드)'),
+    ('Patrol_Gold_Per_Stage', 24, R12G + '80 → 24 (스테이지당 순찰 골드)'),
+    ('Patrol_Gold_Growth', 1.025, R12G + '1.05 → 1.025 (Win_Gold_Growth 와 통일)'),
+    ('Win_Shards', 3, R12G + '12 → 3 (승리 조각 조정)'),
+    ('Win_Shards_Per_Stage', 0.25, R12G + '1 → 0.25 (스테이지당 조각 조정)'),
+    ('Patrol_Shards_Hour', 1, R12G + '4 → 1 (순찰 시간당 조각, 정수 유지 필수)'),
+    ('Gear_Up_Gold', 650, R12G + '150 → 650 (기지 대비 장비 쏠림 방지)'),
+    ('Gear_Up_Gold_Growth', 1.19, R12G + '1.1 → 1.19 (장비 레벨업 비용 곡선)'),
+    ('Drop_Win_N', 1, R12G + '2 → 1 (반복 승리 드롭 1개, 첫 클리어 +1 · 엘리트 +1 유지)'),
+    ('Survival_Drops', 2, R12G + '3 → 2 (엘리트 군단 승리 드롭)'),
+    ('Drop_Grade_Step', 35, R12G + '25 → 35 (30일 무과금 전설 안착, 신화 이상은 장기/합성)'),
+    ('Endless_Dia_Min', 2, R12G + '4 → 2 (무한 모드 분당 다이아)'),
+    ('Survival_Dia', 15, R12G + '30 → 15 (엘리트 군단 승리 다이아)'),
+]
+CONFIG += REV12_7_CONFIG
 CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,
