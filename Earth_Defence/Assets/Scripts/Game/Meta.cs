@@ -106,7 +106,18 @@ namespace EarthDef
         }
 
         // ---------- 엘리트 난이도 (기획서 11-1) ----------
-        public static bool EliteOpen(int stage) => S.best >= stage;
+        // 12-03 12차 #5: 그 스테이지를 보통에서 기지 체력 100% 로 깬 별 3개일 때만 (Config Clear_Stars_On 0 = 예전 "보통을 깨면")
+        public static bool StarsOn => Tables.Ci("Clear_Stars_On", 1) == 1;
+        public static bool EliteOpen(int stage) => StarsOn ? S.StageStars(stage) >= 3 : S.best >= stage;
+        /// <summary>엘리트가 열린 스테이지가 하나라도 있나</summary>
+        public static bool AnyEliteOpen { get { if (!StarsOn) return S.best >= 1; foreach (int v in S.stageStars) if (v >= 3) return true; return false; } }
+        /// <summary>엘리트에서 고를 수 있는 다음 · 이전 스테이지 (from 에서 d 쪽으로, 없으면 -1)</summary>
+        public static int NextEliteStage(int from, int d)
+        {
+            int max = Mathf.Min(Tables.Stages.Count, S.best);
+            for (int n = from + d; n >= 1 && n <= max; n += d) if (EliteOpen(n)) return n;
+            return -1;
+        }
 
         // ---------- 일일 미션 ----------
         static void MissionDayCheck()

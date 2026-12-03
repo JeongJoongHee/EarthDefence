@@ -19,12 +19,16 @@ namespace EarthDef
         int muzzle;
         public int shotsFired, fired, extraShots;
         bool IsGuardian => t.row.kind == "gun";
-        float baseY, baseScale = 1f;
+        float baseY, homeX, baseScale = 1f;
+        /// <summary>시험용: 대장 카피가 지금 디딘 땅 높이와의 차 (곡면 따라가기 확인) · 마지막 휩쓸기 레이저 시작 · 끝 각</summary>
+        public float FootGap => transform.position.y - baseY - (World.V ? World.FloorY(transform.position.x) - World.FloorY(homeX) : 0f);
+        public float MoveSpeed => Mathf.Abs(moveVel);
+        public static Vector2 LastSweep;
 
         public void Init(TurretInst inst, Vector2 pos)
         {
             t = inst; inst.unit = this;
-            transform.position = pos; baseY = pos.y; targetX = pos.x;
+            transform.position = pos; baseY = pos.y; targetX = homeX = pos.x;
             sr = gameObject.AddComponent<SpriteRenderer>();
             sr.sprite = IsGuardian ? Art.CostumeBody(Look) : Art.Turret(t.row.art);    // 11-20 코스튬
             sr.sortingOrder = IsGuardian ? 5 : 3;
@@ -353,6 +357,7 @@ namespace EarthDef
             if (t.row.kind == "laser" && (t.Has("mirror") || MirrorDrone.Live.Count > 0)) MirrorKeep();
             if (IsGuardian && Battle.I.lab != null && !Battle.I.lab.guardianFire) return;   // 시험장: 대장 카피 쏘기 끔
             PendStep(dt);       // 11-22 한 발 더 · 다시 치기
+            if (IsGuardian) ChargeFxStep(dt);   // 12차 #11 충전 폭주 연출
             if (Charging) { ChargeStep(dt); return; }
             cd -= dt;
             if (cd > 0) return;
@@ -376,15 +381,18 @@ namespace EarthDef
 
         void Move(float dt)
         {
+            // 12-03 12차 #2: 범위 Guardian_X_Max 1.5 > 4.3 (바깥 터렛 칸까지) · 지구 곡면(FloorY)을 따라 발이 뜨지 않게
+            // 12차 #3: 무게감 = 느린 최고 속도(Guardian_Move 5.8) · 긴 따라붙기(Guardian_Smooth 0.34) · 작은 뒤뚱 · 덜 기울기
             float max = Tables.Cf("Guardian_X_Max", 1.5f);
             var p = transform.position;
             p.x = Mathf.SmoothDamp(p.x, Mathf.Clamp(targetX, -max, max), ref moveVel, Tables.Cf("Guardian_Smooth", 0.22f), Tables.Cf("Guardian_Move", 14f), dt);
             float sp = Mathf.Abs(moveVel);
             if (sp < 0.15f) stillT += dt; else stillT = 0f;     // 11-29 거점 사격 태세
-            if (sp > 0.25f) walkPh += sp * dt * 2.2f; else walkPh = Mathf.MoveTowards(walkPh, Mathf.Round(walkPh / Mathf.PI) * Mathf.PI, dt * 4f);
-            p.y = baseY + Mathf.Abs(Mathf.Sin(walkPh)) * Mathf.Min(0.06f, sp * 0.02f);          // 뒤뚱
+            if (sp > 0.25f) walkPh += sp * dt * 1.7f; else walkPh = Mathf.MoveTowards(walkPh, Mathf.Round(walkPh / Mathf.PI) * Mathf.PI, dt * 4f);
+            float curve = World.V ? World.FloorY(p.x) - World.FloorY(homeX) : 0f;                 // 곡면 높이 차 (baseY 에는 탈것 높이 · 둥실이 들어 있음)
+            p.y = baseY + curve + Mathf.Abs(Mathf.Sin(walkPh)) * Mathf.Min(0.035f, sp * 0.012f);  // 뒤뚱
             transform.position = p;
-            moveLean = Mathf.Clamp(-moveVel * 1.6f, -7f, 7f);                                     // 가는 쪽으로 기움 (AimStep 에서 젖힘과 합쳐 돌림)
+            moveLean = Mathf.Clamp(-moveVel * 1.1f, -5.5f, 5.5f);                                 // 가는 쪽으로 기움 (AimStep 에서 젖힘과 합쳐 돌림)
         }
 
         void Fire(Enemy target, double mul = 1)
@@ -425,19 +433,31 @@ namespace EarthDef
                     float ang = Mathf.Atan2(target.Pos.y - Head.y, target.Pos.x - Head.x) * Mathf.Rad2Deg;
                     float w = t.row.radius * t.Area * (t.Has("lens") ? Tables.Cf("Lens_Width", 0.5f) : 1f);   // 11-29 수렴 렌즈
                     // 11-29 휘두르기 레이저: 왼쪽 칸 = 왼쪽에서 오른쪽으로 한 번 · 오른쪽 칸 = 반대 (사령탑 배치 = 목표 둘레 ±50도)
-                    float sf = float.NaN, st = 0f;
+                    float sf = float.NaN, st = 0f, smin = float.NaN, smax = float.NaN;
                     if (t.Has("sweep"))
                     {
-                        if (World.V) { sf = Tables.Cf("Sweep_From", 160f); st = Tables.Cf("Sweep_To", 20f); if (transform.position.x > 0.05f) (sf, st) = (st, sf); }
+                        if (World.V)
+                        {   // 12-03 12차 #4: 예전 고정 각(160 > 20도)은 바깥 칸에서 반쯤 화면 밖을 훑음 → 화면 왼쪽 끝 ~ 오른쪽 끝(여백 Sweep_Margin_X)을 겨누는 각을 칸마다 계산
+                            float pad = Tables.Cf("Sweep_Margin_X", 0.55f);
+                            float ty = Mathf.Min(World.SpawnY - 0.8f, Tables.Cf("Sweep_Target_Y", 6.5f));
+                            var h = Head;
+                            float aL = Mathf.Atan2(ty - h.y, -World.HalfW + pad - h.x) * Mathf.Rad2Deg;
+                            float aR = Mathf.Atan2(ty - h.y, World.HalfW - pad - h.x) * Mathf.Rad2Deg;
+                            if (Tables.Ci("Sweep_Fit_Screen", 1) != 1) { aL = Tables.Cf("Sweep_From", 135f); aR = Tables.Cf("Sweep_To", 45f); }
+                            smin = Mathf.Min(aL, aR); smax = Mathf.Max(aL, aR);
+                            sf = aL; st = aR;
+                            if (transform.position.x > 0.05f) (sf, st) = (st, sf);
+                            LastSweep = new Vector2(sf, st);
+                        }
                         else { sf = ang + 50f; st = ang - 50f; }
                     }
                     double fin = Tables.C("Laser_Finish_Rate", 150) * t.S("laser_finish") * mul;          // 11-29 오버차지 피니시
-                    b.Add(new Beam(t, Head, ang, t.Duration, t.row.tick, w, R) { sweepFrom = sf, sweepTo = st, finishRate = fin, canMirror = true });
+                    b.Add(new Beam(t, Head, ang, t.Duration, t.row.tick, w, R) { sweepFrom = sf, sweepTo = st, sweepMin = smin, sweepMax = smax, finishRate = fin, canMirror = true });
                     int extra = (int)t.S("beam_split");
                     for (int i = 0; i < extra; i++)
                     {
                         float off = ((i % 2 == 0) ? 1 : -1) * 14f * (i / 2 + 1);
-                        b.Add(new Beam(t, Head, ang + off, t.Duration, t.row.tick, w * 0.7f, R * Tables.C("Laser_Split_Mul", 0.5)) { sweepFrom = sf, sweepTo = st, sweepOff = off, finishRate = fin * 0.5, canMirror = true });
+                        b.Add(new Beam(t, Head, ang + off, t.Duration, t.row.tick, w * 0.7f, R * Tables.C("Laser_Split_Mul", 0.5)) { sweepFrom = sf, sweepTo = st, sweepOff = off, sweepMin = smin, sweepMax = smax, finishRate = fin * 0.5, canMirror = true });
                     }
                     break;
                 }
@@ -481,11 +501,20 @@ namespace EarthDef
                 case "missile":
                     for (int i = 0; i < t.Shots; i++)
                     {
-                        var d = Rot(HeadDir, (i - (t.Shots - 1) / 2f) * 25f);   // 11-18: 머리(45°) 쪽으로 나감
+                        // 12-03 12차 #10: 단일 집중 유도탄은 첫 발이 바깥 칸에서 화면 밖으로 나가 사라지던 헛발 → 목표를 바로 겨눔 · 펼침 10도 · 빨리 꺾음
+                        bool focus = FocusMissile && Tables.Ci("Focus_Missile_Aim", 1) == 1;
+                        var d = focus ? Rot((target.Pos - Head).normalized, (i - (t.Shots - 1) / 2f) * 10f)
+                                      : Rot(HeadDir, (i - (t.Shots - 1) / 2f) * 25f);   // 11-18: 머리(45°) 쪽으로 나감
                         bool arc = t.Has("arc");   // 11-29 고공 선회 가속: 바깥으로 크게 꺾여 나가 천천히 돌아옴
-                        if (arc) d = Rot(d, ((fired + i) % 2 == 0 ? 1 : -1) * Tables.Cf("Missile_Arc_Deg", 75f));
+                        if (arc)
+                        {   // 12차 #10: 집중 유도탄 + 바깥 칸이면 벽 쪽이 아니라 전장 안쪽으로만 꺾음 (Rot 은 반시계 — 왼쪽 칸은 -, 오른쪽 칸은 +)
+                            float px = transform.position.x;
+                            int side = focus && Mathf.Abs(px) > 1.8f ? (px < 0 ? -1 : 1) : ((fired + i) % 2 == 0 ? 1 : -1);
+                            d = Rot(d, side * Tables.Cf("Missile_Arc_Deg", 75f));
+                        }
+                        float turn = focus ? (arc ? 2.4f : 8.5f) : (arc ? 1.2f : 4.5f);
                         var m = new Projectile(t, mul < 0.999 ? "mini_missile" : "missile", Head, d, t.row.speed, R, 0, 1f)
-                            { target = target, turn = arc ? 1.2f : 4.5f, turnUp = arc ? 3f : 0f, life = arc ? 7f : 5f, hitR = 0.25f, lockOnly = FocusMissile };
+                            { target = target, turn = turn, turnUp = arc ? 3f : 0f, life = arc ? 7f : 5f, hitR = 0.25f, lockOnly = FocusMissile };
                         Fx.Sparks(Head, Projectile.ShotColor("missile"), 4, 2.5f, 0.9f, 80f, -90f + Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
                         double k = mul;
                         m.onHit = (p, e) => MissileHit(p.pos, e, k, 1 + t.S("arc") / 100.0 * Mathf.Clamp01(p.age / Tables.Cf("Missile_Arc_Time", 1.6f)));
@@ -746,7 +775,7 @@ namespace EarthDef
             {
                 var d = Rot(dir, (i - (shots - 1) / 2f) * gap);
                 var pr = new Projectile(t, chargeShot ? "bullet_charge" : "bullet", from, d, t.row.speed, rate * mul, t.Pierce + (chargeShot ? 3 : 0), 1f);
-                if (sg) pr.life = t.Range / Mathf.Max(1f, t.row.speed) * 1.15f;   // 가까이에서만
+                if (sg) { pr.life = t.Range / Mathf.Max(1f, t.row.speed) * Tables.Cf("Shotgun_Life_Mul", 1f); pr.onEnd = p => { if (p.life <= 0) Fx.Puff(p.pos, 0.22f); }; }   // 가까이에서만 — 12차 #9: 1.15 > 1 (사거리 끝에서 사라짐 + 작은 연기)
                 pr.onHit = (p, e) =>
                 {
                     Combat.Hit(t, e, p.rate);
@@ -755,7 +784,47 @@ namespace EarthDef
                 b.Add(pr);
             }
             shotsFired++;
-            if (t.Has("charge") && charge >= Tables.C("Charge_Need", 120)) { charge = 0; chargeT = Tables.Cf("Charge_Time", 5f); }
+            if (t.Has("charge") && charge >= Tables.C("Charge_Need", 120)) { charge = 0; chargeT = Tables.Cf("Charge_Time", 5f); ChargeBurstStart(); }
+        }
+
+        // ---------- 12-03 12차 #11: 충전 사격 발동 = "초사이언처럼 기운이 팡팡팡" ----------
+        // 발동 순간 금빛 고리 3번(0 · 0.14 · 0.28초, 점점 크게) + "충전 폭주!" + 살짝 흔들림 · 충전 중 5초 동안 몸 뒤 금빛 오라가 일렁이고 발밑에서 불티가 솟음
+        int chargeBursts; float chargeBurstT, chargeSparkT; SpriteRenderer chargeAura;
+        public static int ChargeBurstCount;   // 시험용: 터진 금빛 고리 수
+        public bool AuraOn => chargeAura && chargeAura.enabled;
+        static bool ChargeFxOn => Tables.Ci("Charge_Burst_Fx", 1) == 1;
+        Vector2 BodyCenter => transform.TransformPoint(new Vector3(0, 0.8f, 0));
+        void ChargeBurstStart()
+        {
+            if (!ChargeFxOn) return;
+            chargeBursts = 3; chargeBurstT = 0f; chargeSparkT = 0f;
+            Fx.Word(Head + Vector2.up * 0.9f, L.T("charge_burst"), Art.Hex("#ffe45c"));
+            Fx.Shake(0.055f, 0.16f);
+            Audio.Play(Audio.Sfx.Break, 0.85f);
+            if (!chargeAura)
+            {
+                var g = new GameObject("ChargeAura"); g.transform.SetParent(transform, false); g.transform.localPosition = new Vector3(0, 0.8f, 0);
+                chargeAura = g.AddComponent<SpriteRenderer>(); chargeAura.sprite = Art.Fx("glow"); chargeAura.sortingOrder = 4; Art.Additive(chargeAura);
+            }
+            chargeAura.enabled = true;
+        }
+        void ChargeFxStep(float dt)
+        {
+            if (chargeBursts > 0 && (chargeBurstT -= dt) <= 0)
+            {
+                int idx = 3 - chargeBursts; chargeBursts--; chargeBurstT = 0.14f; ChargeBurstCount++;
+                float r = 1.05f + 0.5f * idx; var c = BodyCenter;
+                Fx.Ring(c, r, Art.Hex("#ffe45c"));
+                Fx.Glow(c, r * 0.75f, new Color(1f, 0.85f, 0.25f, 0.85f), 0.25f);
+                Fx.Sparks(c, Art.Hex("#fff18a"), 14, 5.2f, 1.05f, 150f, 90f);
+                if (idx > 0) Audio.Play(Audio.Sfx.Upgrade, 0.55f + idx * 0.1f);
+            }
+            if (!chargeAura || !chargeAura.enabled) return;
+            if (!Charging) { chargeAura.enabled = false; return; }
+            float tt = Time.time, k = Tables.Cf("Charge_Aura_Size", 2f);
+            chargeAura.transform.localScale = new Vector3((1.25f + 0.16f * Mathf.Sin(tt * 28f)) * k, (1.65f + 0.22f * Mathf.Cos(tt * 33f)) * k, 1);
+            var ac = Art.Hex("#ffd84a"); ac.a = 0.55f + 0.27f * (0.5f + 0.5f * Mathf.Sin(tt * 19f)); chargeAura.color = ac;
+            if ((chargeSparkT -= dt) <= 0) { chargeSparkT = 0.16f; Fx.Sparks((Vector2)transform.position + Vector2.up * 0.1f, Art.Hex("#ffe97a"), 5, 4.0f, 0.8f, 65f, 90f); }
         }
 
         void ChargeStep(float dt)

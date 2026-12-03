@@ -316,7 +316,7 @@ namespace EarthDef.EditorTools
                     {
                         // 엘리트 난이도 도전: 엘리트 n = 보통 n + off 의 적 → 보통을 그만큼 앞서 깼으면 도전 (지면 힘이 오를 때까지 하루 한 번)
                         int en = S.eliteBest + 1;
-                        bool eliteOk = a.elite && en <= S.best && en <= top && en + off <= S.best + a.eliteAhead;
+                        bool eliteOk = a.elite && en <= S.best && en <= top && en + off <= S.best + a.eliteAhead && Meta.EliteOpen(en);   // 12차 #5: 보통 별 3개 스테이지만
                         bool eliteWait = elitePowerAtLoss > 0 && pw < elitePowerAtLoss * (1 + a.retryGain) && elitePushedToday;
                         if (eliteOk && !eliteWait)
                         {

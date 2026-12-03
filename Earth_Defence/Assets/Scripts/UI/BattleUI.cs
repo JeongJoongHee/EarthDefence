@@ -15,6 +15,10 @@ namespace EarthDef
         public Battle b;
         Text stageT, timeT, lvT, hpT, speedT, banner, shieldT;
         Image expFill, chargeFill, hpFill, shieldFill;
+        // 12-03 12차 #8 기지 체력: 따라오는 줄 · 떨림 · 판 번쩍
+        Image hpTrail, hpBgImg; Color hpBgCol; float hpK = 1, hpTrailK = 1, hpTrailHold, hpShake, hpFlash;
+        public float HpTrailK => hpTrailK;   // 시험용
+        public float HpK => hpK;
         RectTransform routeShip, routeDone; float routeX0, routeW;
         RectTransform hpBox, chargeBox, bannerBox;
         // 11-21 특수 능력 단추 (왼쪽 아래 = 대장 카피 버닝 · 오른쪽 아래 = 돔 얼음 파동)
@@ -93,6 +97,12 @@ namespace EarthDef
             var heart = UIKit.Img(hpBox, Art.Icon("heart"), "Heart"); heart.raycastTarget = false; heart.rectTransform.TL(14, 12, 64, 64);
             hpT = UIKit.Label(hpBox, "", 34, Art.Ink, TextAnchor.MiddleCenter, false); hpT.rectTransform.TL(82, 4, 196, 42);
             hpFill = UIKit.Bar(hpBox, Art.Green, "HpBar"); hpFill.transform.parent.GetComponent<RectTransform>().TL(82, 48, 192, 30);
+            // 12-03 12차 #8: 깎인 만큼 연분홍 줄이 0.25초 남았다 따라옴 (초록 줄 뒤)
+            hpTrail = UIKit.Img(hpFill.transform.parent, Art.UI("fill"), "HpTrail"); hpTrail.color = Art.Hex("#ffcccc"); hpTrail.raycastTarget = false;
+            { var rt = hpTrail.rectTransform; var fr = hpFill.rectTransform; rt.anchorMin = fr.anchorMin; rt.anchorMax = fr.anchorMax; rt.offsetMin = fr.offsetMin; rt.offsetMax = fr.offsetMax; rt.pivot = fr.pivot; }
+            hpTrail.type = hpFill.type; hpTrail.fillMethod = hpFill.fillMethod; hpTrail.fillOrigin = hpFill.fillOrigin;
+            hpTrail.transform.SetSiblingIndex(hpFill.transform.GetSiblingIndex());
+            hpBgImg = hpBg; hpBgCol = hpBg.color;
             shieldFill = UIKit.Bar(hpFill.transform.parent, Art.Sky, "Shield"); var shTrack = shieldFill.transform.parent.GetComponent<Image>(); if (shTrack) shTrack.color = new Color(1, 1, 1, 0);
             shieldFill.transform.parent.GetComponent<RectTransform>().Fill();
             shieldT = UIKit.Label(hpBox, "", 26, Art.Sky, TextAnchor.MiddleLeft); shieldT.rectTransform.TL(296, 46, 160, 36);
@@ -195,17 +205,30 @@ namespace EarthDef
             return box;
         }
 
+        /// <summary>12-03 12차 #7 (스케치): 버닝 = 화면 왼쪽 아래 모서리 · 돔 = 오른쪽 아래 모서리에 고정 (Config Skill_Btn_Corner 0 = 예전 바깥 터렛 위)</summary>
+        static bool SkillCorner => Tables.Ci("Skill_Btn_Corner", 1) == 1;
+        bool skillPlaced;
+        void PlaceSkillCorners()
+        {
+            skillPlaced = true;
+            float side = Tables.Cf("Skill_Btn_Side_Margin", 26f), bottom = Tables.Cf("Skill_Btn_Bottom_Margin", 26f);
+            if (burnBox) burnBox.Place(0, 0, new Vector2(side, bottom), new Vector2(150, 186), new Vector2(0, 0));
+            if (domeBox) domeBox.Place(1, 0, new Vector2(-side, bottom), new Vector2(150, 186), new Vector2(1, 0));
+        }
+
         void SkillRefresh()
         {
+            bool corner = SkillCorner;
+            if (corner && !skillPlaced) PlaceSkillCorners();
             float x = Tables.Cf("Skill_Btn_X", 4.4f), y = World.GroundY + Tables.Cf("Skill_Btn_Y", 2.7f);
             if (burnBox)
             {
-                burnBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(-x, y));
+                if (!corner) burnBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(-x, y));
                 OneSkill(burnBox, burnFace, burnCdImg, burnCdT, b.skillCdG, b.BurnCdMax, b.CanBurn, b.Burning, ref lastBurnSec);
             }
             if (domeBox)
             {
-                domeBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(x, y));
+                if (!corner) domeBox.anchoredPosition = UIRoot.I.WorldToUI(new Vector2(x, y));
                 OneSkill(domeBox, domeFace, domeCdImg, domeCdT, b.DomeSpent ? 0f : b.skillCdD, b.DomeCdMax, b.CanDome, b.domeAtkT > 0 || b.Invulnerable, ref lastDomeSec);
                 if (b.DomeSpent) domeCdImg.fillAmount = 1f;   // 다 쓴 뒤엔 회색으로 덮어 둠
                 if (domeUsesT && b.DomeLeft != lastUses) { lastUses = b.DomeLeft; domeUsesT.text = $"{b.DomeLeft}/{b.frame.uses}"; }
@@ -227,12 +250,13 @@ namespace EarthDef
         // 얼굴(등급 색 고리) · [보스]/[중간 보스] 꼬리표 · 이름 · 남은 % · 깎인 만큼 흰 줄이 잠깐 남았다 따라옴 · 10% 눈금 · 맞으면 살짝 떨림 · 30% 아래 깜빡임
         public static bool BossBarOn => Tables.Ci("Boss_Bar_On", 1) == 1;
         RectTransform bossBar; CanvasGroup bossGroup; Image bossRing, bossFace, bossTag, bossFill, bossTrail; Text bossTagT, bossName, bossPct;
-        Enemy bossOf; float bossK = 1, bossTrailK = 1, bossHold, bossShake, bossPop = 1; int bossPctN = -1; Vector2 bossBarPos; Color bossCol;
+        Enemy bossOf; bool bossShown; float bossK = 1, bossTrailK = 1, bossHold, bossShake, bossPop = 1; int bossPctN = -1; Vector2 bossBarPos; Color bossCol;
         /// <summary>시험용</summary>
         public Enemy BossOf => bossOf;
         public float BossTrailK => bossTrailK;
         public float BossK => bossK;
         public float BossAlpha => bossGroup ? bossGroup.alpha : 0;
+        public bool BossBarActive => bossBar && bossBar.gameObject.activeSelf;
         void BuildBossBar(float y)
         {
             bossBar = UIKit.Rect(root, "BossBar"); bossBar.TL(96, y, 888, 116); bossBarPos = bossBar.anchoredPosition;
@@ -273,6 +297,7 @@ namespace EarthDef
             UIKit.Fit(bossName, e.row.name, 32);
             bossK = bossTrailK = Mathf.Clamp01((float)(e.hp / System.Math.Max(1, e.maxHp))); bossHold = 0; bossShake = 0; bossPop = 0; bossPctN = -1;
             bossFill.color = bossCol;
+            bossShown = true;
             bossBar.gameObject.SetActive(true);
         }
         void BossBarStep(float dt)
@@ -283,15 +308,17 @@ namespace EarthDef
                 if (e != null && !e.dead && (e.row.IsBoss || e.row.IsElite) && (want == null || (e.row.IsBoss && !want.row.IsBoss))) want = e;
             if (want != null && want != bossOf) SetBoss(want);
             b.BossBarOf = want;
-            if (bossOf == null) return;
-            float k = bossOf.dead ? 0 : Mathf.Clamp01((float)(bossOf.hp / System.Math.Max(1, bossOf.maxHp)));
+            // 12-03 12차 #1: 죽은 중간 보스는 바로 Destroy 되어 bossOf == null (Unity 의 == ) → 예전엔 여기서 빠져나가 사라지기가 영영 안 돌았음 → bossShown 으로 판단
+            if (!bossShown) return;
+            bool alive = bossOf != null && !bossOf.dead;
+            float k = alive ? Mathf.Clamp01((float)(bossOf.hp / System.Math.Max(1, bossOf.maxHp))) : 0f;
             if (k < bossK - 0.0001f) { bossShake = Mathf.Max(bossShake, Mathf.Lerp(0.08f, 0.2f, Mathf.Clamp01((bossK - k) * 10))); bossHold = Tables.Cf("Boss_Bar_Trail_Wait", 0.35f); }
             bossK = k;
             if (bossTrailK < k) bossTrailK = k;                                     // 회복이면 바로
             else if (bossHold > 0) bossHold -= dt;
             else bossTrailK = Mathf.MoveTowards(bossTrailK, k, dt * Mathf.Max(0.5f, (bossTrailK - k) * 4f));
             UIKit.SetBar(bossFill, k); UIKit.SetBar(bossTrail, bossTrailK);
-            int pct = Mathf.CeilToInt(k * 100);
+            int pct = alive ? Mathf.CeilToInt(k * 100) : 0;
             if (pct != bossPctN) { bossPctN = pct; bossPct.text = L.F("boss_bar_hp", pct); }
             bossFill.color = k < 0.3f && k > 0 ? Color.Lerp(bossCol, Color.white, (Mathf.Sin(Time.unscaledTime * 12f) + 1) * 0.2f) : bossCol;
             // 나타남(톡 커짐) · 떨림 · 사라짐
@@ -304,7 +331,7 @@ namespace EarthDef
             }
             if (bossShake > 0) bossShake = Mathf.Max(0, bossShake - dt);
             bossBar.anchoredPosition = bossBarPos + new Vector2(Mathf.Sin(Time.unscaledTime * 95f) * 26f * bossShake, 0);
-            if (want == null && bossGroup.alpha <= 0) { bossOf = null; bossBar.gameObject.SetActive(false); }
+            if (want == null && bossGroup.alpha <= 0.001f) { bossOf = null; bossShown = false; bossGroup.alpha = 0f; bossBar.gameObject.SetActive(false); }
         }
 
         void Update()
@@ -339,9 +366,17 @@ namespace EarthDef
             routeShip.anchoredPosition = new Vector2(routeX0 + routeW * rk, routeShip.anchoredPosition.y);
             routeDone.sizeDelta = new Vector2(routeW * rk, routeDone.sizeDelta.y);
             double hp = System.Math.Ceiling(b.baseHp), sh = System.Math.Ceiling(b.shield);
-            if (hp != lastHp) { lastHp = hp; hpT.text = Num.Comma(b.baseHp); UIKit.SetBar(hpFill, (float)(b.baseHp / System.Math.Max(1, b.baseMax))); }
+            if (hp != lastHp)
+            {
+                lastHp = hp; hpT.text = Num.Comma(b.baseHp);
+                float nk = (float)(b.baseHp / System.Math.Max(1, b.baseMax));
+                if (nk < hpK - 0.0001f && Tables.Ci("Dome_Hit_Fx", 1) == 1) { hpTrailHold = 0.25f; hpShake = 0.14f; hpFlash = 0.22f; }
+                hpK = nk; UIKit.SetBar(hpFill, nk);
+            }
+            HpFxStep(Time.unscaledDeltaTime);
             if (sh != lastShield) { lastShield = sh; shieldT.text = b.shield > 0 ? "+" + Num.Comma(b.shield) : ""; UIKit.SetBar(shieldFill, b.shieldMax > 0 ? (float)(b.shield / b.shieldMax) * 0.35f : 0f); }
-            hpBox.anchoredPosition = UIRoot.I.WorldToUI(World.V ? new Vector2(0f, World.GroundY - 1.25f) : new Vector2(Tables.Cf("Hp_Plate_X", -3.6f), World.GroundY - 1.0f));
+            hpBox.anchoredPosition = UIRoot.I.WorldToUI(World.V ? new Vector2(0f, World.GroundY - 1.25f) : new Vector2(Tables.Cf("Hp_Plate_X", -3.6f), World.GroundY - 1.0f))
+                                     + new Vector2(hpShake > 0 ? Mathf.Sin(Time.unscaledTime * 90f) * 8f * (hpShake / 0.14f) : 0f, 0f);
             SkillRefresh();
             var g = b.Guardian;
             bool showCharge = g != null && g.t.Has("charge");
@@ -352,6 +387,19 @@ namespace EarthDef
                 chargeFill.color = g.Charging ? Art.Sky : Art.Gold;
                 UIKit.SetBar(chargeFill, g.ChargeK);
             }
+        }
+
+        /// <summary>12차 #8: 체력이 깎이면 연분홍 줄이 0.25초 남았다가 따라오고, 판이 좌우로 8px 떨리며 옅은 붉은색으로 번쩍</summary>
+        void HpFxStep(float dt)
+        {
+            if (!hpTrail) return;
+            if (hpTrailK < hpK) hpTrailK = hpK;
+            else if (hpTrailHold > 0) hpTrailHold -= dt;
+            else hpTrailK = Mathf.MoveTowards(hpTrailK, hpK, dt * Mathf.Max(0.4f, (hpTrailK - hpK) * 4f));
+            UIKit.SetBar(hpTrail, hpTrailK);
+            if (hpShake > 0) hpShake = Mathf.Max(0, hpShake - dt);
+            if (hpFlash > 0) { hpFlash = Mathf.Max(0, hpFlash - dt); hpBgImg.color = Color.Lerp(hpBgCol, Art.Hex("#ffd4d4"), hpFlash / 0.22f); }
+            else if (hpBgImg.color != hpBgCol) hpBgImg.color = hpBgCol;
         }
 
         void OnChanged()
@@ -594,20 +642,31 @@ namespace EarthDef
             Popup.CloseAll();
             var s = SaveData.Cur;
             string title = b.mode == "endless" ? L.T("mode_endless") : b.mode == "survival" && b.won ? L.T("survival_win") : b.won ? L.T("win") : L.T("lose");
-            var p = Popup.Make(title, 900, b.drops.Count > 0 ? 1300 : 1100, null, false);
+            // 12-03 12차 #5: 보통 스테이지를 이기면 트로피 아래 별 3칸 + 남은 체력 안내 (그만큼 창이 길어짐)
+            bool starShow = b.ClearStars > 0 && Meta.StarsOn;
+            float sy = starShow ? 120 : 0;
+            var p = Popup.Make(title, 900, (b.drops.Count > 0 ? 1300 : 1100) + sy, null, false);
             var ic = UIKit.Img(p.win, Art.Icon(b.won ? "trophy" : "skull"), "Icon"); ic.rectTransform.Place(0.5f, 1, new Vector2(0, -130), new Vector2(150, 150), new Vector2(0.5f, 1));
-            p.Text((b.mode == "endless" ? L.F("endless_time", Num.Clock(b.time)) : b.mode == "survival" ? L.T("mode_survival") : L.F("stage_n", b.stageNo)) + "   " + L.F("kills", b.kills) + "   " + L.F("lv", b.level), 300, 34, Art.Brown);
-            if (b.FirstClear) { var fc = p.Text(L.F("first_clear", Tables.Ci("First_Clear_Mul", 2)), 350, 34, Art.Green2); fc.name = "FirstClear"; }   // 11차 #4: 30 > 34
+            if (starShow)
+            {
+                var row = UIKit.Rect(p.win, "ClearStars"); row.Place(0.5f, 1, new Vector2(0, -288), new Vector2(240, 72), new Vector2(0.5f, 1));
+                for (int i = 0; i < 3; i++) { var si = UIKit.Img(row, Art.Icon("star"), "Star" + i); si.raycastTarget = false; si.color = i < b.ClearStars ? Color.white : Art.Hex("#5a4d44"); si.rectTransform.TL(i * 84, 0, 72, 72); }
+                int pct = Mathf.Clamp(Mathf.FloorToInt((float)(b.baseHp / System.Math.Max(1, b.baseMax)) * 100f), 0, 100);
+                var st = p.Text(b.ClearStars >= 3 ? L.T("clear_star_3") : L.F("clear_star_need", pct), 366, 30, b.ClearStars >= 3 ? Art.Green2 : Art.Hex("#b0602a"));
+                st.name = "StarNote";
+            }
+            p.Text((b.mode == "endless" ? L.F("endless_time", Num.Clock(b.time)) : b.mode == "survival" ? L.T("mode_survival") : L.F("stage_n", b.stageNo)) + "   " + L.F("kills", b.kills) + "   " + L.F("lv", b.level), 300 + sy, 34, Art.Brown);
+            if (b.FirstClear) { var fc = p.Text(L.F("first_clear", Tables.Ci("First_Clear_Mul", 2)), 350 + sy, 34, Art.Green2); fc.name = "FirstClear"; }   // 11차 #4: 30 > 34
             // 8차 수정안 "종료 및 성공 팝업창에서 재화 획득 경계선 필요": 보상 줄 둘레에 테두리 판 (다이아가 있으면 한 줄 더 길게)
             var box = UIKit.FrameBox(p.win, "card_white", Art.Gold, "RewardBox", false); box.raycastTarget = false;   // 11차 #4: 금빛 강조 테두리
-            box.rectTransform.Place(0.5f, 1, new Vector2(0, -400), new Vector2(620, b.rewardDia > 0 ? 344 : 244), new Vector2(0.5f, 1));
-            var coin = UIKit.Img(p.win, Art.Icon("coin"), "Coin"); coin.rectTransform.Place(0.5f, 1, new Vector2(-170, -420), new Vector2(100, 100), new Vector2(0.5f, 1));
-            var g = UIKit.Label(p.win, "+" + Num.F(b.RewardGold), 60, Art.Gold); g.rectTransform.Place(0.5f, 1, new Vector2(50, -420), new Vector2(360, 100), new Vector2(0.5f, 1));
-            var shard = UIKit.Img(p.win, Art.Icon("shard"), "Shard"); shard.rectTransform.Place(0.5f, 1, new Vector2(-170, -540), new Vector2(90, 90), new Vector2(0.5f, 1));
-            var sh = UIKit.Label(p.win, "+" + b.RewardShards, 52, Art.Sky); sh.rectTransform.Place(0.5f, 1, new Vector2(50, -540), new Vector2(360, 90), new Vector2(0.5f, 1));
+            box.rectTransform.Place(0.5f, 1, new Vector2(0, -400 - sy), new Vector2(620, b.rewardDia > 0 ? 344 : 244), new Vector2(0.5f, 1));
+            var coin = UIKit.Img(p.win, Art.Icon("coin"), "Coin"); coin.rectTransform.Place(0.5f, 1, new Vector2(-170, -420 - sy), new Vector2(100, 100), new Vector2(0.5f, 1));
+            var g = UIKit.Label(p.win, "+" + Num.F(b.RewardGold), 60, Art.Gold); g.rectTransform.Place(0.5f, 1, new Vector2(50, -420 - sy), new Vector2(360, 100), new Vector2(0.5f, 1));
+            var shard = UIKit.Img(p.win, Art.Icon("shard"), "Shard"); shard.rectTransform.Place(0.5f, 1, new Vector2(-170, -540 - sy), new Vector2(90, 90), new Vector2(0.5f, 1));
+            var sh = UIKit.Label(p.win, "+" + b.RewardShards, 52, Art.Sky); sh.rectTransform.Place(0.5f, 1, new Vector2(50, -540 - sy), new Vector2(360, 90), new Vector2(0.5f, 1));
             if (b.drops.Count > 0)
             {
-                float dy = b.rewardDia > 0 ? 764 : 664;      // 8차: 보상 판 아래 끝(644 · 744)보다 아래
+                float dy = (b.rewardDia > 0 ? 764 : 664) + sy;      // 8차: 보상 판 아래 끝(644 · 744)보다 아래
                 p.Text(L.T("drops"), dy, 32, Art.Brown);
                 var dl = p.Text(string.Join(", ", b.drops), dy + 46, 28, Art.Ink, 150);
                 dl.horizontalOverflow = HorizontalWrapMode.Wrap; dl.verticalOverflow = VerticalWrapMode.Overflow;
@@ -615,8 +674,8 @@ namespace EarthDef
             if (b.eliteMode) { var cr = UIKit.Img(p.win, Art.Icon("crown"), "Elite"); cr.rectTransform.Place(0.5f, 1, new Vector2(110, -120), new Vector2(80, 80), new Vector2(0.5f, 1)); }
             if (b.rewardDia > 0)
             {
-                var dIc = UIKit.Img(p.win, Art.Icon("diamond"), "DiaIcon"); dIc.rectTransform.Place(0.5f, 1, new Vector2(-170, -646), new Vector2(84, 84), new Vector2(0.5f, 1));
-                var dT = UIKit.Label(p.win, "+" + Num.F(b.rewardDia) + " " + L.T("dia"), 48, Art.Sky); dT.rectTransform.Place(0.5f, 1, new Vector2(50, -646), new Vector2(360, 90), new Vector2(0.5f, 1));
+                var dIc = UIKit.Img(p.win, Art.Icon("diamond"), "DiaIcon"); dIc.rectTransform.Place(0.5f, 1, new Vector2(-170, -646 - sy), new Vector2(84, 84), new Vector2(0.5f, 1));
+                var dT = UIKit.Label(p.win, "+" + Num.F(b.rewardDia) + " " + L.T("dia"), 48, Art.Sky); dT.rectTransform.Place(0.5f, 1, new Vector2(50, -646 - sy), new Vector2(360, 90), new Vector2(0.5f, 1));
             }
             // 3차 [초안] 광고 보고 보상 2배 (한 판 1번)
             var ab = p.Btn(b.adDoubled ? "btn_gray" : "btn_purple", null, 0, 200, 600, () =>

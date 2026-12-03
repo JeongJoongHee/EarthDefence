@@ -96,6 +96,15 @@ namespace EarthDef
         FrameRow frameRow; bool layoutV;
         public bool RabbitDown { get; private set; }
         float glowT; Color glowCol;
+        // 12-03 12차 #8: 돔이 맞으면 옅은 붉은색 번쩍 (보호막만 깎이면 하늘색) — 최대 55% 섞고 0.24초에 원래 색
+        float domeHitT; Color domeHitCol, domeBaseTint = Color.white;
+        public static int DomeHits;          // 시험용
+        public bool DomeFlashing => domeHitT > 0;
+        public void DomeHit(bool shieldOnly)
+        {
+            if (!tower || Tables.Ci("Dome_Hit_Fx", 1) != 1) return;
+            domeHitT = 0.24f; domeHitCol = shieldOnly ? Art.Hex("#88d8ff") : Art.Hex("#ff6b6b"); DomeHits++;
+        }
         public SpriteRenderer SlotMark(int slot) => slotMarks[Mathf.Clamp(slot - 1, 0, 3)];
 
         /// <summary>기지 외형 (3차 → 11-18 사령탑 7종): 외형마다 다른 사령탑 그림 + 둘레 은은한 빛</summary>
@@ -116,6 +125,7 @@ namespace EarthDef
                 tower.color = Color.white;
             }
             glowCol = f != null && f.id != "basic" ? f.glow : new Color(1, 1, 1, 0);
+            domeBaseTint = tower.color; domeHitT = 0;
         }
         /// <summary>사령탑 그림 420x1440 (PPU 100) — 피벗 = 왼쪽 아래에서 땅 높이(아래 40px)</summary>
         static Sprite TowerSprite(string path) => Art.Get(path, 100f, new Vector2(0f, 40f / 1440f));
@@ -280,6 +290,13 @@ namespace EarthDef
                 if (down != RabbitDown) { RabbitDown = down; rabbit.sprite = Art.Get("Bg/moon_rabbit_" + (down ? 1 : 0), 100f); }
             }
             if (towerGlow) { glowT += Time.deltaTime; var c = glowCol; c.a = glowCol.a > 0 ? 0.22f + 0.08f * Mathf.Sin(glowT * 1.6f) : 0; towerGlow.color = c; }
+            if (domeHitT > 0 && tower)
+            {   // 12차 #8 돔 피격 번쩍
+                domeHitT = Mathf.Max(0, domeHitT - Time.deltaTime);
+                float k = domeHitT / 0.24f;
+                tower.color = Color.Lerp(domeBaseTint, domeHitCol, k * 0.55f);
+                if (towerGlow) { var gc = domeHitCol; gc.a = 0.35f * k; if (gc.a > towerGlow.color.a) towerGlow.color = gc; }
+            }
             if (cam && Mathf.Abs(cam.aspect - lastAspect) > 0.001f) { lastAspect = cam.aspect; Fit(); if (moon) PlaceMoon(); }
             StarStep(Time.deltaTime);
             SteamStep(Time.deltaTime);   // 12-02 11차 #1 #5 온천 김

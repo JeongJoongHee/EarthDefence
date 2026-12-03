@@ -29,6 +29,7 @@ namespace EarthDef
         Button startB, prevB, nextB, patrolB, normalB, eliteB;
         // 터렛 탭
         Text baseLvT, baseDescT, baseCostT;
+        Text cpBattle, cpTurret;      // 12차 #15 전투력 알약 (전투 탭 · 터렛 탭)
         Button baseB;
         readonly List<(string id, Text lv, Text shards, Image bar, Button btn, Text cost)> rows = new();
         public GearTab gearTab;
@@ -79,6 +80,7 @@ namespace EarthDef
             content = UIKit.Rect(root, "Content");
             content.anchorMin = Vector2.zero; content.anchorMax = Vector2.one; content.offsetMin = new Vector2(0, 184); content.offsetMax = new Vector2(0, -140);
             SetTab(Mathf.Clamp(lastTab, 0, Tabs.Length - 1));
+            CombatPower.Sync();      // 12차 #15: 판에서 돌아오면 (새 터렛이 열려 바뀐 것 등) 토스트 없이 기준만
             Invoke(nameof(Intro), 0.05f);
         }
 
@@ -88,7 +90,7 @@ namespace EarthDef
             tab = lastTab = i;
             for (int c = content.childCount - 1; c >= 0; c--) Destroy(content.GetChild(c).gameObject);
             rows.Clear(); gearTab = null; missionTab = null; challengeTab = null; shopTab = null;
-            stageT = null; baseLvT = null;
+            stageT = null; baseLvT = null; cpBattle = null; cpTurret = null;
             for (int k = 0; k < tabBtns.Length; k++)
             {
                 tabBtns[k].bg.sprite = Art.UI(k == i ? "btn_orange" : "btn_cream");
@@ -121,6 +123,19 @@ namespace EarthDef
         /// 이 폰에 기억 (PlayerPrefs stage_fold, 처음 = 펼침)</summary>
         public static bool StageFold { get => PlayerPrefs.GetInt("stage_fold", 0) == 1; set => PlayerPrefs.SetInt("stage_fold", value ? 1 : 0); }
         Button foldB; Text foldT; Image foldA;
+        RectTransform starRow; readonly Image[] stars = new Image[3];
+        /// <summary>시험용: 로비에 보이는 별 수</summary>
+        public int ShownStars { get { int n = 0; foreach (var i in stars) if (i && i.isActiveAndEnabled && i.color == Color.white) n++; return n; } }
+        void RefreshStars()
+        {
+            if (!starRow) return;
+            bool show = Meta.StarsOn && S.stage <= S.best;
+            starRow.gameObject.SetActive(show);
+            if (!show) return;
+            int n = S.StageStars(S.stage);
+            for (int i = 0; i < 3; i++) stars[i].color = i < n ? Color.white : Art.Hex("#5a4d44");   // 빈 별 = 같은 별 그림을 어두운 갈색으로 (기획서 4.1)
+            starRow.anchoredPosition = new Vector2(480 + Mathf.Min(360, stageT.preferredWidth / 2 + 14), starRow.anchoredPosition.y);
+        }
         float cardH = 788;
         void BuildBattle(RectTransform page)
         {
@@ -138,12 +153,17 @@ namespace EarthDef
             normalB = UIKit.Btn(card.transform, "btn_green", L.T("normal"), 34, () => SetElite(false), "Normal"); ((RectTransform)normalB.transform).TL(195, 122, 270, 66);
             eliteB = UIKit.Btn(card.transform, "btn_purple", L.T("elite_mode"), 34, () => SetElite(true), "Elite"); ((RectTransform)eliteB.transform).TL(495, 122, 270, 66);
             var crown = UIKit.Img(eliteB.transform, Art.Icon("crown"), "Crown"); crown.raycastTarget = false; crown.rectTransform.Place(0, 1, new Vector2(-12, 20), new Vector2(54, 54), new Vector2(0, 1));
+            // 12-03 12차 #5: 이 스테이지 가장 좋은 별 3칸 (위 줄 "스테이지 N  최고 N" 오른쪽) — 엘리트가 왜 잠겼는지 한눈에
+            starRow = UIKit.Rect(card.transform, "Stars"); starRow.TL(0, 11, 126, 36);
+            for (int i = 0; i < 3; i++) { var si = UIKit.Img(starRow, Art.Icon("star"), "Star" + i); si.raycastTarget = false; si.rectTransform.TL(i * 42, 0, 36, 36); stars[i] = si; }
             dungeon = UIKit.Rect(card.transform, "Dungeon"); dungeon.TL(32, 200, 896, 100);
             enemyBox = UIKit.Rect(card.transform, "EnemyBox"); enemyBox.TL(0, 300, 960, 480);
             // 접기 / 펼치기 (칸 아래 끝에 반쯤 걸친 작은 단추 — 자리는 RefreshStageInfo 에서 칸 높이에 맞춤)
             foldB = UIKit.Btn(card.transform, "btn_cream", null, 28, ToggleFold, "StageFold");
             foldA = UIKit.Img(foldB.transform, Art.Icon("play"), "Arrow"); foldA.raycastTarget = false; foldA.rectTransform.Place(0, 0.5f, new Vector2(44, 4), new Vector2(30, 30), new Vector2(0.5f, 0.5f));   // 가운데 기준으로 돌려야 제자리
             foldT = UIKit.Label(foldB.transform, "", 28, Art.Ink, TextAnchor.MiddleCenter, false); foldT.rectTransform.Fill(50, 8, 12, 0);
+            // 12-03 12차 #15: 스테이지 칸 아래 (접기 단추 밑) 전투력 알약 320 x 56 — 자리는 칸 높이가 바뀔 때 같이
+            cpBattle = CombatPower.Badge(page, "CombatPower", 30); PlaceCp();
 
             // [전투 시작](위) + 순찰(아래, 4차 수정안 "순찰 보상을 전투 시작 버튼 아래로") — 돔 바로 위 (PlaceOverDome)
             // 6차 수정안 "순찰 보상 크기를 전투 시작 크기와 맞추고, 누르면 몇 분 순찰 · 얼마 얻었는지 안내 창 (받기 / 광고 2배)"
@@ -236,6 +256,7 @@ namespace EarthDef
             cardH = 200 + gh + (gh > 0 ? 12 : 0) + y + 8 + 26;     // + 26 = 아래 끝 접기 단추 자리
             stageCard.rectTransform.sizeDelta = new Vector2(960, cardH);
             ((RectTransform)foldB.transform).TL(375, cardH - 30, 210, 62);
+            PlaceCp();
             foldT.text = L.T(fold ? "stage_unfold" : "stage_fold");
             foldA.rectTransform.localEulerAngles = new Vector3(0, 0, fold ? -90 : 90);      // 펼치기 = 아래 · 접기 = 위
             enemyBox.sizeDelta = new Vector2(960, y);
@@ -279,6 +300,8 @@ namespace EarthDef
         }
 
         /// <summary>순찰 아래 끝 = 돔 그림 꼭대기(월드 Dome_Top_Y) 바로 위 · [전투 시작]은 그 위 — 화면 길이와 상관없이 돔에 붙음</summary>
+        void PlaceCp() { if (cpBattle) ((RectTransform)cpBattle.transform.parent).TL(380, 10 + cardH + 40, 320, 56); }
+
         void PlaceOverDome()
         {
             if (!startRT || UIRoot.I == null || World.I == null) return;
@@ -331,17 +354,32 @@ namespace EarthDef
         int MaxStage => Mathf.Min(Tables.Stages.Count, S.elite ? S.best : S.best + 1);
         void Move(int d)
         {
+            if (S.elite && Meta.StarsOn)
+            {   // 12-03 12차 #5: 엘리트에서는 별 3개 스테이지만 오감
+                int n = Meta.NextEliteStage(S.stage, d);
+                if (n > 0) S.stage = n;
+                Refresh();
+                return;
+            }
             S.stage = Mathf.Clamp(S.stage + d, 1, Mathf.Max(1, MaxStage));
             Refresh();
         }
 
         void SetElite(bool on)
         {
-            if (on && !Meta.EliteOpen(1)) { Toast.Show(L.T("elite_locked")); return; }
+            // 12차 #5: 지금 고른 스테이지를 보통에서 체력 100% (별 3개) 로 깨야 엘리트 (예전 = 보통을 한 번이라도 깨면)
+            if (on && !Meta.EliteOpen(Meta.StarsOn ? S.stage : 1)) { Toast.Show(L.T("elite_locked")); return; }
             S.elite = on;
             if (on) S.stage = Mathf.Clamp(S.stage, 1, Mathf.Max(1, S.best));
             S.Save();
             Refresh();
+        }
+        /// <summary>엘리트인데 지금 스테이지가 안 열렸으면 가까운 열린 스테이지로 (없으면 보통으로)</summary>
+        void FixEliteStage()
+        {
+            if (!S.elite || !Meta.StarsOn || Meta.EliteOpen(S.stage)) return;
+            int n = Meta.NextEliteStage(S.stage, -1); if (n < 0) n = Meta.NextEliteStage(S.stage, 1);
+            if (n > 0) S.stage = n; else S.elite = false;
         }
 
         public void StartBattle() => Game.TryStart(S.stage, S.elite);
@@ -395,6 +433,7 @@ namespace EarthDef
                 baseDescT = UIKit.Label(r, "", 26, Art.Soft, TextAnchor.MiddleLeft, false); baseDescT.rectTransform.TL(126, 58, 560, 44);
                 baseB = UIKit.Btn(r, "btn_green", null, 30, () => UpPopup(null), "Up"); ((RectTransform)baseB.transform).TL(730, 12, 250, 96);
                 baseCostT = CostLabel(baseB.transform);
+                cpTurret = CombatPower.Badge(r, "CombatPower", 26); ((RectTransform)cpTurret.transform.parent).TL(420, 8, 300, 50);   // 12차 #15: 기지 칸 오른쪽 위
                 Divider(c, y + h + 3);
                 y += h + 8;
             }
@@ -611,23 +650,28 @@ namespace EarthDef
             RefreshTop();
             if (stageT)
             {
-                if (S.elite && !Meta.EliteOpen(1)) S.elite = false;
+                if (S.elite && !Meta.AnyEliteOpen) S.elite = false;
                 S.stage = Mathf.Clamp(S.stage, 1, Mathf.Max(1, MaxStage));
+                FixEliteStage();
                 var st = Tables.Stage(S.stage);
                 stageT.text = L.F("stage_n", S.stage) + (S.elite ? "  " + L.T("elite_mode") : "") + "   " + (S.elite ? L.F("best", S.eliteBest) : L.F("best", S.best));
                 stageT.color = S.elite ? Art.Purple : Art.Brown;
                 UIKit.Fit(stageName, st.name, 52);
                 RefreshStageInfo(st);
                 bool canPrev = S.stage > 1, canNext = S.stage < MaxStage;
+                if (S.elite && Meta.StarsOn) { canPrev = Meta.NextEliteStage(S.stage, -1) > 0; canNext = Meta.NextEliteStage(S.stage, 1) > 0; }
+                RefreshStars();
                 prevB.interactable = canPrev; UIKit.SetKind(prevB, canPrev ? "btn_orange" : "btn_gray");
                 nextB.interactable = canNext; UIKit.SetKind(nextB, canNext ? "btn_orange" : "btn_gray");
-                bool eo = Meta.EliteOpen(1);
+                bool eo = Meta.EliteOpen(Meta.StarsOn ? S.stage : 1);
                 UIKit.SetKind(normalB, S.elite ? "btn_cream" : "btn_green");
                 UIKit.SetKind(eliteB, !eo ? "btn_gray" : S.elite ? "btn_purple" : "btn_cream");
                 UIKit.SetKind(startB, S.elite ? "btn_purple" : "btn_green");
                 costT.text = Meta.StaminaCost(S.elite).ToString();
                 RefreshPatrol();
+                CombatPower.SetBadge(cpBattle, S);
             }
+            CombatPower.SetBadge(cpTurret, S);
             if (baseLvT)
             {
                 baseLvT.text = $"{L.T("base")} Lv {S.baseLv}";
@@ -726,7 +770,7 @@ namespace EarthDef
         {
             if (S.runs >= 1 && Tutorial.Want("t_turret")) { Tutorial.Show("t_turret", L.T("tut_turret"), TabPos(1)); return; }
             if (S.gear.Count > 0 && Tutorial.Want("t_gear")) { Tutorial.Show("t_gear", L.T("tut_gear"), TabPos(2)); return; }
-            if (S.best >= 1 && Tutorial.Want("t_elite") && eliteB) { Tutorial.Show("t_elite", L.T("tut_elite"), (RectTransform)eliteB.transform); return; }
+            if (Meta.AnyEliteOpen && Tutorial.Want("t_elite") && eliteB) { Tutorial.Show("t_elite", L.T("tut_elite"), (RectTransform)eliteB.transform); return; }
         }
 
         RectTransform TabPos(int i) => tabBtns[i].bg.rectTransform;

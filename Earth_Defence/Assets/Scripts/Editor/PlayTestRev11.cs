@@ -207,7 +207,7 @@ namespace EarthDef.EditorTools
                     Check(shownEpi.Count == 4 && StoryView.Cur == null, $"엔딩 스토리 액자 컷 {shownEpi.Count} / 4장 ({string.Join(" ", shownEpi)})");
                 }
                 StoryView.Off = off;
-                S.stage = 8; S.elite = true; Game.Lobby.Refresh(); yield return Wait(0.3f); Capture("v11_06_stage_elite");
+                S.stage = 8; S.SetStars(8, 3); S.elite = true; Game.Lobby.Refresh(); yield return Wait(0.3f); Capture("v11_06_stage_elite");
                 S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.3f); Capture("v11_06b_stage_normal");
                 S.stage = 84; Game.Lobby.Refresh(); yield return Wait(0.3f); Capture("v11_06c_stage_84");
             }

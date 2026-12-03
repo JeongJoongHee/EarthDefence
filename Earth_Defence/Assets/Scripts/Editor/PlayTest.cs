@@ -57,6 +57,7 @@ namespace EarthDef.EditorTools
         /// <summary>11-21 전투 요청 3개 — 좌우 이동 · 특수 능력 · 속도 (Editor/PlayTest11.cs)</summary>
         public static void RunR11() => Start("r11");
         public static void RunRev11() => Start("rev11");   // 12-02 11차 수정안
+        public static void RunRev12() => Start("rev12");   // 12-03 12차 수정안
         public static void RunOpen() => Start("open");
         public static void RunR12() => Start("r12");
         /// <summary>11-29 탈것 이동 효과 — 오픈 9종 (Editor/PlayTestMountFx.cs)</summary>
@@ -117,7 +118,7 @@ namespace EarthDef.EditorTools
             Lobby.StageFold = false;      // 12-02 11차 의견: 스테이지 칸 접기는 폰에 기억 → 시험은 늘 펼친 채로 시작
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && mode != "art" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
-            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "rev11" ? Rev11Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
+            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "rev11" ? Rev11Steps() : mode == "rev12" ? Rev12Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
             while (running && Time.realtimeSinceStartup < timeout) yield return null;
             if (running) { errors++; Log("FAIL 시간 초과"); StopCoroutine(main); }
             Log($"DONE errors={errors}");
@@ -964,6 +965,7 @@ namespace EarthDef.EditorTools
                 Check(Art.Get("Bg/ground_moon", 100f) != null, "바닥 = 달 + 지평선 지구");
                 var gp = (Vector2)B.Guardian.transform.position;
                 B.Guardian.targetX = 3f; for (int i = 0; i < 60; i++) B.Guardian.Step(Battle.StepSec);
+                if (Tables.Ci("Guardian_Fixed", 1) == 0) { B.Guardian.targetX = 9f; for (int i = 0; i < 150; i++) B.Guardian.Step(Battle.StepSec); }   // 12차 #3 묵직하게 (5.8칸/초) — 끝까지 가게 시간을 더 줌
                 if (Tables.Ci("Guardian_Fixed", 1) == 1)
                 Check(Vector2.Distance((Vector2)B.Guardian.transform.position, World.GuardianPos) < 0.05f && Vector2.Distance(gp, World.GuardianPos) < 0.05f,
                       $"대장 카피는 가운데 사령실에 고정 (끌어도 안 움직임 · {B.Guardian.transform.position.x:0.00}, {B.Guardian.transform.position.y:0.00})");
@@ -1349,6 +1351,7 @@ namespace EarthDef.EditorTools
             Lobby.enemiesOpen = true; Game.Lobby.SetTab(0); yield return Wait(0.3f);
             Capture("18d_lobby_enemies_open");
             Lobby.enemiesOpen = false; Game.Lobby.SetTab(0);
+            S.SetStars(S.stage, 3);      // 12차 #5: 엘리트는 별 3개 스테이지만
             S.elite = true; Game.Lobby.Refresh(); yield return Wait(0.2f);
             Capture("18b_lobby_elite");
             S.elite = false;

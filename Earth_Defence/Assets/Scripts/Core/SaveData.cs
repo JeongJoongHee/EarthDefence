@@ -57,6 +57,8 @@ namespace EarthDef
         // ---------- 11-20 코스튬 · 탈것 (외형 탭) — 새 칸은 옛 세이브에서 기본값 ----------
         public string costume = "basic", mount = "none";      // 착용 중
         public List<string> costumes = new(), mounts = new(); // 가진 것 (basic · none 은 늘 가짐)   // 9차 회로 프리셋 (칸마다 "uid@자리,uid@자리" · 빈 문자열 = 비어 있음)
+        // ---------- 12-03 12차 #5: 보통 스테이지 별 (칸 = 스테이지 - 1, 값 0~3 · 가장 좋은 기록) — 새 칸은 옛 세이브에서 빈 목록 ----------
+        public List<int> stageStars = new();
 
         public static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         /// <summary>시험에서 시간을 앞당길 때</summary>
@@ -85,6 +87,7 @@ namespace EarthDef
             s ??= New();
             s.Fix();
             Cur = s;
+            CombatPower.Sync();     // 12차 #15: 처음 읽을 때는 토스트 없이 기준만
             return s;
         }
 
@@ -108,6 +111,11 @@ namespace EarthDef
             frames ??= new(); skins ??= new(); skinOn ??= new(); dailyKeys ??= new(); dailyVals ??= new(); iapOnce ??= new();
             if (dia < 0) dia = Tables.C("Start_Dia", 100);
             codex ??= new(); chipPresets ??= new(); costumes ??= new(); mounts ??= new();
+            stageStars ??= new();
+            if (stageStars.Count == 0 && best > 0)
+            {   // 12차 #5 옛 세이브 옮기기 (한 번): 엘리트로 이미 깬 스테이지 = 별 3 (엘리트가 안 잠기게) · 나머지 깬 스테이지 = 별 1
+                for (int i = 1; i <= best; i++) stageStars.Add(i <= eliteBest ? 3 : 1);
+            }
             if (string.IsNullOrEmpty(costume) || Tables.Costume(costume) == null) costume = "basic";
             if (string.IsNullOrEmpty(mount) || Tables.Mount(mount) == null) mount = "none";
             foreach (var g in gear) Codex.Mark(this, g);      // 9차: 도감이 생기기 전에 얻은 것도 채움
@@ -131,6 +139,13 @@ namespace EarthDef
         // ---------- 기지 외형 · 스킨 ----------
         public int FrameStar(string id) { if (id == "basic") return 1; foreach (var f in frames) { var p = f.Split(':'); if (p[0] == id) return p.Length > 1 ? int.Parse(p[1]) : 1; } return 0; }
         public void SetFrameStar(string id, int star) { frames.RemoveAll(f => f.Split(':')[0] == id); frames.Add(id + ":" + star); }
+        public int StageStars(int stage) => stage >= 1 && stage <= stageStars.Count ? stageStars[stage - 1] : 0;
+        public void SetStars(int stage, int stars)
+        {
+            if (stage < 1) return;
+            while (stageStars.Count < stage) stageStars.Add(0);
+            stageStars[stage - 1] = Mathf.Max(stageStars[stage - 1], Mathf.Clamp(stars, 0, 3));
+        }
         public bool HasCostume(string id) => id == "basic" || costumes.Contains(id);
         public bool HasMount(string id) => id == "none" || mounts.Contains(id);
         public bool HasSkin(string turret) => skins.Contains(turret);
@@ -152,6 +167,7 @@ namespace EarthDef
             lastSeen = Clock;
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
             PlayerPrefs.Save();
+            if (this == Cur) CombatPower.CheckNotify();   // 12-03 12차 #15: 강화 · 장착 · 외형 등으로 전투력이 오르면 토스트 (전투 중엔 안 함)
         }
 
         public static void ResetAll()

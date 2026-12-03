@@ -18,7 +18,9 @@ namespace EarthDef
         static SaveData S => SaveData.Cur;
         /// <summary>시험에서 끔 (기존 시험 흐름이 대화창에 막히지 않게)</summary>
         public static bool Off;
-
+        /// <summary>12-03 12차 #6: 대화창 바닥 여백 (예전 150) — 얼굴 · 이름표는 이 값 기준으로 같이 내려감</summary>
+        static float BoxY => Tables.Cf("Story_Box_Y", 56f);
+        public RectTransform BoxRT => box;   // 시험용
         /// <summary>이 스토리를 보여 줄지: 켜져 있고 · 설정에서 건너뛰지 않았고 · 대사가 있고 · (처음 시작은 한 번만, 스테이지는 Story_Stage_Repeat 0 이면 처음 한 번만)</summary>
         public static bool Want(string id)
         {
@@ -68,7 +70,8 @@ namespace EarthDef
             if (stage > 0) StageCard(root);
             // 12-02 11차 #2 카툰 컷 액자 (위 가운데, 대화창과 안 겹침) — 그림이 없는 줄에선 숨김 (스테이지 카드 그대로)
             cutBox = UIKit.Panel(root, "card_white", "CutBox").rectTransform;
-            cutBox.Place(0.5f, 1, new Vector2(0, -148), new Vector2(940, 840), new Vector2(0.5f, 1));
+            cutBox.Place(0.5f, 1, new Vector2(0, -Tables.Cf("Story_Cut_Top", 172f)),   // 12-03 12차 #6: 148 > 172 (건너뛰기 아래 여유)
+                 new Vector2(940, 840), new Vector2(0.5f, 1));
             cutCg = cutBox.gameObject.AddComponent<CanvasGroup>(); cutCg.blocksRaycasts = false;
             cutImg = UIKit.Img(cutBox, null, "Cut"); cutImg.preserveAspect = true; cutImg.raycastTarget = false; cutImg.rectTransform.Fill(16, 16, 16, 16);
             var cn = UIKit.Panel(cutBox, "pill", "CutNo"); cn.color = Art.Orange; cn.rectTransform.Place(1, 1, new Vector2(-14, -14), new Vector2(96, 54), new Vector2(1, 1));
@@ -79,13 +82,13 @@ namespace EarthDef
             ((RectTransform)sk.transform).Place(1, 1, new Vector2(-30, -40), new Vector2(230, 92), new Vector2(1, 1));
             // 대화창 (아래) — 요청 그림: 왼쪽 동그라미 얼굴 · 오른쪽 긴 대화창 · 다음 단추
             box = UIKit.Panel(root, "card_white", "Box").rectTransform;
-            box.Place(0.5f, 0, new Vector2(0, 150), new Vector2(1010, 400), new Vector2(0.5f, 0));   // 11차 #11: 380 > 400 (아래 단추 줄)
+            box.Place(0.5f, 0, new Vector2(0, BoxY), new Vector2(1010, 400), new Vector2(0.5f, 0));   // 11차 #11: 380 > 400 (아래 단추 줄) · 12차 #6: 바닥에서 150 > 56 ("대사가 너무 위")
             text = UIKit.Label(box, "", 40, Art.Ink, TextAnchor.UpperLeft, false); text.name = "Text";
             text.horizontalOverflow = HorizontalWrapMode.Wrap; text.lineSpacing = 1.1f;
             nameTag = UIKit.Panel(root, "pill", "NameTag").rectTransform; nameTag.GetComponent<Image>().color = Art.Orange;
             nameT = UIKit.Label(nameTag, "", 36, Color.white, TextAnchor.MiddleCenter); nameT.rectTransform.Fill(0, 4, 0, 0);
             ring = UIKit.Img(root, Art.UI("portrait"), "Portrait"); ring.raycastTarget = false;
-            faceRT = ring.rectTransform; faceRT.Place(0, 0, new Vector2(34, 360), new Vector2(290, 290), new Vector2(0, 0));
+            faceRT = ring.rectTransform; faceRT.Place(0, 0, new Vector2(34, BoxY + 210), new Vector2(290, 290), new Vector2(0, 0));
             face = UIKit.Img(ring.transform, null, "Face"); face.raycastTarget = false; face.preserveAspect = true;
             face.rectTransform.Fill(28, 28, 28, 28);
             // 11차 #11: 왼쪽 [이전] · 가운데 쪽수 · 오른쪽 [다음]
@@ -152,7 +155,7 @@ namespace EarthDef
             if (!narr)
             {
                 nameT.text = L.T("who_" + who);
-                nameTag.Place(0, 0, new Vector2(310, 492), new Vector2(Mathf.Max(220, nameT.preferredWidth + 70), 82), new Vector2(0, 0));
+                nameTag.Place(0, 0, new Vector2(310, BoxY + 342), new Vector2(Mathf.Max(220, nameT.preferredWidth + 70), 82), new Vector2(0, 0));
                 face.sprite = Face(who, false);
                 face.color = Color.white;
                 if (ow != who) { var pi = ring.gameObject.GetComponent<PopIn>(); if (pi) Destroy(pi); ring.gameObject.AddComponent<PopIn>(); }

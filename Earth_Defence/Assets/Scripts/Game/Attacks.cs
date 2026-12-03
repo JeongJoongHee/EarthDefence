@@ -24,7 +24,7 @@ namespace EarthDef
             return sr;
         }
 
-        protected static bool Visible(Vector2 p) => p.y < (World.I ? World.I.Top + 0.5f : World.SpawnY + 3f) && p.y > World.Bottom - 1f && Mathf.Abs(p.x) < World.HalfW + 1.5f;
+        protected static bool Visible(Vector2 p, float pad = 0f) => p.y < (World.I ? World.I.Top + 0.5f : World.SpawnY + 3f) + pad && p.y > World.Bottom - 1f - pad && Mathf.Abs(p.x) < World.HalfW + 1.5f + pad;
     }
 
     /// <summary>날아가는 탄 (총알 · 관통 포탄 · 미사일). 유도면 목표를 향해 꺾임. 관통 수만큼 적을 지나감.</summary>
@@ -124,8 +124,11 @@ namespace EarthDef
                 if (dead) return;
                 if (--pierce < 0) { onEnd?.Invoke(this); Kill(); return; }
             }
-            if (life <= 0 || !Visible(pos)) { onEnd?.Invoke(this); Kill(); }
+            // 12-03 12차 #10: 유도탄은 가장자리에서 꺾어 돌아오는 중이면 2칸 여유 (중간에 사라지는 헛발 막기)
+            float pad = turn > 0 && target != null && !target.dead ? Tables.Cf("Homing_Edge_Pad", 2f) : 0f;
+            if (life <= 0 || !Visible(pos, pad)) { if (lockOnly && life > 0) OffScreen++; onEnd?.Invoke(this); Kill(); }
         }
+        public static int OffScreen;   // 시험용: 집중 유도탄이 화면 밖에서 사라진 수
     }
 
     /// <summary>레이저 (쏘는 동안 틱마다 선 위의 모든 적). 휘두르기 = 좌우로 흔듦. mini = 맞힐 때 나오는 작은 레이저</summary>
@@ -143,6 +146,8 @@ namespace EarthDef
         // ---------- 11-29 레이저 강화 카드 ----------
         /// <summary>휘두르기 레이저: 쏘는 동안 sweepFrom 에서 sweepTo 로 한 번 (NaN = 안 씀) · sweepOff = 갈래 레이저 각 차이</summary>
         public float sweepFrom = float.NaN, sweepTo, sweepOff;
+        /// <summary>12-03 12차 #4: 휩쓸기 각 범위 (갈래 레이저가 화면 밖으로 너무 나가지 않게 ±6도까지만, NaN = 안 막음)</summary>
+        public float sweepMin = float.NaN, sweepMax = float.NaN;
         /// <summary>오버차지 피니시: 꺼질 때 광선 전체 폭발 %ATK (0 = 없음)</summary>
         public double finishRate;
         /// <summary>광자 거울에 닿으면 3갈래로 산란 (레이저 포 본 광선 · 갈래 레이저만)</summary>
@@ -194,7 +199,11 @@ namespace EarthDef
         {
             if (dead) return;
             t += dt; tickT -= dt;
-            if (!float.IsNaN(sweepFrom)) angle = Mathf.Lerp(sweepFrom, sweepTo, Mathf.Clamp01(t / dur)) + sweepOff;
+            if (!float.IsNaN(sweepFrom))
+            {
+                angle = Mathf.Lerp(sweepFrom, sweepTo, Mathf.Clamp01(t / dur)) + sweepOff;
+                if (!float.IsNaN(sweepMin)) angle = Mathf.Clamp(angle, sweepMin - 6f, sweepMax + 6f);
+            }
             else if (sweep > 0) angle = baseAngle + Mathf.Sin(t / dur * Mathf.PI * 2) * sweep;
             if (canMirror && MirrorDrone.Live.Count > 0) MirrorStep();
             float fade = Mathf.Clamp01(Mathf.Min(t / 0.08f, (dur - t) / 0.12f));

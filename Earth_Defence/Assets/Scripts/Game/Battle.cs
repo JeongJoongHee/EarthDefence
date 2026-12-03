@@ -406,11 +406,22 @@ namespace EarthDef
             // 2차 칩: 처음 N번 막음 → 받는 피해 -N(최소 1) → 보호막이 먼저 받음
             if (immune > 0) { immune--; Fx.Ring(at + World.BaseDir * 0.2f, 0.8f, Art.Sky); return; }
             d = Tables.C("Reduce_K", 0) > 0 ? Math.Max(1, d * lo.ReduceMul) : Math.Max(1, d - lo.reduce);   // 밸런스 3차: 방어력 = 비율 감소
-            if (shield > 0) { double s = Math.Min(shield, d); shield -= s; d -= s; if (d <= 0) { Fx.Ring(at + World.BaseDir * 0.2f, 0.6f, Art.Sky); return; } }
+            if (shield > 0) { double s = Math.Min(shield, d); shield -= s; d -= s; if (d <= 0) { Fx.Ring(at + World.BaseDir * 0.2f, 0.6f, Art.Sky); World.I?.DomeHit(true); return; } }
             baseHp = Math.Max(0, baseHp - d);
             Fx.Hit(at + World.BaseDir * 0.3f, 1.2f);
             Audio.Play(Audio.Sfx.BaseHit);
+            // 12-03 12차 #8: 돔 옅은 붉은 번쩍 + 깎인 체력 숫자 (여러 번 맞으면 0.15초씩 모아서 한 번)
+            World.I?.DomeHit(false);
+            hurtSum += d;
+            if (Tables.Ci("Dome_Hit_Fx", 1) == 1 && time - hurtNumT >= 0.15f)
+            {
+                hurtNumT = time; HurtNums++;
+                Fx.Word(at + World.BaseDir * 0.5f, "-" + Num.F(Math.Ceiling(hurtSum)), Art.Hex("#ff5a5a"));
+                hurtSum = 0;
+            }
         }
+        double hurtSum; float hurtNumT = -9f;
+        public static int HurtNums;   // 시험용: 기지 피해 숫자를 띄운 수
 
         public void Heal(double frac) { if (st != St.End) baseHp = Math.Min(baseMax, baseHp + baseMax * frac); }
 
@@ -561,6 +572,10 @@ namespace EarthDef
             Changed?.Invoke();
         }
 
+        /// <summary>12차 #5: 이번 판 별 (보통 스테이지 승리만, 그 밖엔 0)</summary>
+        public int ClearStars { get; private set; }
+        public static int StarsFor(double hp, double max) => hp >= max - 0.5 ? 3 : hp >= max * 0.5 ? 2 : 1;
+
         void EndRewards(bool win)
         {
             Audio.Duck(0.35f);
@@ -600,6 +615,9 @@ namespace EarthDef
             GiveShards((int)RewardShards);
             if (win && eliteMode) { s.wins++; if (stageNo > s.eliteBest) s.eliteBest = stageNo; }
             else if (win && IsStage) { s.wins++; if (stageNo > s.best) s.best = stageNo; s.stage = Mathf.Min(Tables.Stages.Count, Mathf.Max(s.stage, stageNo + 1)); }
+            // 12-03 12차 #5: 보통 스테이지를 이기면 남은 기지 체력으로 별 (100% = 3 · 50% 이상 = 2 · 그 아래 = 1) — 3개면 그 스테이지 엘리트가 열림
+            ClearStars = win && IsStage && !eliteMode ? StarsFor(baseHp, baseMax) : 0;
+            if (ClearStars > 0) s.SetStars(stageNo, ClearStars);
             s.runs++; s.kills += kills;
             // 2차: 장비 · 칩 떨어짐 (이겼을 때)
             if (win)

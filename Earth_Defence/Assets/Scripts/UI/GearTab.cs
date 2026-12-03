@@ -69,6 +69,8 @@ namespace EarthDef
             me.anchorMin = me.anchorMax = new Vector2(0.5f, 1); me.pivot = new Vector2(0.5f, 0.5f); me.anchoredPosition = new Vector2(0, -272);
             me.gameObject.AddComponent<Float2D>();
             for (int i = 0; i < 3; i++) { Slot(top.transform, Left[i], 34, 22 + i * 192); Slot(top.transform, Right[i], 856, 22 + i * 192); }
+            // 12-03 12차 #15: 대장 카피 머리 위 가운데 전투력 (장착 · 강화하면 바로 바뀜)
+            cpT = CombatPower.Badge(top.transform, "CombatPower", 34); ((RectTransform)cpT.transform.parent).TL(270, 12, 500, 56);
             // 9차 수정안: 도감(장비 · 회로) · 회로 프리셋 3개 — 대장 카피 아래 빈 곳
             var cx = UIKit.Btn(top.transform, "btn_sky", L.T("codex"), 30, CodexUI.Open, "Codex"); ((RectTransform)cx.transform).TL(224, 512, 286, 84);
             var ci = UIKit.Img(cx.transform, Art.Icon("book"), "Icon"); ci.raycastTarget = false; ci.rectTransform.Place(0, 0.5f, new Vector2(10, 4), new Vector2(64, 64), new Vector2(0, 0.5f));
@@ -120,9 +122,11 @@ namespace EarthDef
             slots.Add((tile, tile.transform.Find("Icon").GetComponent<Image>(), lv, dots));
         }
 
+        Text cpT;
         public void Refresh()
         {
             if (S == null || grid == null) return;
+            CombatPower.SetBadge(cpT, S);
             // 부위 칸
             for (int k = 0; k < slots.Count; k++)
             {

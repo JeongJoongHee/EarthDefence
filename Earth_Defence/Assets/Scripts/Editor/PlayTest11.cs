@@ -61,15 +61,17 @@ namespace EarthDef.EditorTools
             // ---------- ① 좌우 이동 ----------
             {
                 var g = b.Guardian; float x0 = g.transform.position.x;
-                var ev = new PointerEventData(EventSystem.current) { position = World.I.cam.WorldToScreenPoint(new Vector3(4f, 0f, 0f)) };
-                ui.OnPointerDown(ev); yield return Wait(0.8f);
+                var ev = new PointerEventData(EventSystem.current) { position = World.I.cam.WorldToScreenPoint(new Vector3(5.3f, 0f, 0f)) };
+                ui.OnPointerDown(ev); yield return Wait(1.6f);   // 12차 #3: 5.8칸/초라 끝(±4.3)까지 1초 남짓
                 float xr = g.transform.position.x;
-                ev.position = World.I.cam.WorldToScreenPoint(new Vector3(-0.8f, 0f, 0f)); ui.OnDrag(ev); yield return Wait(0.8f);
+                ev.position = World.I.cam.WorldToScreenPoint(new Vector3(-0.8f, 0f, 0f)); ui.OnDrag(ev); yield return Wait(1.6f);
                 float xm = g.transform.position.x;
                 float max = Tables.Cf("Guardian_X_Max", 1.5f);
                 Check(Tables.Ci("Guardian_Fixed", 1) == 0 && Mathf.Abs(x0) < 0.05f && Mathf.Abs(xr - max) < 0.08f && Mathf.Abs(xm + 0.8f) < 0.08f,
                       $"화면을 끌면 대장 카피가 좌우로 (가운데 {x0:0.00} → 오른쪽 끝 {xr:0.00} · 범위 ±{max} → {xm:0.00})");
-                Check(max + 0.6f < World.SlotXV[1] - 0.6f, $"움직이는 범위(±{max})가 옆 터렛 칸(±{World.SlotXV[1]})과 안 겹침");
+                var gsr = g.GetComponentInChildren<SpriteRenderer>(); var tsr = b.units.Count > 1 ? b.units[1].GetComponentInChildren<SpriteRenderer>() : null;
+                if (max + 0.6f < World.SlotXV[1] - 0.6f) Check(true, $"움직이는 범위(±{max})가 옆 터렛 칸(±{World.SlotXV[1]})과 안 겹침");
+                else Check(gsr != null && (tsr == null || gsr.sortingOrder > tsr.sortingOrder), $"12차 #2: 범위 ±{max} 는 바깥 칸까지 — 대장 카피가 터렛 앞으로 지나감 (순서 {gsr?.sortingOrder} > {tsr?.sortingOrder})");
                 ev.position = World.I.cam.WorldToScreenPoint(new Vector3(1.2f, 0f, 0f)); ui.OnDrag(ev); yield return Wait(0.6f);
                 Capture("r11_1_move");
             }
