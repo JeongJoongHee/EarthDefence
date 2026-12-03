@@ -377,6 +377,18 @@ REV12_8_CONFIG = [
     ('Win_Shards_Per_Stage', 0.15, R12H + '0.25 → 0.15 (스테이지당 조각 미세 조정)'),
 ]
 CONFIG += REV12_8_CONFIG
+# 12-04 12차 밸런스 9차 (요청 사항/12차_밸런스_9차_적용명세.md 2절): 7차 · 8차 보간 → 40 — 경제 7키 (Win_Shards 2 · 나머지 7차 11키 그대로)
+R12I = '12차 밸런스 9차: '
+REV12_9_CONFIG = [
+    ('Base_Cost_Growth', 1.16, R12I + '7차(1.15)·8차(1.17) 정중앙 보간'),
+    ('Win_Gold_Growth', 1.017, R12I + '7차(1.025)·8차(1.01) 보간'),
+    ('Kill_Gold', 0.25, R12I + '7차 값 원복 (1일차 3~9 보장)'),
+    ('Patrol_Gold_Growth', 1.017, R12I + 'Win_Gold_Growth 와 통일'),
+    ('Gear_Up_Gold', 1050, R12I + '7차(650)·8차(1500) 보간'),
+    ('Gear_Up_Gold_Growth', 1.22, R12I + '7차(1.19)·8차(1.25) 정중앙 보간'),
+    ('Win_Shards_Per_Stage', 0.2, R12I + '7차(0.25)·8차(0.15) 정중앙 보간'),
+]
+CONFIG += REV12_9_CONFIG
 CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,

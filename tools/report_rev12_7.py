@@ -82,7 +82,9 @@ CH = [('Base_Cost_Base', '300 → 450'), ('Base_Cost_Growth', '1.085 → 1.15'),
       ('Drop_Grade_Step', '25 → 35'), ('Endless_Dia_Min', '4 → 2'), ('Survival_Dia', '30 → 15')]
 if N == 8: CH = [('Base_Cost_Growth', '1.15 → 1.17'), ('Win_Gold_Growth', '1.025 → 1.01'), ('Kill_Gold', '0.25 → 0.22'), ('Patrol_Gold_Growth', '1.025 → 1.01'),
                  ('Gear_Up_Gold', '650 → 1500'), ('Gear_Up_Gold_Growth', '1.19 → 1.25'), ('Win_Shards', '3 → 2'), ('Win_Shards_Per_Stage', '0.25 → 0.15')]
-elif N != 7: CH = []   # 9차부터는 여기에 더할 것
+if N == 9: CH = [('Base_Cost_Growth', '1.17 → 1.16'), ('Win_Gold_Growth', '1.01 → 1.017'), ('Kill_Gold', '0.22 → 0.25 (7차 값)'), ('Patrol_Gold_Growth', '1.01 → 1.017'),
+                 ('Gear_Up_Gold', '1500 → 1050'), ('Gear_Up_Gold_Growth', '1.25 → 1.22'), ('Win_Shards_Per_Stage', '0.15 → 0.2')]
+elif N not in (7, 8): CH = []   # 10차부터는 여기에 더할 것
 cht = '<table><tr><th>Config 칸</th><th>바꾼 값</th></tr>' + ''.join(f'<tr><td><code>{x}</code></td><td>{y}</td></tr>' for x, y in CH) + '</table>' if CH else ''
 body = f"""<h1>12차 밸런스 {N}차 — 무과금 30일 진행 페이싱 반영 · 측정 결과</h1>
 <p class="note">2026-12-04 · <code>{SPEC}</code> (Antigravity) 값 그대로 · 사용자 지시 "무과금 30일 80 → 40 스테이지" + "명세가 오면 반영, 모두 합격할 때까지" · Gemini 전달 = <code>{REQ}</code></p>
