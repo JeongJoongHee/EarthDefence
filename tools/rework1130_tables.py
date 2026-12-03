@@ -267,6 +267,13 @@ AFF3_CONFIG = [
     ('Gim_Split_Chance', 0.3, RAFF3 + '0.35 → 0.3 · 분열 증식: 일반 적 처치 시 꼬마 젤리 확률'),
 ]
 CONFIG += AFF3_CONFIG
+# 12-03 상성개편 4차 최종 마감 (요청 사항/밸런스_상성개편_경험치완화_4차_적용명세.md 1-1)
+RAFF4 = '12-03 상성개편 4차 최종 마감: '
+AFF4_CONFIG = [
+    ('Gim_Titan_Beam_Amp', 200, RAFF4 + '125 → 200 · 거대 괴수: 엘리트 · 보스 대상 광선 피해 +%'),
+    ('Gim_Titan_Boss_HP', 3.3, RAFF4 + '3.15 → 3.3 · 거대 괴수: 보스 체력 x'),
+]
+CONFIG += AFF4_CONFIG
 CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,
