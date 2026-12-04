@@ -58,7 +58,7 @@
 <li>회로: 표 칸 39개 바꿈 · 새 회로 3종 · 규칙 2개(부위당 1개 · 전체 값 %) — 코드 = Gear.CanPut · Loadout · Combat · TurretUnit.</li>
 <li>장비: % 옵션 5칸(부위 5개)의 Lv 1 · 레벨당 값을 줄임. 전설 Lv 50 기준 치명 피해 81 → 40 · 치명 13.6 → 4 · 공격 속도 20 → 4 · 방어력 61/75 → 8.</li>
 <li>30일 차 무과금 장비(전설 Lv 14~15)로 셈: 장비 % 옵션이 줄어 <b>피해 x0.903</b> (치명 16% x1.83 → 12% x1.66 · 공속 +7.1% → +1.4%) · <b>받는 피해 x1.164</b> (방어력 46 → 5). 회로 평균 가치도 공격 -7% · 방어 -15% → 30일 진행이 느려질 수 있음 (아래 4절 측정).</li>
-<li>시험: Unity 가 열려 있어 컴파일 검사만 함 (오류 0, 안드로이드 전용 AppIconSetup 3줄은 예전부터) — Unity 를 닫으면 새 시험 RunChipRw · 기본 시험 · 30일 측정 전 · 뒤가 자동으로 돎</li>
+<li>시험: Unity 가 열려 있어 컴파일 검사만 함 (오류 0, 안드로이드 전용 AppIconSetup 3줄은 예전부터) — 오늘 「테스트는 내가 할게」 라고 하셔서 배치 시험은 안 돌림 · 돌릴 때 새 시험 = RunChipRw (8줄)</li>
 </ul></div>
 <h2>1. 회로 — 바뀐 값 (전설 = 지금 최고 등급)</h2>
 <table><tr><th>회로</th><th>부위</th><th>효과 (전설)</th><th class="num">Max</th><th class="num">영웅</th></tr>
@@ -122,7 +122,7 @@
 <tr><td><b>피해 (치명 기대값 x 공격 속도)</b></td><td class="num">1</td><td class="num"><b>x0.903</b></td></tr>
 <tr><td><b>받는 피해 (K 240 / (K + 방어력))</b></td><td class="num">1</td><td class="num"><b>x1.164</b></td></tr></table>
 <h2>4. 30일 진행 측정 (무과금 · 하루 18판 · 광고 안 봄)</h2>
-<div class="tip gray">아직 안 잼 — Unity 가 열려 있어서 배치 측정을 못 돌림. Unity 를 닫으면 같은 씨앗으로 <b>적용 전 표</b>(git f15d461 의 Chip · Gear, 겹치기 제한 끔)와 <b>지금 표</b>를 차례로 재고 이 문서를 다시 만듦.</div>
+<div class="tip gray">아직 안 잼 (Unity 가 열려 있음 · 오늘은 측정을 안 돌리기로 함). 원하시면 Unity 를 닫고 말씀해 주세요 — 같은 씨앗으로 <b>적용 전 표</b>(git f15d461 의 Chip · Gear, 겹치기 제한 끔)와 <b>지금 표</b>를 차례로 재고 이 문서를 다시 만듦.</div>
 <h2>5. 확인 · 결정</h2><div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div><ul class="todo">
 <li data-id="cg-main"><label><input type="checkbox"><span><span class="tag">결정</span>장비 주 능력치(공격력 · 기지 체력)는 그대로 — 추천<span class="why">이것도 영웅 회로에 맞추려면 의견에 &quot;주 능력치도&quot; (게임 전체 난이도를 다시 맞춰야 함)</span></span></label></li>
 <li data-id="cg-shot"><label><input type="checkbox"><span><span class="tag">확인</span>카피 탄환 = &quot;N% 확률로 한 발 더&quot; (영웅 40% · 전설 50%)<span class="why">&quot;총알 +1 확정&quot; 으로 하려면 의견에</span></span></label></li>

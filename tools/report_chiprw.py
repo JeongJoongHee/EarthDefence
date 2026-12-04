@@ -127,7 +127,7 @@ w(f'<li>회로: 표 칸 {sum(1 for i in chip1 if i in chip0 for k in ("Stat","Ma
 w('<li>장비: % 옵션 5칸(부위 5개)의 Lv 1 · 레벨당 값을 줄임. 전설 Lv 50 기준 치명 피해 81 → 40 · 치명 13.6 → 4 · 공격 속도 20 → 4 · 방어력 61/75 → 8.</li>')
 w(f'<li>30일 차 무과금 장비(전설 Lv 14~15)로 셈: 장비 % 옵션이 줄어 <b>피해 x{dps:.3f}</b> (치명 {cr0*100:.0f}% x{cm0:.2f} → {cr1*100:.0f}% x{cm1:.2f} · 공속 +{t0.get("cd",0):.1f}% → +{t1.get("cd",0):.1f}%) · '
   f'<b>받는 피해 x{taken:.3f}</b> (방어력 {t0.get("reduce",0):.0f} → {t1.get("reduce",0):.0f}). 회로 평균 가치도 공격 -7% · 방어 -15% → 30일 진행이 느려질 수 있음 (아래 4절 측정).</li>')
-w(f'<li>시험: {E(TEST) if TEST else "Unity 가 열려 있어 컴파일 검사만 함 (오류 0, 안드로이드 전용 AppIconSetup 3줄은 예전부터) — Unity 를 닫으면 새 시험 RunChipRw · 기본 시험 · 30일 측정 전 · 뒤가 자동으로 돎"}</li>')
+w(f'<li>시험: {E(TEST) if TEST else "Unity 가 열려 있어 컴파일 검사만 함 (오류 0, 안드로이드 전용 AppIconSetup 3줄은 예전부터) — 오늘 「테스트는 내가 할게」 라고 하셔서 배치 시험은 안 돌림 · 돌릴 때 새 시험 = RunChipRw (8줄)"}</li>')
 w('</ul></div>')
 
 # 1. 회로
@@ -187,7 +187,7 @@ w(f'<tr><td><b>받는 피해 (K {K:.0f} / (K + 방어력))</b></td><td class="nu
 # 4. 측정
 w('<h2>4. 30일 진행 측정 (무과금 · 하루 18판 · 광고 안 봄)</h2>')
 if not any(b and a for _, b, a in meas):
-    w('<div class="tip gray">아직 안 잼 — Unity 가 열려 있어서 배치 측정을 못 돌림. Unity 를 닫으면 같은 씨앗으로 <b>적용 전 표</b>(git f15d461 의 Chip · Gear, 겹치기 제한 끔)와 <b>지금 표</b>를 차례로 재고 이 문서를 다시 만듦.</div>')
+    w('<div class="tip gray">아직 안 잼 (Unity 가 열려 있음 · 오늘은 측정을 안 돌리기로 함). 원하시면 Unity 를 닫고 말씀해 주세요 — 같은 씨앗으로 <b>적용 전 표</b>(git f15d461 의 Chip · Gear, 겹치기 제한 끔)와 <b>지금 표</b>를 차례로 재고 이 문서를 다시 만듦.</div>')
 else:
     w('<table><tr><th>씨앗</th><th>표</th><th class="num">1일</th><th class="num">7일</th><th class="num">14일</th><th class="num">30일</th><th class="num">30일 기지 Lv</th><th class="num">30일 장비</th></tr>')
     for s, b, a in meas:
