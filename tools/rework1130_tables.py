@@ -532,6 +532,14 @@ def hp_mul():
     return out
 
 
+# 12-04 사용자 요청: Hp_Mul 이 오르내리지 않고 1 ~ 100 계속 오르게 (False = 예전 STAGE_X 기믹별 보정)
+HP_MUL_SMOOTH = True
+
+
+def smooth_hp_mul(n):   # 1~40: 1.0 -> 3.0 (예전 값에 가장 가까운 고른 곡선) · 41~: 스테이지마다 +0.5% (100 = 4.05)
+    return round(1 + 2 * ((n - 1) / 39) ** 0.51 if n <= 40 else 3.0 * 1.005 ** (n - 40), 4)
+
+
 def stage_rows(old):
     hm = hp_mul(); rows = []
     for n in range(1, 101):
@@ -555,7 +563,7 @@ def stage_rows(old):
         if n == 15: cnt = 'laser,drone,tesla'     # 12-01 7차 보정
         if n == 5: en = 'jelly,split,sdrone'      # 12-01 5차 보정 (15 · 25 … 는 그대로)
         if RESIST_OFF: res = None      # 12-03 상성 개편
-        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=round(hm[n] * STAGE_X.get(n, 1), 4)))
+        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=smooth_hp_mul(n) if HP_MUL_SMOOTH else round(hm[n] * STAGE_X.get(n, 1), 4)))
     return rows
 
 
