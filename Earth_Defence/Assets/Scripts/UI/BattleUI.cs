@@ -174,7 +174,7 @@ namespace EarthDef
         }
 
         // 11-21 요청 "속도 0.5배 / 2배까지 추가" > 12-02 11차 #16: x1 > x1.5 > x2 (x0.5 는 Config Speed_Allow_Half 1 일 때만) · 광고 제거를 산 사람만 (Battle.SpeedLocked)
-        static float[] Speeds => Tables.Ci("Speed_Allow_Half", 0) == 1 ? new[] { 0.5f, 1f, 1.5f, 2f } : new[] { 1f, 1.5f, 2f };
+        static float[] Speeds { get { var l = new System.Collections.Generic.List<float>(); if (Tables.Ci("Speed_Allow_Half", 0) == 1) l.Add(0.5f); l.AddRange(new[] { 1f, 1.5f, 2f }); if (Battle.TestSpeed4) l.Add(4f); return l.ToArray(); } }   // 12-04 테스트용 x4 (Battle.TestSpeed4)
         static string SpeedText(float v) => "x" + v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
         public void ToggleSpeed()
         {

@@ -443,6 +443,7 @@ REV13_USER_CONFIG.append(('Slime_Dmg_Num', 1, RU + '점액 장판 안에서 받�
 REV13_USER_CONFIG.append(('Gim_Hyper_Amp', 30, RU + '초고속 쇄도 과부하(30% 이상 느린 적) 받는 피해 65 -> +30% (스테이지 약점 1.5배와 겹쳐 점액이 2.5배였음)'))
 REV13_USER_CONFIG.append(('Num_Merge_By_Turret', 1, RU + '피해 숫자를 같은 적 + 같은 터렛끼리만 합침 (0 = 예전, 같은 적이면 모든 터렛 피해를 하나로)'))
 REV13_USER_CONFIG.append(('Stage_Atk_Mul_On', 1, RU + 'Stage 표 Atk_Mul (체력 Hp_Mul 과 같은 곡선) 을 적 공격력에 곱함 (0 = 예전, 안 곱함)'))
+REV13_USER_CONFIG.append(('Speed_Test_4x', 1, RU + '테스트용 4배속 (1 = 배속 단추에 x4, 잠금 없음 · 치트가 보이는 빌드에서만 · 출시 전 0)'))
 CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,

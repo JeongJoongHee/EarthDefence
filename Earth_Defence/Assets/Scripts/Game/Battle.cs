@@ -102,11 +102,14 @@ namespace EarthDef
             World.I.ShowSlots(true);
             // 12-02 11차 #16: 전투 배속은 광고 제거를 산 사람만 (터렛 시험장은 그대로) — 없으면 x1 로 시작
             if (SpeedLocked) { LastSpeed = 1f; speed = 1f; }
+            if (!TestSpeed4 && speed > 2f) { LastSpeed = 2f; speed = 2f; }     // 12-04 테스트 4배속을 끄면 x2 로
             Time.timeScale = 1;
         }
 
         /// <summary>11차 #16: 광고 제거가 없으면 배속 잠금 (Config Speed_Need_NoAds 0 = 예전처럼 누구나)</summary>
-        public bool SpeedLocked => lab == null && Tables.Ci("Speed_Need_NoAds", 1) == 1 && !Store.NoAds;
+        public bool SpeedLocked => lab == null && !TestSpeed4 && Tables.Ci("Speed_Need_NoAds", 1) == 1 && !Store.NoAds;
+        /// <summary>12-04 사용자 요청 "테스트용 4배속": Config Speed_Test_4x 1 + 치트가 보이는 빌드(에디터 · 개발용 · Cheat_On 1)에서만 배속에 x4 가 생기고 잠금도 안 걸림 (0 = 예전)</summary>
+        public static bool TestSpeed4 => Tables.Ci("Speed_Test_4x", 0) == 1 && Cheat.Enabled;
 
         /// <summary>6차 수정안 "무한 모드에서 레벨업 창이 너무 빨리 뜸": 무한 모드는 필요 경험치 x Endless_Exp_Mul</summary>
         //   처음 몇 레벨(Endless_Exp_From 아래)은 그대로 — 첫 터렛이 늦으면 적을 못 잡고 막힘 (시험에서 확인)
