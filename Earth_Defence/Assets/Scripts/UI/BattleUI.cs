@@ -211,11 +211,26 @@ namespace EarthDef
 
         /// <summary>12-03 12차 #7 (스케치): 버닝 = 화면 왼쪽 아래 모서리 · 돔 = 오른쪽 아래 모서리에 고정 (Config Skill_Btn_Corner 0 = 예전 바깥 터렛 위)</summary>
         static bool SkillCorner => Tables.Ci("Skill_Btn_Corner", 1) == 1;
+        /// <summary>12-04 추가 요청_01: 액티브 단추 둘 다 오른쪽 아래 세로 (Config Skill_Btn_Stack 0 = 12차 #7 왼쪽 · 오른쪽 모서리)</summary>
+        public static bool SkillStack => SkillCorner && Tables.Ci("Skill_Btn_Stack", 1) == 1;
         bool skillPlaced;
         void PlaceSkillCorners()
         {
             skillPlaced = true;
             float side = Tables.Cf("Skill_Btn_Side_Margin", 26f), bottom = Tables.Cf("Skill_Btn_Bottom_Margin", 26f);
+            if (SkillStack)
+            {
+                // 12-04 추가 요청_01 (스케치): 카피 액티브 · 돔 액티브 둘 다 오른쪽 아래에 세로로 — 위 = 카피 · 아래 = 돔 (하나만 있으면 아래 자리)
+                // 아래 단추 바닥 = Skill_Stack_Bottom (스케치: 오른쪽 터렛 머리 위) · 두 단추 사이 = Skill_Stack_Gap (Config 줄이 없으면 코드 값)
+                float y = Tables.Cf("Skill_Stack_Bottom", 226f), gap = Tables.Cf("Skill_Stack_Gap", 8f);
+                foreach (var bx in new[] { domeBox, burnBox })
+                {
+                    if (!bx) continue;
+                    bx.Place(1, 0, new Vector2(-side, y), new Vector2(150, 186), new Vector2(1, 0));
+                    y += 186 + gap;
+                }
+                return;
+            }
             if (burnBox) burnBox.Place(0, 0, new Vector2(side, bottom), new Vector2(150, 186), new Vector2(0, 0));
             if (domeBox) domeBox.Place(1, 0, new Vector2(-side, bottom), new Vector2(150, 186), new Vector2(1, 0));
         }

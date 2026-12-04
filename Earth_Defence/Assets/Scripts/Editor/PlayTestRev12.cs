@@ -171,8 +171,16 @@ namespace EarthDef.EditorTools
                 var hp = GameObject.Find("BaseHp")?.GetComponent<RectTransform>();
                 float cw = ((RectTransform)UIRoot.I.canvas.transform).rect.width;
                 Rect rb = burn ? CanvasRect(burn) : default, rd = dome ? CanvasRect(dome) : default, rh = hp ? CanvasRect(hp) : default;
-                Check(burn && rb.xMin < 250 && rb.yMin < 250, $"#7 버닝 단추 왼쪽 아래 (x {rb.xMin:0} · y {rb.yMin:0})");
-                Check(!dome || (rd.xMax > cw - 250 && rd.yMin < 250), dome ? $"#7 돔 단추 오른쪽 아래 (x {rd.xMax:0} / {cw:0} · y {rd.yMin:0})" : "#7 돔 단추 (기본 돔 = 단추 없음)");
+                if (BattleUI.SkillStack)   // 12-04 추가 요청_01: 둘 다 오른쪽 아래 세로 (위 = 카피 · 아래 = 돔)
+                {
+                    Check(burn && rb.xMax > cw - 250 && rb.yMin < 700 && (!dome || (rd.xMax > cw - 250 && rd.yMax <= rb.yMin + 1 && rd.yMin < 400)),
+                          $"추가 요청_01: 카피 단추 오른쪽 (x {rb.xMax:0} / {cw:0} · y {rb.yMin:0}) · 돔 단추 그 아래 " + (dome ? $"(y {rd.yMin:0} ~ {rd.yMax:0})" : "(기본 돔 = 없음)"));
+                }
+                else
+                {
+                    Check(burn && rb.xMin < 250 && rb.yMin < 250, $"#7 버닝 단추 왼쪽 아래 (x {rb.xMin:0} · y {rb.yMin:0})");
+                    Check(!dome || (rd.xMax > cw - 250 && rd.yMin < 250), dome ? $"#7 돔 단추 오른쪽 아래 (x {rd.xMax:0} / {cw:0} · y {rd.yMin:0})" : "#7 돔 단추 (기본 돔 = 단추 없음)");
+                }
                 Check(hp && !rb.Overlaps(rh) && (!dome || !rd.Overlaps(rh)), $"#7 스킬 단추가 기지 체력판과 안 겹침");
                 Capture("v12_07_skill_corners");
 
