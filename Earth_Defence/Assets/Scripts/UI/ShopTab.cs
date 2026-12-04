@@ -328,25 +328,45 @@ namespace EarthDef
         {   // 11-22 오픈 스펙: 장비 상자(전설까지) · 회로 상자(영웅까지)의 최대 등급이 달라 확률도 상자마다 따로 보임
             int top = Mathf.Max(Store.BoxMaxFor(true), Store.BoxMaxFor(false));
             int shown = 0; foreach (var (g, r) in Tables.BoxRates) if (g <= top && r > 0) shown++;
-            var p = Popup.Make(L.T("rate_title"), 760, 560 + shown * 70);
-            float y = 128;
-            UIKit.Label(p.win, L.T("rate_gear"), 28, Art.Brown, TextAnchor.MiddleRight, false).rectTransform.TL(300, y, 190, 50);
-            UIKit.Label(p.win, L.T("rate_chip"), 28, Art.Brown, TextAnchor.MiddleRight, false).rectTransform.TL(510, y, 190, 50);
-            y += 62;
+            // 12-04 사용자 "상자 등급 확률을 표 형태로": 머리 줄(등급 · 장비 상자 · 회로 상자) + 칸 선 + 줄마다 바탕색 번갈아
+            const float TX = 40, TW = 680, HH = 60, RH = 64, LW = 3;
+            float[] colW = { 220, 230, 230 };
+            var p = Popup.Make(L.T("rate_title"), 760, 120 + HH + shown * RH + 340);
+            float y = 120, tableH = HH + shown * RH;
+            var box = UIKit.Plain(p.win, Art.Cream, "RateTable"); box.rectTransform.TL(TX, y, TW, tableH);
+            UIKit.Plain(box.transform, Art.Cream2, "Head").rectTransform.TL(0, 0, TW, HH);
+            string[] heads = { L.T("rate_grade"), L.T("rate_gear"), L.T("rate_chip") };
+            for (int k = 0, cx = 0; k < 3; cx += (int)colW[k], k++)
+                UIKit.Label(box.transform, heads[k], 30, Art.Brown, TextAnchor.MiddleCenter, false).rectTransform.TL(cx, 0, colW[k], HH);
+            int row = 0;
             foreach (var (g, r) in Tables.BoxRates)
             {
                 if (g > top || r <= 0) continue;     // 6차: 상자 최대 위 등급은 상자에서 안 나옴 (합성으로만)
+                float ry = HH + row * RH;
+                if (row % 2 == 1) UIKit.Plain(box.transform, new Color(1f, 1f, 1f, 0.55f), "Stripe").rectTransform.TL(0, ry, TW, RH);
                 var gr = Tables.Grade(g);
-                var tag = UIKit.Panel(p.win, "pill", "G"); tag.color = gr.color; tag.rectTransform.TL(60, y, 220, 56);
-                UIKit.Label(tag.transform, gr.name, 30, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 4, 0, 0);
+                var tag = UIKit.Panel(box.transform, "pill", "G"); tag.color = gr.color; tag.rectTransform.TL((colW[0] - 170) / 2, ry + 9, 170, RH - 18);
+                UIKit.Label(tag.transform, gr.name, 28, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 3, 0, 0);
                 for (int k = 0; k < 2; k++)
                 {
                     double v = BoxRate(g, k == 0);
-                    var t = UIKit.Label(p.win, v > 0 ? v.ToString("0.##") + "%" : "-", 34, v > 0 ? Art.Ink : Art.Soft, TextAnchor.MiddleRight, false);
-                    t.rectTransform.TL(300 + k * 210, y, 190, 56); t.name = (k == 0 ? "RG" : "RC") + g;
+                    var t = UIKit.Label(box.transform, v > 0 ? v.ToString("0.##") + "%" : "-", 32, v > 0 ? Art.Ink : Art.Soft, TextAnchor.MiddleCenter, false);
+                    t.rectTransform.TL(colW[0] + k * colW[1], ry, colW[1 + k], RH); t.name = (k == 0 ? "RG" : "RC") + g;
                 }
-                y += 70;
+                row++;
             }
+            // 칸 선: 바깥 테두리 · 머리 줄 아래 · 줄 사이(옅게) · 세로 2줄
+            var ln = Art.Brown; ln.a = 0.85f;
+            var thin = ln; thin.a = 0.35f;
+            for (int i = 1; i < row; i++) UIKit.Plain(box.transform, thin, "LineRow").rectTransform.TL(0, HH + i * RH - 1, TW, 2);
+            UIKit.Plain(box.transform, ln, "LineHead").rectTransform.TL(0, HH - 1, TW, LW);
+            UIKit.Plain(box.transform, ln, "LineCol").rectTransform.TL(colW[0] - 1, 0, LW, tableH);
+            UIKit.Plain(box.transform, ln, "LineCol").rectTransform.TL(colW[0] + colW[1] - 1, 0, LW, tableH);
+            UIKit.Plain(box.transform, ln, "LineT").rectTransform.TL(0, 0, TW, LW);
+            UIKit.Plain(box.transform, ln, "LineB").rectTransform.TL(0, tableH - LW, TW, LW);
+            UIKit.Plain(box.transform, ln, "LineL").rectTransform.TL(0, 0, LW, tableH);
+            UIKit.Plain(box.transform, ln, "LineR").rectTransform.TL(TW - LW, 0, LW, tableH);
+            y += tableH + 14;
             p.Text(BoxMaxNote, y + 6, 28, Art.Purple, 40);
             if (Store.PityN > 0) p.Text(L.F("pity_note", Store.PityN, Tables.Grade(Store.PityTargetFor(true)).name, Tables.Grade(Store.PityTargetFor(false)).name), y + 50, 28, Art.Purple, 40);
             p.Text(L.T("shard_rate_note"), y + 94, 28, Art.Purple, 40);   // 12-01: 묶음 상품에 터렛 조각(무작위)이 들어감
