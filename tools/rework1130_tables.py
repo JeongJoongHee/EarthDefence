@@ -444,6 +444,8 @@ REV13_USER_CONFIG.append(('Gim_Hyper_Amp', 30, RU + '초고속 쇄도 과부하(
 REV13_USER_CONFIG.append(('Num_Merge_By_Turret', 1, RU + '피해 숫자를 같은 적 + 같은 터렛끼리만 합침 (0 = 예전, 같은 적이면 모든 터렛 피해를 하나로)'))
 REV13_USER_CONFIG.append(('Stage_Atk_Mul_On', 1, RU + 'Stage 표 Atk_Mul (체력 Hp_Mul 과 같은 곡선) 을 적 공격력에 곱함 (0 = 예전, 안 곱함)'))
 REV13_USER_CONFIG.append(('Speed_Test_4x', 1, RU + '테스트용 4배속 (1 = 배속 단추에 x4, 잠금 없음 · 치트가 보이는 빌드에서만 · 출시 전 0)'))
+REV13_USER_CONFIG.append(('Base_Scale', 0.8, RU + '전투(세로) 기지 크기 x — 바닥 지구 그림 · 돔 · 대장 카피 · 터렛 칸 위치 · 땅/방어막 높이를 화면 아래 가운데 기준으로 (1 = 예전)'))
+REV13_USER_CONFIG.append(('Base_Turret_Scale', 0.8, RU + '전투(세로) 터렛 크기 x (기지와 같이 0.8 · 1 = 예전 크기 그대로)'))
 CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,

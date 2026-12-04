@@ -309,7 +309,7 @@ namespace EarthDef
 
         public void RefreshTier()
         {
-            float s = 1 + 0.1f * (t.tier - 1);
+            float s = (1 + 0.1f * (t.tier - 1)) * (IsGuardian ? World.BaseS : World.TurretS);   // 12-04 세로 전장 기지 배율 (대장 카피 = Base_Scale · 터렛 = Base_Turret_Scale)
             baseScale = s;
             transform.localScale = Vector3.one * s;
             ApplyLook();
@@ -383,7 +383,7 @@ namespace EarthDef
         {
             // 12-03 12차 #2: 범위 Guardian_X_Max 1.5 > 4.3 (바깥 터렛 칸까지) · 지구 곡면(FloorY)을 따라 발이 뜨지 않게
             // 12차 #3: 무게감 = 느린 최고 속도(Guardian_Move 5.8) · 긴 따라붙기(Guardian_Smooth 0.34) · 작은 뒤뚱 · 덜 기울기
-            float max = Tables.Cf("Guardian_X_Max", 1.5f);
+            float max = Tables.Cf("Guardian_X_Max", 1.5f) * World.BaseS;   // 12-04: 기지가 줄면 움직이는 범위도
             var p = transform.position;
             p.x = Mathf.SmoothDamp(p.x, Mathf.Clamp(targetX, -max, max), ref moveVel, Tables.Cf("Guardian_Smooth", 0.22f), Tables.Cf("Guardian_Move", 14f), dt);
             float sp = Mathf.Abs(moveVel);

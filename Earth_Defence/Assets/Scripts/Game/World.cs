@@ -20,10 +20,19 @@ namespace EarthDef
         {
             v = Tables.Ci("Battle_Vertical", 1) == 1;
             groundY = Tables.Cf("Ground_Y", -7.52f); shieldY = Tables.Cf("Shield_Y", -4.6f); shieldX = Tables.Cf("Shield_X", -2.1f);
+            // 12-04 사용자 "카피바라 + 돔 + 배경 0.8배": 세로 전장은 기지 전체를 화면 아래 가운데(0, Bottom) 기준으로 Base_Scale 배 → 땅 · 방어막 높이도 같이
+            baseS = v ? Mathf.Clamp(Tables.Cf("Base_Scale", 1f), 0.3f, 2f) : 1f;
+            turretS = v ? Mathf.Clamp(Tables.Cf("Base_Turret_Scale", baseS), 0.3f, 2f) : 1f;
+            if (v) { groundY = Bottom + (groundY - Bottom) * baseS; shieldY = Bottom + (shieldY - Bottom) * baseS; }
             spawnY = Mathf.Min(Tables.Cf("Spawn_Y", 10.6f), I ? I.PlayTop - Tables.Cf("Spawn_Below_Hud", 0.6f) : 99f);
             cached = I;      // 월드가 생기기 전(로딩 중)엔 매번 다시 계산
         }
         static bool v;
+        static float baseS = 1f, turretS = 1f;
+        /// <summary>12-04 세로 전장 기지 배율 (바닥 그림 · 돔 · 대장 카피 · 터렛 칸 위치 — Config Base_Scale, 1 = 예전) · 사령탑 배치는 1</summary>
+        public static float BaseS { get { if (!cached) Recache(); return baseS; } }
+        /// <summary>12-04 터렛 크기 배율 (Config Base_Turret_Scale, 비우면 Base_Scale 과 같음)</summary>
+        public static float TurretS { get { if (!cached) Recache(); return turretS; } }
         /// <summary>9차 수정안 "전투 화면은 하단에서 상단으로 공격하는 방식으로 복구 (이전 버전)" (Config Battle_Vertical 1):
         /// 아래 가운데 돔 + 터렛 4칸 땅 위 한 줄 · 적은 위에서 곧게 내려와 방어막(Shield_Y)에 닿음. 0 = 11-18 우주 사령탑(왼쪽 벽 · 비스듬히)</summary>
         public static bool V { get { if (!cached) Recache(); return v; } }
@@ -62,7 +71,7 @@ namespace EarthDef
         public const float SlotXPos = -3.9f;      // 7차 "타워 지지대 컴팩트": 몸통 바로 옆 (예전 -3.1)
         /// <summary>9차 세로 전장의 터렛 칸 x (예전 그대로: 안쪽부터 왼쪽 안 · 오른쪽 안 · 왼쪽 밖 · 오른쪽 밖)</summary>
         public static readonly float[] SlotXV = { -2.72f, 2.72f, -4.3f, 4.3f };
-        public static Vector2 SlotPos(int slot) => V ? new(SlotXV[Mathf.Clamp(slot - 1, 0, 3)], FloorY(SlotXV[Mathf.Clamp(slot - 1, 0, 3)]) - 0.06f) : new(SlotXPos, GroundY + SlotUp[Mathf.Clamp(slot - 1, 0, 3)] - (slot == 4 ? 0.06f : 0f));
+        public static Vector2 SlotPos(int slot) => V ? new(SlotXV[Mathf.Clamp(slot - 1, 0, 3)] * BaseS, FloorY(SlotXV[Mathf.Clamp(slot - 1, 0, 3)] * BaseS) - 0.06f * BaseS) : new(SlotXPos, GroundY + SlotUp[Mathf.Clamp(slot - 1, 0, 3)] - (slot == 4 ? 0.06f : 0f));
         /// <summary>대장 카피 자리 = 가운데 사령실 발코니 위 (11-18 "대장 카피는 가운데 고정").
         /// 7차 "중간 카피바라 탄도가 위쪽 터렛과 겹치지 않게": 터렛 줄(오른쪽 끝 -3.35)보다 오른쪽 -2.9 → 위로 쏘는 탄도 터렛을 안 지남</summary>
         public static Vector2 GuardianPos => V ? new(0f, GroundY - 0.04f) : new(-2.9f, GroundY + 5.805f);
@@ -80,7 +89,7 @@ namespace EarthDef
         public const float EGV_R = 40f;
         public static float FloorY(float x)
         {
-            float cx = V ? 0f : EG_CX, r = V ? EGV_R : EG_R, dx = x - cx;
+            float cx = V ? 0f : EG_CX, r = V ? EGV_R * BaseS : EG_R, dx = x - cx;
             return GroundY - (r - Mathf.Sqrt(Mathf.Max(0, r * r - dx * dx)));
         }
         /// <summary>화면 안 (적을 노릴 수 있음): 위 UI 아래 · 오른쪽 끝 안쪽</summary>
@@ -165,15 +174,19 @@ namespace EarthDef
             layoutV = nv;
             if (nv)
             {
-                ground.sprite = Art.Get("Bg/ground_earth_v", 100f) ?? Art.Get("Bg/ground_earth", 100f);
+                float s = BaseS;     // 12-04 사용자 요청: 바닥 · 돔 · 빛을 화면 아래 가운데 기준으로 s 배 (바닥 그림은 1350 폭이라 0.8 배여도 화면을 덮음)
+                var gs = Art.Get("Bg/ground_earth_v", 100f);
+                ground.sprite = gs ? gs : Art.Get("Bg/ground_earth", 100f);
+                ground.transform.localScale = Vector3.one * s; ground.transform.position = new Vector2(0, Bottom + ground.sprite.bounds.extents.y * s);
                 tower.sprite = Art.Get("Bg/dome", 100f);
-                tower.transform.position = new Vector2(0, Bottom + 2.8f);
-                towerGlow.transform.position = new Vector2(0, Bottom + 3.1f); towerGlow.transform.localScale = new Vector3(21f, 8.5f, 1);   // 12-02 11차 #17: 넓어진 돔 폭에 맞춰 (15 x 7.5 > 21 x 8.5)
+                tower.transform.localScale = Vector3.one * s; tower.transform.position = new Vector2(0, Bottom + 2.8f * s);
+                towerGlow.transform.position = new Vector2(0, Bottom + 3.1f * s); towerGlow.transform.localScale = new Vector3(21f * s, 8.5f * s, 1);   // 12-02 11차 #17: 넓어진 돔 폭에 맞춰 (15 x 7.5 > 21 x 8.5)
             }
             else
             {
                 ground.sprite = Art.Get("Bg/ground_earth", 100f);
-                tower.sprite = TowerSprite("Bg/tower");
+                ground.transform.localScale = Vector3.one; ground.transform.position = new Vector2(0, Bottom + 3.5f);
+                tower.sprite = TowerSprite("Bg/tower"); tower.transform.localScale = Vector3.one;
                 tower.transform.position = new Vector2(-HalfW, GroundY);
                 towerGlow.transform.position = new Vector2(-4.9f, GroundY + 6f); towerGlow.transform.localScale = new Vector3(4f, 16f, 1);
             }
