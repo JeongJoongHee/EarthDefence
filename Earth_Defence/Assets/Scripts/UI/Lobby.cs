@@ -15,6 +15,8 @@ namespace EarthDef
         static SaveData S => SaveData.Cur;
         public static readonly string[] Tabs = { "battle", "turret", "gear", "mission", "challenge", "shop", "looks" };   // 3차: 도전 · 상점 · 4차 수정안: 외형 (뒤에 붙여 탭 번호 유지)
         static readonly int[] TabOrder = { 0, 1, 2, 6, 3, 4, 5 };   // 아래 줄에 보이는 순서 (외형은 장비 다음)
+        /// <summary>12-04 사용자 "도전 메뉴는 숨겨줘": 도전 탭은 Config Challenge_Tab_On 1 일 때만 (줄이 없으면 0 = 숨김)</summary>
+        public static bool TabShown(int i) => i < 0 || i >= Tabs.Length ? false : Tabs[i] != "challenge" || Tables.Ci("Challenge_Tab_On", 0) == 1;
         public static int lastTab;
         /// <summary>자동 시험: 로비에 들어올 때 창(출석 · 알림 · 도움말)을 띄우지 않음</summary>
         public static bool NoIntro;
@@ -64,11 +66,13 @@ namespace EarthDef
             nav.sizeDelta = new Vector2(0, 176); nav.anchoredPosition = Vector2.zero;
             var navBg = UIKit.Panel(nav, "card", "NavBg"); navBg.rectTransform.Fill(10, 8, 10, 0);
             string[] icons = { "sword", "tab_turret", "g_helmet", "mission", "crown", "shop", "brush" };
-            float tw = (1080 - 52) / (float)Tabs.Length;   // 요청 사항_05 "테두리 안으로 정렬": 바탕 판(10~1070) 안쪽 16px
+            var order = new System.Collections.Generic.List<int>();
+            foreach (int i in TabOrder) if (TabShown(i)) order.Add(i);     // 12-04 사용자 "도전 메뉴는 숨겨줘" → 탭 줄에서 뺌 (Config Challenge_Tab_On 1 = 다시 보임)
+            float tw = (1080 - 52) / (float)order.Count;   // 요청 사항_05 "테두리 안으로 정렬": 바탕 판(10~1070) 안쪽 16px
             tabBtns = new (Image, Text, string)[Tabs.Length];
-            for (int pos = 0; pos < TabOrder.Length; pos++)
+            for (int pos = 0; pos < order.Count; pos++)
             {
-                int idx = TabOrder[pos];
+                int idx = order[pos];
                 var b = UIKit.Img(nav, Art.UI("btn_cream"), "Tab_" + Tabs[idx]); b.rectTransform.TL(26 + pos * tw, 20, tw - 8, 136);
                 UIKit.Clickable(b, () => SetTab(idx));
                 var ic = UIKit.Img(b.transform, Art.Icon(icons[idx]), "Icon"); ic.raycastTarget = false; ic.rectTransform.Place(0.5f, 1, new Vector2(0, -8), new Vector2(70, 70), new Vector2(0.5f, 1));
@@ -79,7 +83,7 @@ namespace EarthDef
             }
             content = UIKit.Rect(root, "Content");
             content.anchorMin = Vector2.zero; content.anchorMax = Vector2.one; content.offsetMin = new Vector2(0, 184); content.offsetMax = new Vector2(0, -140);
-            SetTab(Mathf.Clamp(lastTab, 0, Tabs.Length - 1));
+            SetTab(TabShown(lastTab) ? Mathf.Clamp(lastTab, 0, Tabs.Length - 1) : 0);
             CombatPower.Sync();      // 12차 #15: 판에서 돌아오면 (새 터렛이 열려 바뀐 것 등) 토스트 없이 기준만
             Invoke(nameof(Intro), 0.05f);
         }
@@ -93,6 +97,7 @@ namespace EarthDef
             stageT = null; baseLvT = null; cpBattle = null; cpTurret = null;
             for (int k = 0; k < tabBtns.Length; k++)
             {
+                if (!tabBtns[k].bg) continue;     // 숨긴 탭 (도전)
                 tabBtns[k].bg.sprite = Art.UI(k == i ? "btn_orange" : "btn_cream");
                 tabBtns[k].bg.rectTransform.localScale = Vector3.one;   // 요청 사항_05: 고른 탭도 판 밖으로 안 나가게 (색으로만 구분)
             }

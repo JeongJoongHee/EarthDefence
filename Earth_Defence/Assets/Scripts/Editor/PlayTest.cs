@@ -248,7 +248,7 @@ namespace EarthDef.EditorTools
                 Check(Art.Icon("g_weapon_7") != null && Art.Icon("g_weapon_7").rect.width >= 224 && Art.Icon("chip_7").rect.width >= 224 && Art.Icon("info") != null, "등급 아이콘 224px · 정보 아이콘");
                 { int bk = S.best; S.best = 1;     // 밸런스 3차: 보상 등급이 진행에 맞춰 오르므로 이름 검사는 스테이지 1 기준
                   Check(Meta.RewardText("chip", 3) == "희귀 회로" && Meta.RewardText("gear", 1) == "일반 장비", $"등급 이름 통일: {Meta.RewardText("chip", 3)}"); S.best = bk; }
-                Check(Lobby.Tabs.Length == 7 && GameObject.Find("Tab_looks") != null, "아래 탭에 외형");
+                Check(Lobby.Tabs.Length == 7 && GameObject.Find("Tab_looks") != null && (GameObject.Find("Tab_challenge") != null) == Lobby.TabShown(4), "아래 탭에 외형 · 도전 탭은 Challenge_Tab_On 일 때만 (12-04 숨김)");
                 Game.Lobby.SetTab(6); yield return Wait(0.3f);
                 Check(GameObject.Find("Sub0") != null && GameObject.Find("S_sk_rail") != null, "외형 탭 = 터렛 외형 목록");
                 Capture("60_looks_tab");
@@ -369,7 +369,7 @@ namespace EarthDef.EditorTools
                 Capture("70_lobby");
                 var navBg = GameObject.Find("NavBg").GetComponent<RectTransform>(); var nb = new Vector3[4]; navBg.GetWorldCorners(nb);
                 bool inside = true;
-                foreach (var id in Lobby.Tabs) { var tb = new Vector3[4]; GameObject.Find("Tab_" + id).GetComponent<RectTransform>().GetWorldCorners(tb); if (tb[0].x < nb[0].x || tb[2].x > nb[2].x || tb[0].y < nb[0].y) inside = false; }
+                foreach (var id in Lobby.Tabs) { if (!Lobby.TabShown(System.Array.IndexOf(Lobby.Tabs, id))) continue; var tb = new Vector3[4]; GameObject.Find("Tab_" + id).GetComponent<RectTransform>().GetWorldCorners(tb); if (tb[0].x < nb[0].x || tb[2].x > nb[2].x || tb[0].y < nb[0].y) inside = false; }
                 Check(inside, "아래 탭이 바탕 판 테두리 안");
                 Lobby.TurretInfo(Tables.TurretById["drone"]); yield return Wait(0.3f);
                 Check(GameObject.Find("Sec_" + L.T("ti_stat")) != null && GameObject.Find("Sec_" + L.T("ti_desc")) != null && GameObject.Find("Sec_" + L.T("ti_break")) != null, "터렛 정보 = 능력 · 설명 · 돌파 칸");
