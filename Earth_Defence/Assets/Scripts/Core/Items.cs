@@ -110,7 +110,24 @@ namespace EarthDef
         public static bool SlotOpen(int slot) => S.best >= Tables.Ci("Chip_Slot_" + (slot + 1), 0);
         public static int SlotNeed(int slot) => Tables.Ci("Chip_Slot_" + (slot + 1), 0);
         public static ChipItem ChipAt(int part, int slot) => S.chips.Find(c => c.at == part * Slots + slot);
-        public static bool CanPut(ChipItem c, int part, int slot) => c.Row != null && c.Row.Fits(Tables.GearParts[part].part) && SlotOpen(slot);
+        public static bool CanPut(ChipItem c, int part, int slot) => c.Row != null && c.Row.Fits(Tables.GearParts[part].part) && SlotOpen(slot) && !SameInPart(c, part, slot);
+        /// <summary>12-04 회로 재산정: 같은 회로는 한 부위에 1개만 (그 칸에 있던 것과 바꾸는 건 됨) · Config Chip_One_Per_Part 0 = 예전</summary>
+        public static bool SameInPart(ChipItem c, int part, int slot)
+        {
+            if (Tables.Ci("Chip_One_Per_Part", 1) == 0) return false;
+            int at = part * Slots + slot;
+            return S.chips.Exists(x => x != c && x.id == c.id && x.at >= 0 && x.at / Slots == part && x.at != at);
+        }
+        /// <summary>같은 부위에 같은 회로가 둘 이상이면 등급 높은 것 하나만 남기고 뺌 (옛 세이브 · 프리셋) — 뺀 수</summary>
+        public static int DropSameInPart(SaveData s)
+        {
+            if (Tables.Ci("Chip_One_Per_Part", 1) == 0) return 0;
+            var keep = new HashSet<string>(); int n = 0;
+            var on = s.chips.FindAll(x => x.at >= 0);
+            on.Sort((a, b) => b.q != a.q ? b.q.CompareTo(a.q) : a.at.CompareTo(b.at));
+            foreach (var x in on) if (!keep.Add(x.at / Slots + ":" + x.id)) { x.at = -1; n++; }
+            return n;
+        }
         public static bool PutChip(ChipItem c, int part, int slot)
         {
             if (!CanPut(c, part, slot)) return false;
@@ -292,11 +309,13 @@ namespace EarthDef
         public double atk, atkPct, hp, reduce, critDmg;
         /// <summary>밸런스 3차: 회로 "기지 공격력 +% · 기지 체력 +% · 보호막 = 기지 체력의 %" (예전 고정 값은 기지가 곱으로 크면서 의미가 없어졌음)</summary>
         public double baseAtkPct, baseHpPct, shieldPct;
+        /// <summary>12-04 회로 재산정: 전체 공격력 · 체력 % (기지 + 장비 다 더한 뒤 곱함)</summary>
+        public double atkAllPct, hpAllPct;
         /// <summary>방어력 → 받는 피해 배율: K / (K + 방어력) (Config Reduce_K · 0 이면 예전처럼 고정 값을 뺌)</summary>
         public double ReduceMul { get { double k = Tables.C("Reduce_K", 0); return k > 0 ? k / (k + Math.Max(0, reduce)) : 1; } }
         /// <summary>기지 값까지 넣은 전투 공격력 · 기지 체력 · 시작 보호막</summary>
-        public double AtkOf(SaveData s) => s.Atk * (1 + baseAtkPct / 100.0) + AtkTotal;
-        public double HpOf(SaveData s) => s.BaseHp * (1 + baseHpPct / 100.0) + hp;
+        public double AtkOf(SaveData s) => (s.Atk * (1 + baseAtkPct / 100.0) + AtkTotal) * (1 + atkAllPct / 100.0);
+        public double HpOf(SaveData s) => (s.BaseHp * (1 + baseHpPct / 100.0) + hp) * (1 + hpAllPct / 100.0);
         public double ShieldOf(SaveData s) => B("shield") + HpOf(s) * shieldPct / 100.0;
         public readonly Dictionary<string, double> cond = new(), board = new();
         public readonly Dictionary<string, Dictionary<string, double>> turret = new();   // "*" = 모든 터렛
@@ -323,6 +342,8 @@ namespace EarthDef
                 case "hp": hp += v; break;
                 case "base_atk": baseAtkPct += v; break;
                 case "base_hp": baseHpPct += v; break;
+                case "atk_all": atkAllPct += v; break;
+                case "hp_all": hpAllPct += v; break;
                 case "shield_pct": shieldPct += v; break;
                 case "reduce": reduce += v; break;
                 case "crit_dmg": critDmg += v; break;
@@ -330,6 +351,15 @@ namespace EarthDef
                 case "cd": AddT("*", "cd", v); break;
                 default: Add(board, k, v); break;
             }
+        }
+
+        /// <summary>같은 부위에 같은 회로가 여럿이면 등급 높은(같으면 앞 칸) 것만 참</summary>
+        static bool FirstInPart(SaveData s, ChipItem c)
+        {
+            int part = c.at / Gear.Slots;
+            foreach (var x in s.chips)
+                if (x != c && x.id == c.id && x.at >= 0 && x.at / Gear.Slots == part && (x.q > c.q || (x.q == c.q && x.at < c.at))) return false;
+            return true;
         }
 
         public static Loadout Build(SaveData s)
@@ -355,6 +385,7 @@ namespace EarthDef
                 if (c.at < 0 || c.Row == null) continue;
                 int part = c.at / Gear.Slots, slot = c.at % Gear.Slots;
                 if (part >= Tables.GearParts.Count || !Gear.SlotOpen(slot)) continue;
+                if (Tables.Ci("Chip_One_Per_Part", 1) != 0 && !FirstInPart(s, c)) continue;   // 12-04 같은 부위에 같은 회로 = 하나만 셈
                 lo.ChipCount++;
                 var r = c.Row; double v = c.Val;
                 switch (r.scope)

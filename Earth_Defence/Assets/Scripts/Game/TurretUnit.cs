@@ -377,6 +377,9 @@ namespace EarthDef
             // 2차 칩 "N% 확률로 한 번 더 쏨" (대장 카피 빼고)
             double ex = b.lo != null ? System.Math.Min(Tables.C("Extra_Shot_Max", 0.5), b.lo.B("extra_shot") / 100.0) : 0;
             if (!IsGuardian && ex > 0 && Combat.R < ex && target != null && !target.dead) { Fire(target); extraShots++; }
+            // 12-04 회로 "카피 탄환": 대장 카피가 N% 확률로 총알 한 발 더 (피해 그대로)
+            double gs = b.lo != null ? b.lo.B("g_extra") / 100.0 : 0;
+            if (IsGuardian && gs > 0 && Combat.R < gs && target != null && !target.dead) { Fire(target); extraShots++; }
         }
 
         void Move(float dt)

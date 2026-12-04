@@ -13,6 +13,7 @@ namespace EarthDef
         static System.Random rnd = new(7);
         public static void Seed(int s) => rnd = new System.Random(s);
         public static int Explodes;   // 시험용: 폭발 카드로 터진 수
+        public static int Crit10s;    // 시험용: 대박 치명 터진 수
         public static double R => rnd.NextDouble();
 
         /// <summary>공격력 = 기지 레벨 + 장비 · 칩 (판이 시작할 때 Battle 이 계산해 둠)</summary>
@@ -54,6 +55,9 @@ namespace EarthDef
             double late = t.late;   // 3차: 스킨 Final DMG (가지고 있으면)
             crit = R < t.CritRate;
             double critMul = crit ? Tables.C("Crit_Dmg", 1.25) + (Battle.I?.lo?.critDmg ?? 0) / 100.0 + t.S("crit_dmg") / 100.0 + (bb != null && bb.Buffing ? bb.buffCritDmg : 0) + (bb != null ? bb.TeamCritDmg : 0) : 1;   // 12-02 11차 코스튬 액티브 team_crit   // 11-22 치명 사격 · 치명 파열 · 극대화 증폭
+            // 12-04 회로 "대박 치명": N% 확률로 치명 배율 대신 Crit10_Mul(10)배
+            double c10 = bb?.lo?.B("crit10") ?? 0;
+            if (c10 > 0 && R < c10 / 100.0) { crit = true; critMul = Tables.C("Crit10_Mul", 10); Crit10s++; }
             // 밸런스 2차: 스테이지 약점(Stage 표 Weak) — 이 스테이지 적은 모두(보스 포함) 그 속성에 약함. 적 자기 약점과 같은 값(Weak_Mul), 겹치진 않음
             // 11-30 상성 3단계: 약점 2.2 · 저항(적 · 스테이지) 0.35 · 스테이지 약점이 있으면 나머지 0.65 (Battle.Affinity)
             double weak = Battle.Affinity(t, e) * (bb != null ? bb.GimAmp(t, e) : 1);      // 12-03 상성개편 2차: 터렛까지 봄
@@ -67,6 +71,9 @@ namespace EarthDef
             if (bb != null) d *= bb.TeamDmgMul;                                          // 12-02 11차: 코스튬 액티브 아군 피해 + · 무지개 돔 공격력 +100%
             double ch = Battle.I?.lo?.B("crit_hp") ?? 0;
             if (crit && ch > 0) d += Math.Min(e.maxHp * ch / 100.0, d * (Tables.C("Crit_Hp_Cap", 4) - 1));
+            // 12-04 회로 "체력 비례 타격": 맞힐 때 적 최대 체력 N% 더 (상한 = 원래 피해 x Hit_Hp_Cap 0.15)
+            double hh = bb?.lo?.B("hit_hp") ?? 0;
+            if (hh > 0) d += Math.Min(e.maxHp * hh / 100.0, d * Tables.C("Hit_Hp_Cap", 0.15));
             return d;
         }
 

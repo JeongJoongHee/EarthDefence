@@ -59,6 +59,7 @@ namespace EarthDef.EditorTools
         public static void RunRev11() => Start("rev11");   // 12-02 11차 수정안
         public static void RunRev12() => Start("rev12");   // 12-03 12차 수정안
         public static void RunR14() => Start("r14");   // 12-04 요청 사항_14
+        public static void RunChipRw() => Start("chiprw");   // 12-04 회로 · 장비 옵션 재산정
         public static void RunOpen() => Start("open");
         public static void RunR12() => Start("r12");
         /// <summary>11-29 탈것 이동 효과 — 오픈 9종 (Editor/PlayTestMountFx.cs)</summary>
@@ -119,7 +120,7 @@ namespace EarthDef.EditorTools
             Lobby.StageFold = false;      // 12-02 11차 의견: 스테이지 칸 접기는 폰에 기억 → 시험은 늘 펼친 채로 시작
             Battle.NoSlotPick = true; StoryView.Off = true;   // 9차: 스토리 대화창은 RunR9 에서 따로 시험 ·      // 11-18: 새 터렛 자리 고르기는 정해진 순서로 자동 (자리 고르기 흐름은 Steps 에서 따로 시험)
             if (mode != "r7" && mode != "r8" && mode != "r9" && mode != "art" && Title.I) Title.I.Enter();      // 7차 타이틀: 다른 시험은 바로 로비로 (타이틀 흐름은 RunR7 에서)
-            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "rev11" ? Rev11Steps() : mode == "rev12" ? Rev12Steps() : mode == "r14" ? R14Steps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
+            var main = StartCoroutine(mode == "idle" ? IdleShots() : mode == "sound" ? SoundDump() : mode == "lab" ? LabSteps() : mode == "p3" ? P3Steps() : mode == "perf" ? PerfSteps() : mode == "bal" ? BalSteps() : mode == "r7" ? R7Steps() : mode == "r8" ? R8Steps() : mode == "r9" ? R9Steps() : mode == "r10" ? R10Steps() : mode == "closed" ? ClosedSteps() : mode == "iap" ? IapSteps() : mode == "expand" ? ExpandSteps() : mode == "r11" ? R11Steps() : mode == "rev11" ? Rev11Steps() : mode == "rev12" ? Rev12Steps() : mode == "r14" ? R14Steps() : mode == "chiprw" ? ChipRwSteps() : mode == "r12" ? R12Steps() : mode == "mountfx" ? MountFxSteps() : mode == "card6" ? Card6Steps() : mode == "art" ? ArtSteps() : mode == "rework" ? ReworkSteps() : mode == "proj" ? ProjSteps() : mode == "store" ? StoreSteps() : mode == "open" ? OpenSteps() : Steps());
             while (running && Time.realtimeSinceStartup < timeout) yield return null;
             if (running) { errors++; Log("FAIL 시간 초과"); StopCoroutine(main); }
             Log($"DONE errors={errors}");
@@ -275,8 +276,8 @@ namespace EarthDef.EditorTools
                     var ca = Gear.NewChip(7, "ch_atk"); var ch = Gear.NewChip(7, "ch_hp"); var cs = Gear.NewChip(7, "ch_shield");
                     foreach (var c in new[] { ca, ch, cs }) { var (pp, ss) = Gear.FreeSlotFor(c); Gear.PutChip(c, pp, ss); }
                     var lo3b = Loadout.Build(S);
-                    Check(System.Math.Abs(lo3b.baseAtkPct - ca.Val) < 0.01 && System.Math.Abs(lo3b.baseHpPct - ch.Val) < 0.01 && lo3b.ShieldOf(S) > lo3b.HpOf(S) * 0.2,
-                          $"회로 %: 기지 공격력 +{lo3b.baseAtkPct}% · 체력 +{lo3b.baseHpPct}% · 보호막 {Num.F(lo3b.ShieldOf(S))}");
+                    Check(System.Math.Abs(lo3b.atkAllPct - ca.Val) < 0.01 && System.Math.Abs(lo3b.hpAllPct - ch.Val) < 0.01 && System.Math.Abs(lo3b.ShieldOf(S) - lo3b.HpOf(S) * cs.Val / 100) < 1,
+                          $"회로 % (12-04 재산정: 전체 값 %): 공격력 +{lo3b.atkAllPct}% · 체력 +{lo3b.hpAllPct}% · 보호막 {Num.F(lo3b.ShieldOf(S))} = 체력의 {cs.Val}%");
                     Tables.SetC("Chip_Grade_Top", 5);
                     lo3b.reduce = Tables.C("Reduce_K", 240);
                     Check(System.Math.Abs(lo3b.ReduceMul - 0.5) < 0.001, $"방어력 = K 이면 받는 피해 절반 ({lo3b.ReduceMul:0.00})");
@@ -1250,7 +1251,7 @@ namespace EarthDef.EditorTools
             Gear.PutChip(Gear.NewChip(7, "ch_elite"), core, 1);
             Gear.PutChip(Gear.NewChip(7, "ch_shield"), shield, 2);
             lo = Loadout.Build(S);
-            Check(System.Math.Abs(lo.C("dmg") - 14) < 0.01 && lo.TS("laser", "start_stars") == 2 && lo.B("refresh") == 6, $"칩 합계: 피해 +{lo.C("dmg")}% · 레이저 별 +{lo.TS("laser", "start_stars")} · 새로고침 +{lo.B("refresh")}");
+            Check(System.Math.Abs(lo.C("dmg") - Tables.ChipById["ch_dmg"].Val(7)) < 0.01 && lo.TS("laser", "start_stars") == 2 && System.Math.Abs(lo.B("refresh") - Tables.ChipById["ch_refresh"].Val(7)) < 0.01, $"칩 합계: 피해 +{lo.C("dmg")}% · 레이저 별 +{lo.TS("laser", "start_stars")} · 새로고침 +{lo.B("refresh")}");
             Game.ToLobby(); yield return null; Popup.CloseAll();
             GearTab.showChips = false; Game.Lobby.SetTab(2); yield return Wait(0.4f);
             Capture("13_gear_tab");
@@ -1262,9 +1263,10 @@ namespace EarthDef.EditorTools
             // 장비 · 칩이 전투에 들어감
             Game.StartStage(3, 31); yield return null;
             Check(System.Math.Abs(B.atk - (S.Atk + lo.AtkTotal)) < 0.01 && B.baseMax > S.BaseHp, $"전투 공격력 {B.atk:0} (기지 {S.Atk:0} + 장비 · 칩) · 기지 체력 {B.baseMax:0}");
-            Check(B.immune == 7 && B.shield > 0 && B.run.refreshFree == 6 + Tables.Ci("Refresh_Free"), $"반사막 {B.immune}번 · 보호막 {B.shield:0} · 새로고침 무료 {B.run.refreshFree}");
-            double h0 = B.baseHp; for (int i = 0; i < 7; i++) B.HurtBase(500, Vector2.zero);
-            Check(B.baseHp == h0 && B.immune == 0, "처음 7번은 피해 없음");
+            int imN = (int)System.Math.Round(Tables.ChipById["ch_immune"].Val(7)), rfN = (int)System.Math.Round(Tables.ChipById["ch_refresh"].Val(7));   // 12-04 회로 재산정: 표 값으로
+            Check(B.immune == imN && B.shield > 0 && B.run.refreshFree == rfN + Tables.Ci("Refresh_Free"), $"반사막 {B.immune}번 · 보호막 {B.shield:0} · 새로고침 무료 {B.run.refreshFree}");
+            double h0 = B.baseHp; for (int i = 0; i < imN; i++) B.HurtBase(500, Vector2.zero);
+            Check(B.baseHp == h0 && B.immune == 0, $"처음 {imN}번은 피해 없음");
             B.HurtBase(100, Vector2.zero);
             Check(B.baseHp == h0 && B.shield < B.shieldMax, "그다음은 보호막이 먼저 받음");
             B.GainExp(B.need + 0.1); B.Tick(Battle.StepSec);
@@ -1434,7 +1436,7 @@ namespace EarthDef.EditorTools
         /// <summary>칩 board · card · cond 키 (Loadout · Combat · Battle 이 읽음)</summary>
         static readonly HashSet<string> BoardStats = new()
         {
-            "atk", "atk_pct", "base_atk", "base_hp", "shield_pct", "crit", "crit_dmg", "hp", "reduce", "shield", "immune", "heal_elite", "heal_break", "crit_hp", "extra_shot", "refresh", "choices", "break_rate",
+            "atk", "atk_pct", "base_atk", "base_hp", "atk_all", "hp_all", "crit10", "hit_hp", "g_extra", "shield_pct", "crit", "crit_dmg", "hp", "reduce", "shield", "immune", "heal_elite", "heal_break", "crit_hp", "extra_shot", "refresh", "choices", "break_rate",
             "dmg", "el_fire", "el_bolt", "el_grav", "el_light", "el_phys", "hp70", "elite_dmg", "early", "low_hp", "debuff", "near", "boss_on", "per_turret", "per_card", "cd",
         };
 

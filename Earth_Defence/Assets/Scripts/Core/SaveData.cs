@@ -112,6 +112,7 @@ namespace EarthDef
             if (dia < 0) dia = Tables.C("Start_Dia", 100);
             codex ??= new(); chipPresets ??= new(); costumes ??= new(); mounts ??= new();
             stageStars ??= new();
+            Gear.DropSameInPart(this);   // 12-04 회로 재산정: 같은 부위에 겹쳐 끼운 같은 회로는 하나만 남기고 가방으로
             if (stageStars.Count == 0 && best > 0)
             {   // 12차 #5 옛 세이브 옮기기 (한 번): 엘리트로 이미 깬 스테이지 = 별 3 (엘리트가 안 잠기게) · 나머지 깬 스테이지 = 별 1
                 for (int i = 1; i <= best; i++) stageStars.Add(i <= eliteBest ? 3 : 1);

@@ -1,0 +1,176 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회로 · 장비 옵션 재산정 적용 결과</title><style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  .pair h3{font-size:15px;margin:18px 0 6px}.two{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.two figure{max-width:680px;margin:0}.w{color:#b0432f}figure.none{width:330px;min-height:60px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center}
+
+  .k{font-size:12px;border-radius:5px;padding:0 5px;font-weight:bold}
+  .k.a{background:#fbe6e0;color:#a33b2a}.k.d{background:#e4eef8;color:#2f5f8a}.k.u{background:#efeae2;color:#7a6a5c}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.up{color:#3f7a3a;font-weight:bold} td.dn{color:#a33b2a;font-weight:bold}
+  .barw{display:inline-block;height:10px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:180px;flex:1}
+  .kpi b{display:block;font-size:22px} .kpi span{color:var(--soft);font-size:13px}
+  tr.same td{color:#9a8c7e}
+  details summary{cursor:pointer;font-weight:bold;margin:10px 0}
+</style></head><body><main>
+<h1>회로 · 장비 옵션 재산정 적용 결과</h1>
+<p class="note">요청 = "추천대로 재산정 적용해줘 · 이 값을 기준으로 장비의 옵션도 재산정 — 전설 장비 = 영웅 회로의 벨류로" · 제안서 = <code>회로_옵션_재산정.html</code> · 표 도구 <code>tools/chip_gear_rework_apply.py</code> · 이 문서 <code>tools/report_chiprw.py</code>. AAB 는 안 구움.</p>
+<div class="tip blue"><b>해석 (먼저 확인해 주세요)</b><ul>
+<li><b>"추천대로"</b> = 제안서 결정 칸 7개를 모두 추천대로: 재산정 값 적용 · 같은 회로 부위당 1개 · 공격/체력 회로 전체 값 % · 공격 증폭 전설 20% · 등급 곡선 그대로 · 새 회로 3종(대박 치명 · 체력 타격 · 카피 탄환) · 옵션 바꾸기(리롤) 안 넣음.</li>
+<li><b>"전설 장비 = 영웅 회로"</b> = 장비 <b>전설(5) 최대 레벨(50)</b> 의 옵션 값 = 같은 옵션 <b>영웅(4) 회로</b> 값 (회로 Max x 4/7). Lv 1 과 레벨당 오름(Base : Per_Lv) 비율은 그대로 두고 둘 다 같은 배율로 줄임 → 다른 등급 · 레벨도 같은 비율로 줄어듦.</li>
+<li><b>맞춘 옵션 = 회로와 같은 종류인 % 옵션 4가지</b>: 무기 치명 피해 · 코어 치명 · 부츠 공격 속도 · 우주복/방패 방어력. <b>공격력 · 기지 체력(장비 주 능력치)은 그대로</b> — 장비 성장의 줄기라서 (30일 차 공격력의 77% 가 장비). 이것까지 영웅 회로(전체 공격력 +4%)에 맞추면 장비 공격력이 약 1/8 로 줄어 게임 전체를 다시 맞춰야 함 → 확인 칸 cg-main.</li>
+<li><b>카피 탄환</b> = 제안서의 "총알 +1 확정(전설부터)" 대신 <b>"N% 확률로 한 발 더"</b> — 회로 값은 등급마다 커져야 해서 (회로 상자는 영웅까지라 전설은 영웅 3개 합성으로만 나옴). 전설 50% · 영웅 40%. 확인 칸 cg-shot.</li>
+</ul></div>
+<div class="tip green"><b>한눈에</b><ul>
+<li>회로: 표 칸 39개 바꿈 · 새 회로 3종 · 규칙 2개(부위당 1개 · 전체 값 %) — 코드 = Gear.CanPut · Loadout · Combat · TurretUnit.</li>
+<li>장비: % 옵션 5칸(부위 5개)의 Lv 1 · 레벨당 값을 줄임. 전설 Lv 50 기준 치명 피해 81 → 40 · 치명 13.6 → 4 · 공격 속도 20 → 4 · 방어력 61/75 → 8.</li>
+<li>30일 차 무과금 장비(전설 Lv 14~15)로 셈: 장비 % 옵션이 줄어 <b>피해 x0.903</b> (치명 16% x1.83 → 12% x1.66 · 공속 +7.1% → +1.4%) · <b>받는 피해 x1.164</b> (방어력 46 → 5). 회로 평균 가치도 공격 -7% · 방어 -15% → 30일 진행이 느려질 수 있음 (아래 4절 측정).</li>
+<li>시험: Unity 가 열려 있어 컴파일 검사만 함 (오류 0, 안드로이드 전용 AppIconSetup 3줄은 예전부터) — Unity 를 닫으면 새 시험 RunChipRw · 기본 시험 · 30일 측정 전 · 뒤가 자동으로 돎</li>
+</ul></div>
+<h2>1. 회로 — 바뀐 값 (전설 = 지금 최고 등급)</h2>
+<table><tr><th>회로</th><th>부위</th><th>효과 (전설)</th><th class="num">Max</th><th class="num">영웅</th></tr>
+<tr><td>공격<br><code>ch_atk</code></td><td>모두</td><td>기지 공격력 +7.1%<br>→ <b>공격력 +5%</b></td><td class="num">10 → <b>7</b></td><td class="num">5.7 → 4</td></tr>
+<tr><td>무기 공격<br><code>ch_atk_w</code></td><td>무기</td><td>기지 공격력 +14%<br>→ <b>공격력 +10%</b></td><td class="num">20 → <b>14</b></td><td class="num">11 → 8</td></tr>
+<tr><td>공격 증폭<br><code>ch_atk_pct</code></td><td>우주복</td><td>장비 공격력 +71%<br>→ <b>장비 공격력 +20%</b></td><td class="num">100 → <b>28</b></td><td class="num">57 → 16</td></tr>
+<tr><td>기지 체력<br><code>ch_hp</code></td><td>모두</td><td>기지 체력 +10%<br>→ <b>기지 체력 +5%</b></td><td class="num">14 → <b>7</b></td><td class="num">8 → 4</td></tr>
+<tr><td>보호막<br><code>ch_shield</code></td><td>우주복 · 헬멧 · 방패</td><td>시작할 때 기지 체력 20% 만큼 보호막<br>→ <b>시작할 때 기지 체력 15% 만큼 보호막</b></td><td class="num">28 → <b>21</b></td><td class="num">16 → 12</td></tr>
+<tr><td>반사막<br><code>ch_immune</code></td><td>모두 → <b>우주복 · 방패</b></td><td>처음 5번 맞아도 피해 없음<br>→ <b>처음 3번 맞아도 피해 없음</b></td><td class="num">7 → <b>4.20</b></td><td class="num">4 → 2.4</td></tr>
+<tr><td>돌파 회복<br><code>ch_heal_break</code></td><td>우주복 · 헬멧 · 방패</td><td>돌파를 고르면 기지 체력 8.6% 회복<br>→ <b>돌파를 고르면 기지 체력 6% 회복</b></td><td class="num">12 → <b>8.40</b></td><td class="num">6.9 → 4.8</td></tr>
+<tr><td>처형<br><code>ch_crit_hp</code></td><td>부츠 · 코어 · 무기 → <b>부츠 · 코어</b></td><td>치명 때 적 최대 체력 5.7% 피해 더<br>→ <b>치명 때 적 최대 체력 5.7% 피해 더</b></td><td class="num">8 → <b>8</b></td><td class="num">4.6 → 4.6</td></tr>
+<tr><td>연사<br><code>ch_extra</code></td><td>부츠</td><td>4.3% 확률로 한 번 더 쏨 (대장 카피 빼고)<br>→ <b>5% 확률로 한 번 더 쏨 (대장 카피 빼고)</b></td><td class="num">6 → <b>7</b></td><td class="num">3.4 → 4</td></tr>
+<tr><td>새로고침<br><code>ch_refresh</code></td><td>방패</td><td>카드 새로고침 +4.3번<br>→ <b>카드 새로고침 +2번</b></td><td class="num">6 → <b>2.80</b></td><td class="num">3.4 → 1.6</td></tr>
+<tr><td>피해<br><code>ch_dmg</code></td><td>부츠 · 코어</td><td>피해 +10%<br>→ <b>피해 +12.5%</b></td><td class="num">14 → <b>17.50</b></td><td class="num">8 → 10</td></tr>
+<tr><td>선제<br><code>ch_hp70</code></td><td>모두</td><td>체력 70% 넘는 적에게 피해 +50%<br>→ <b>체력 70% 넘는 적에게 피해 +30%</b></td><td class="num">70 → <b>42</b></td><td class="num">40 → 24</td></tr>
+<tr><td>보스 사냥<br><code>ch_elite</code></td><td>부츠 · 코어 · 무기</td><td>중간 보스, 보스에게 피해 +100%<br>→ <b>중간 보스, 보스에게 피해 +60%</b></td><td class="num">140 → <b>84</b></td><td class="num">80 → 48</td></tr>
+<tr><td>근접 방어<br><code>ch_near</code></td><td>우주복 · 부츠 · 코어</td><td>기지 근처 적에게 피해 +30%<br>→ <b>기지 근처 적에게 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>포대<br><code>ch_per_turret</code></td><td>헬멧</td><td>터렛 1기마다 피해 +3.2%<br>→ <b>터렛 1기마다 피해 +6%</b></td><td class="num">4.50 → <b>8.40</b></td><td class="num">2.6 → 4.8</td></tr>
+<tr><td>수집<br><code>ch_per_card</code></td><td>우주복</td><td>고른 카드 1장마다 피해 +0.7%<br>→ <b>고른 카드 1장마다 피해 +1%</b></td><td class="num">1 → <b>1.40</b></td><td class="num">0.6 → 0.8</td></tr>
+<tr><td>카피 피해<br><code>tc_guardian_dmg</code></td><td>모두</td><td>대장 카피 피해 +30%<br>→ <b>대장 카피 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>관통포 피해<br><code>tc_rail_dmg</code></td><td>모두</td><td>관통포 피해 +30%<br>→ <b>관통포 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>레이저 피해<br><code>tc_laser_dmg</code></td><td>모두</td><td>레이저 포 피해 +30%<br>→ <b>레이저 포 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>드론 피해<br><code>tc_drone_dmg</code></td><td>모두</td><td>끈끈이 드론 피해 +30%<br>→ <b>끈끈이 드론 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>벌집 피해<br><code>tc_hive_dmg</code></td><td>모두</td><td>벌집 피해 +30%<br>→ <b>벌집 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>미사일 피해<br><code>tc_missile_dmg</code></td><td>모두</td><td>유도 미사일 피해 +30%<br>→ <b>유도 미사일 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>벼락탑 피해<br><code>tc_bolt_dmg</code></td><td>모두</td><td>벼락탑 피해 +30%<br>→ <b>벼락탑 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>대포 피해<br><code>tc_cannon_dmg</code></td><td>모두</td><td>쾅쾅 대포 피해 +30%<br>→ <b>쾅쾅 대포 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>집중 빔 피해<br><code>tc_focus_dmg</code></td><td>모두</td><td>집중 빔 피해 +30%<br>→ <b>집중 빔 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>소용돌이 피해<br><code>tc_vortex_dmg</code></td><td>모두</td><td>소용돌이포 피해 +30%<br>→ <b>소용돌이포 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>불바퀴 피해<br><code>tc_wheel_dmg</code></td><td>모두</td><td>불바퀴 피해 +30%<br>→ <b>불바퀴 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>코일 피해<br><code>tc_tesla_dmg</code></td><td>모두</td><td>찌릿 코일 피해 +30%<br>→ <b>찌릿 코일 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>부메랑 피해<br><code>tc_boomerang_dmg</code></td><td>모두</td><td>별빛 부메랑 피해 +30%<br>→ <b>별빛 부메랑 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>눈꽃포 피해<br><code>tc_frost_cannon_dmg</code></td><td>모두</td><td>서리 눈꽃포 피해 +30%<br>→ <b>서리 눈꽃포 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>화염방사기 피해<br><code>tc_flamethrower_dmg</code></td><td>모두</td><td>용암 화염방사기 피해 +30%<br>→ <b>용암 화염방사기 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>톱날 피해<br><code>tc_plasma_saw_dmg</code></td><td>모두</td><td>자기장 톱날 피해 +30%<br>→ <b>자기장 톱날 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>유성 피해<br><code>tc_meteor_mortar_dmg</code></td><td>모두</td><td>유성 박격포 피해 +30%<br>→ <b>유성 박격포 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td class="num">24 → 40</td></tr>
+<tr><td>대박 치명 <span class="new">새</span><br><code>ch_crit10</code></td><td>무기</td><td><b>1% 확률로 치명 피해 10배</b></td><td class="num">1.40</td><td class="num">0.8</td></tr>
+<tr><td>체력 타격 <span class="new">새</span><br><code>ch_hit_hp</code></td><td>방패</td><td><b>맞힐 때 적 최대 체력 1.4% 피해 더 (원래 피해의 15%까지)</b></td><td class="num">2</td><td class="num">1.1</td></tr>
+<tr><td>카피 탄환 <span class="new">새</span><br><code>ch_g_shot</code></td><td>헬멧</td><td><b>대장 카피가 50% 확률로 총알 한 발 더</b></td><td class="num">70</td><td class="num">40</td></tr>
+</table>
+<table><tr><th>규칙</th><th>어떻게</th><th>되돌리기</th></tr>
+<tr><td>같은 회로는 한 부위에 1개</td><td>같은 부위 다른 칸엔 못 끼움(같은 칸 바꿔 끼우기는 됨) · 옛 세이브 · 프리셋에서 겹친 것은 불러올 때 등급 높은 하나만 남기고 가방으로 · 전투 값도 하나만 셈</td><td>Config <code>Chip_One_Per_Part 0</code> (줄 없으면 1)</td></tr>
+<tr><td>공격 · 체력 회로 = 전체 값 %</td><td>Stat <code>atk_all</code> · <code>hp_all</code> = (기지 + 장비) 공격력 · 체력에 곱함. 장비 공격력 % (공격 증폭)는 그대로 장비 공격력에만</td><td>표 Stat 을 base_atk · base_hp 로</td></tr>
+<tr><td>새 회로 3종</td><td>대박 치명 = 치명 배율 대신 <code>Crit10_Mul</code>(10)배 · 체력 타격 = 적 최대 체력 % 를 더하되 원래 피해의 <code>Hit_Hp_Cap</code>(0.15)까지 · 카피 탄환 = 대장 카피가 쏠 때 확률로 한 발 더</td><td>표에서 Weight 0 (안 나옴)</td></tr>
+</table>
+<h2>2. 장비 % 옵션 — 전설 최대 레벨 = 영웅 회로</h2>
+<table><tr><th>부위</th><th>옵션</th><th>Lv 1 · 레벨당</th><th>일반 Lv 1 → 10</th><th>고급 Lv 1 → 20</th><th>희귀 Lv 1 → 30</th><th>영웅 Lv 1 → 40</th><th>전설 Lv 1 → 50</th><th>신화 Lv 1 → 60</th><th>같은 옵션 영웅 회로</th></tr>
+<tr><td>무기</td><td>치명 피해 %</td><td>3 · 0.300<br><b>1.470 · 0.1470</b></td><td class="num">3 → 5.7<br><b>1.47 → 2.8</b></td><td class="num">4.5 → 13.0<br><b>2.21 → 6.4</b></td><td class="num">6.6 → 25.7<br><b>3.23 → 12.6</b></td><td class="num">9.6 → 47.0<br><b>4.70 → 23.0</b></td><td class="num" style="background:#fdf0dc">13.8 → 81.4<br><b>6.76 → 39.9</b></td><td class="num">19.5 → 134.5<br><b>9.55 → 65.9</b></td><td class="num">치명 피해 40</td></tr>
+<tr><td>우주복</td><td>방어력</td><td>1 · 0.250<br><b>0.131 · 0.0328</b></td><td class="num">1 → 3.2<br><b>0.13 → 0.4</b></td><td class="num">1.5 → 8.6<br><b>0.20 → 1.1</b></td><td class="num">2.2 → 18.2<br><b>0.29 → 2.4</b></td><td class="num">3.2 → 34.4<br><b>0.42 → 4.5</b></td><td class="num" style="background:#fdf0dc">4.6 → 60.9<br><b>0.60 → 8.0</b></td><td class="num">6.5 → 102.4<br><b>0.85 → 13.4</b></td><td class="num">장갑 8</td></tr>
+<tr><td>방패</td><td>방어력</td><td>1.50 · 0.300<br><b>0.161 · 0.0322</b></td><td class="num">1.5 → 4.2<br><b>0.16 → 0.5</b></td><td class="num">2.2 → 10.8<br><b>0.24 → 1.2</b></td><td class="num">3.3 → 22.4<br><b>0.35 → 2.4</b></td><td class="num">4.8 → 42.2<br><b>0.52 → 4.5</b></td><td class="num" style="background:#fdf0dc">6.9 → 74.5<br><b>0.74 → 8.0</b></td><td class="num">9.8 → 124.8<br><b>1.05 → 13.4</b></td><td class="num">장갑 8</td></tr>
+<tr><td>코어</td><td>치명 %</td><td>0.50 · 0.050<br><b>0.147 · 0.0147</b></td><td class="num">0.5 → 0.9<br><b>0.15 → 0.3</b></td><td class="num">0.8 → 2.2<br><b>0.22 → 0.6</b></td><td class="num">1.1 → 4.3<br><b>0.32 → 1.3</b></td><td class="num">1.6 → 7.8<br><b>0.47 → 2.3</b></td><td class="num" style="background:#fdf0dc">2.3 → 13.6<br><b>0.68 → 4.0</b></td><td class="num">3.2 → 22.4<br><b>0.96 → 6.6</b></td><td class="num">치명 4</td></tr>
+<tr><td>부츠</td><td>공격 속도 %</td><td>0.50 · 0.080<br><b>0.098 · 0.0157</b></td><td class="num">0.5 → 1.2<br><b>0.10 → 0.2</b></td><td class="num">0.8 → 3.0<br><b>0.15 → 0.6</b></td><td class="num">1.1 → 6.2<br><b>0.22 → 1.2</b></td><td class="num">1.6 → 11.6<br><b>0.31 → 2.3</b></td><td class="num" style="background:#fdf0dc">2.3 → 20.3<br><b>0.45 → 4.0</b></td><td class="num">3.2 → 33.9<br><b>0.64 → 6.7</b></td><td class="num">가속 4</td></tr>
+</table><p class="note">위 = 예전 · 아래 굵게 = 지금. 주 능력치(공격력 · 기지 체력)와 헬멧의 공격력은 그대로.</p>
+<h2>3. 30일 차 장비로 본 영향 (계산)</h2>
+<p class="note">12차 9차 무과금 30일 측정의 30일 차 장비 = 5/15 5/14 5/15 5/14 5/15 5/14 (등급/Lv, 무기 · 헬멧 · 우주복 · 방패 · 코어 · 부츠). 치명 확률 = 기본 5% + 장비 + 카드 5%p 가정.</p>
+<table><tr><th>옵션</th><th class="num">예전 합</th><th class="num">지금 합</th></tr>
+<tr><td>치명 피해 %</td><td class="num">33.1</td><td class="num">16.2</td></tr>
+<tr><td>치명 %</td><td class="num">5.5</td><td class="num">1.6</td></tr>
+<tr><td>공격 속도 %</td><td class="num">7.1</td><td class="num">1.4</td></tr>
+<tr><td>방어력</td><td class="num">45.5</td><td class="num">5.4</td></tr>
+<tr><td><b>피해 (치명 기대값 x 공격 속도)</b></td><td class="num">1</td><td class="num"><b>x0.903</b></td></tr>
+<tr><td><b>받는 피해 (K 240 / (K + 방어력))</b></td><td class="num">1</td><td class="num"><b>x1.164</b></td></tr></table>
+<h2>4. 30일 진행 측정 (무과금 · 하루 18판 · 광고 안 봄)</h2>
+<div class="tip gray">아직 안 잼 — Unity 가 열려 있어서 배치 측정을 못 돌림. Unity 를 닫으면 같은 씨앗으로 <b>적용 전 표</b>(git f15d461 의 Chip · Gear, 겹치기 제한 끔)와 <b>지금 표</b>를 차례로 재고 이 문서를 다시 만듦.</div>
+<h2>5. 확인 · 결정</h2><div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div><ul class="todo">
+<li data-id="cg-main"><label><input type="checkbox"><span><span class="tag">결정</span>장비 주 능력치(공격력 · 기지 체력)는 그대로 — 추천<span class="why">이것도 영웅 회로에 맞추려면 의견에 &quot;주 능력치도&quot; (게임 전체 난이도를 다시 맞춰야 함)</span></span></label></li>
+<li data-id="cg-shot"><label><input type="checkbox"><span><span class="tag">확인</span>카피 탄환 = &quot;N% 확률로 한 발 더&quot; (영웅 40% · 전설 50%)<span class="why">&quot;총알 +1 확정&quot; 으로 하려면 의견에</span></span></label></li>
+<li data-id="cg-bal"><label><input type="checkbox"><span><span class="tag">결정</span>30일 측정이 느려졌으면: 이대로 두고 직접 플레이 뒤 결정 (추천) · 또는 Gemini 에 보정 요청<span class="why">4절 표</span></span></label></li>
+<li data-id="cg-play"><label><input type="checkbox"><span><span class="tag">확인</span>장비 탭에서 회로 끼우기 — 같은 회로를 같은 부위에 두 번 못 끼움 · 장비 능력치 숫자</span></label></li>
+</ul>
+<script>
+(function(){
+  var KEY='earthdef-chipgear-1204', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+</main></body></html>
