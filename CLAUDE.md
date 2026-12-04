@@ -1,5 +1,12 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-04 — 요청 사항_14 10가지 반영, cb54afc)
+- 요청 = "요청 사항 14 부분 확인하고 수정해줘" = `요청 사항/요청 사항_14.pptx` (사용자 4장). 직접 요청이라 UI 모양 · 탈것 숫자도 제가 정한 첫 값 (보고 첫머리). 보고 = **`요청사항_14_결과.html`** (키 earthdef-req14-1204, 캡처 `캡쳐본 모음/요청사항_14/`, 도구 `tools/report_req14.py <전 폴더> "<시험>"`) — 확인 r14-stage · cp · tag · active · hp · result · story / 결정 r14-mount · r14-refresh.
+- 넣은 것: 로비 스테이지 칸 452 (◀ 별 ▶ · 보통/엘리트 · StageInfo · StoryReplay, 11차 [접기] 뺌) + `Lobby.ShowStageInfo()` 팝업 (StageInfoBody/Dungeon · EnemyBox — 예전 칸 안 이름 그대로) · `CombatPower.Badge` 심플 (pill_dark · 연한 금색, 토스트는 그대로) · 터렛 탭 전투력 목록 위 · Section 띠 badge · `Looks.ActiveBlock`(코스튬 · 돔 · 미리 보기) · 탈것 12종 shield_pct → crit · reduce → base_atk (rev11_tables.py MOUNT_11 → _swap, 점수 같게 0.5 단위) · BattleUI 기지 체력바(하트 · 색 · 30% 아래 두근) · 결과 창(ResultInfo 3칸 · RewardBox 줄) · Story 글 세로 가운데 · Refresh_Free 0 · Refresh_Ad 2.
+- 시험: 새 `PlayTest.RunR14`(Editor/PlayTest14.cs) 20 + 21종 851줄 오류 0 · 안드로이드 컴파일 실제 · 시험 광고 성공. 옛 검사 고침: 기본 시험 새로고침(광고 2) · 리워크/Rev11 로비 칸 검사 → 팝업에서 봄 · R10 탈것 값. 밸런스는 다시 안 잼 (탈것이 방어 → 공격).
+- **AAB 굽지 말 것** (마지막 = 4번 1.0.4). push 는 사용자 몫.
+- **재개 첫 순서**: ① `PYTHONUTF8=1 python tools/todo_checks.py 요청사항_14_결과.html` → 반영 ② `12차_밸런스_9차_결과.html` r12i-next ③ #12 바닥 그림이 오면 넣기.
+
 ## ▶ 재개 메모 [Claude] (2026-12-03 밤 — 12차 밸런스 2차 반영 · 7/9, 3차 요청서 · 반복 지시)
 - 요청 = "12차 밸런스 2차 적용 명세 확인해줘" = `요청 사항/12차_밸런스_2차_적용명세.md` (Antigravity) 값 그대로: Config 5 (Mon_HP_Base 76 · Run_HP_Ramp 5 · Mon_Atk_Base 48 · Gim_Regen_Burn 35 · Gim_Dodge 0.5 = rework1130_tables.py REV12B_CONFIG) · STAGE_X 6곳 · 카드 글 2 · 시험 3파일 (PlayTestBal 30일 시뮬 엘리트 = `Meta.NextEliteStage`). 커밋 91e6762.
 - 보고 = **`12차_밸런스_2차_결과.html`** (키 earthdef-rev12b-r-1203, 결정 r12b-next · 확인 r12b-play) · Gemini 전달 = **`요청 사항/12차_밸런스_3차_Gemini_요청서.md`** (`tools/report_rev12b.py "<시험>"` + Logs/Bal/rev12b_note.html). 측정 = 스크래치 run_measure12b.sh (rework_rev12b* · feature/turret_rev12b · bal_rev12bp_1000/5000 · bal_aff6bp_1000 = 새 시뮬 6차 근사).
