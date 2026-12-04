@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카피바라 지구를 지켜라! — 타워 기대 DPS 비포 · 애프터 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #fbf7ef;
+    --card: #ffffff;
+    --ink: #3b281c;
+    --soft: #746355;
+    --line: #e4d8c5;
+    --cream: #f4ead8;
+    --cream2: #efe2cb;
+    --orange: #c4741f;
+    --orange-bg: #fdf0dc;
+    --green: #2f6f31;
+    --green-bg: #e7f4e1;
+    --red: #b53f2f;
+    --red-bg: #fce6e1;
+    --blue: #295c8a;
+    --blue-bg: #e4f0fb;
+    --purple: #653f9c;
+    --purple-bg: #f1e9fb;
+    --gold: #a67608;
+    --gold-bg: #fff5d6;
+    --teal: #1d6f6a;
+    --teal-bg: #e2f5f3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, sans-serif;
+    line-height: 1.58;
+    padding-bottom: 72px;
+  }
+  code {
+    background: #f2e8d6;
+    color: #5b3b24;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-family: Consolas, "Courier New", monospace;
+  }
+
+  /* Hero */
+  header.hero {
+    background: linear-gradient(135deg, #3b281c 0%, #583c2a 58%, #7a5236 100%);
+    color: #fff8ec;
+    padding: 32px 20px 26px;
+    border-bottom: 4px solid #c4741f;
+  }
+  .hero-in { max-width: 1320px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,217,122,0.18);
+    border: 1px solid rgba(255,217,122,0.45);
+    color: #ffd97a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 27px; letter-spacing: -0.4px; }
+  .hero .subtitle { margin: 0 0 18px; color: #eadcc8; font-size: 14px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .kpi {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  .kpi .k-label { color: #e2d1bc; font-size: 11.5px; display: block; margin-bottom: 2px; }
+  .kpi .k-val { font-size: 18px; font-weight: 800; color: #ffd97a; }
+  .kpi .k-sub { display: block; color: #f3e8d8; font-size: 11.5px; margin-top: 2px; }
+
+  /* Sticky Nav */
+  nav.topnav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(251, 247, 239, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 20px;
+  }
+  .nav-in {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-in a {
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .nav-in a:hover {
+    background: var(--orange-bg);
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  /* Main Layout */
+  main { max-width: 1320px; margin: 22px auto 0; padding: 0 20px; }
+  section { margin-bottom: 34px; scroll-margin-top: 64px; }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .sec-head h2 { margin: 0; font-size: 20px; color: var(--ink); }
+  .sec-head .sec-note { font-size: 13px; color: var(--soft); }
+
+  /* Control Panel */
+  .ctrl-panel {
+    background: var(--card);
+    border: 1.5px solid #d9c5a6;
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 3px 12px rgba(59, 40, 28, 0.05);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .ctrl-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--soft);
+    margin-bottom: 6px;
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .seg button {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .seg button:hover { border-color: var(--orange); background: var(--orange-bg); }
+  .seg button.active {
+    background: var(--ink);
+    color: #fff8ec;
+    border-color: var(--ink);
+  }
+
+  /* Cards & Panels */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(59, 40, 28, 0.04);
+  }
+
+  /* Badges */
+  .elem-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .el-phys  { background: #f3e8d8; color: #7a4b16; border: 1px solid #dfc5a0; }
+  .el-light { background: #e3f5f3; color: #166a65; border: 1px solid #a9dfd9; }
+  .el-grav  { background: #f1e9fb; color: #63399b; border: 1px solid #d1baf2; }
+  .el-fire  { background: #fce6e1; color: #b53f2f; border: 1px solid #f0b5a8; }
+  .el-bolt  { background: #fff5d6; color: #9c6c04; border: 1px solid #ebd183; }
+
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .t-S { background: linear-gradient(135deg, #c4741f, #e59a28); color: #fff; box-shadow: 0 2px 5px rgba(196,116,31,0.3); }
+  .t-A { background: #e7f4e1; color: #266428; border: 1px solid #a8d49a; }
+  .t-B { background: #e4f0fb; color: #245785; border: 1px solid #a9cbe8; }
+  .t-C { background: #fce6e1; color: #a93b2c; border: 1px solid #eab3a8; }
+
+  /* Main Table */
+  .table-wrap { overflow-x: auto; }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 1020px;
+  }
+  table.data th, table.data td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    vertical-align: middle;
+  }
+  table.data th {
+    background: var(--cream);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+  table.data th:hover { background: var(--cream2); }
+  table.data th.left, table.data td.left { text-align: left; }
+  table.data th.center, table.data td.center { text-align: center; }
+  table.data tbody tr:hover { background: #fcf7ee; }
+  table.data tr.highlight-top { background: #fffbf2; }
+  .sort-arrow { font-size: 10px; margin-left: 3px; color: var(--orange); }
+  .num-strong { font-weight: 800; font-size: 13.5px; }
+  .num-sub { display: block; font-size: 11px; color: var(--soft); font-weight: 500; }
+  .score-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 13px;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .score-pill.hi { background: #fdf0dc; color: #b5610f; border: 1px solid #e7bc7a; }
+  .score-pill.lo { background: #fce6e1; color: #a83929; }
+
+  /* Charts Grid */
+  .charts-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 980px) { .charts-2 { grid-template-columns: 1fr; } }
+
+  /* Horizontal Bar Charts */
+  .bar-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 78px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+  }
+  .bar-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track {
+    background: #f3ecdf;
+    border-radius: 7px;
+    height: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.3s ease;
+  }
+  .bar-val { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .dual-bar-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 110px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: 12px;
+  }
+  .dual-bars { display: flex; flex-direction: column; gap: 3px; }
+  .mini-track { background: #f3ecdf; height: 10px; border-radius: 5px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 5px; transition: width 0.3s ease; }
+
+  /* SVG Scatter */
+  .scatter-wrap { width: 100%; overflow-x: auto; }
+  svg.scatter { width: 100%; max-width: 100%; height: auto; display: block; }
+
+  /* Tower Detail Grid */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 500px) { .detail-grid { grid-template-columns: 1fr; } }
+  .t-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(59, 40, 28, 0.04);
+  }
+  .t-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 9px;
+  }
+  .t-title { font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .t-role { font-size: 12px; color: var(--soft); margin-top: 2px; }
+  .t-score-box { text-align: right; flex-shrink: 0; }
+  .t-score-big { font-size: 20px; font-weight: 900; color: var(--orange); line-height: 1.1; }
+  .t-stat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  .chip b { color: #8c4d10; }
+  .dps-3box {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #faf4e8;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+  .dps-3box .d-lbl { font-size: 11px; color: var(--soft); }
+  .dps-3box .d-num { font-size: 16px; font-weight: 900; color: var(--ink); }
+  .route-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .r-item {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 9px;
+    background: #fffdf9;
+  }
+  .r-item.best { border-color: #d9a05b; background: #fff9ee; }
+  .r-item .r-name { font-weight: 800; font-size: 12px; color: var(--ink); margin-bottom: 2px; }
+  .r-item .r-dps { font-weight: 700; color: var(--orange); font-size: 12.5px; }
+  .axis-bars { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+  .ax-row { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: 6px; }
+  .ax-track { height: 7px; background: #f0e6d5; border-radius: 4px; overflow: hidden; }
+  .ax-fill { height: 100%; border-radius: 4px; }
+  .formula-box {
+    background: #f8f2e6;
+    border-left: 3px solid var(--orange);
+    padding: 7px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: #4f3a2b;
+  }
+  .comment-box {
+    font-size: 12.5px;
+    color: var(--ink);
+    background: #f5f9f3;
+    border: 1px solid #d4e6cf;
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .comment-box.warn {
+    background: #fdf2ef;
+    border-color: #ecc4bc;
+  }
+
+  /* Issue Callouts */
+  .issue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 14px;
+  }
+  .issue-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--red);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .issue-card.amber { border-left-color: var(--orange); }
+  .issue-card.blue { border-left-color: var(--blue); }
+  .issue-card.green { border-left-color: var(--green); }
+  .issue-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-bottom: 6px;
+  }
+  .tag-red { background: var(--red-bg); color: var(--red); }
+  .tag-amber { background: var(--orange-bg); color: var(--orange); }
+  .tag-blue { background: var(--blue-bg); color: var(--blue); }
+  .tag-green { background: var(--green-bg); color: var(--green); }
+  .issue-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .issue-card p { margin: 0; font-size: 13px; color: #4f3b2d; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--soft); margin-bottom: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+  /* Footer */
+  footer {
+    max-width: 1320px;
+    margin: 36px auto 0;
+    padding: 16px 20px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--soft);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ---- 비포 · 애프터 추가 ---- */
+  .delta { font-weight: 800; font-size: 11px; }
+  .delta.up { color: var(--green); }
+  .delta.down { color: var(--red); }
+  .delta.same { color: #b3a48f; font-weight: 600; }
+  .was { color: var(--soft); font-size: 11px; font-weight: 500; }
+  table.data tr.changed td:first-child { box-shadow: inset 4px 0 0 var(--orange); }
+  table.data tr.changed { background: #fffaf0; }
+  .chg-chip {
+    display: inline-block; background: var(--orange-bg); border: 1px solid #e7bc7a; color: #8c4d10;
+    border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin: 1px 2px; white-space: nowrap;
+  }
+  .chg-chip.cfg { background: var(--purple-bg); border-color: #d1baf2; color: var(--purple); }
+  .chg-chip.off { background: #f3efe8; border-color: var(--line); color: var(--soft); font-weight: 600; }
+  .act-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 0 22px; font-size: 12.5px; }
+  .btn {
+    border: 1px solid #d9c5a6; background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { border-color: var(--orange); background: var(--orange-bg); }
+  .btn.dark { background: var(--ink); color: #fff8ec; border-color: var(--ink); }
+  .src-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+    font-size: 12px; color: var(--soft); display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; flex: 1 1 420px;
+  }
+  .src-box b { color: var(--ink); }
+  .edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+  .ef { background: #fffdf9; border: 1px solid var(--line); border-radius: 9px; padding: 5px 7px; }
+  .ef.mod { border-color: var(--orange); background: #fff6e8; }
+  .ef label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--soft); }
+  .ef input {
+    width: 100%; border: 1px solid #dccbb0; border-radius: 6px; padding: 3px 6px; font-size: 14px; font-weight: 800;
+    color: var(--ink); background: #fff; font-family: inherit; font-variant-numeric: tabular-nums;
+  }
+  .ef.mod input { border-color: var(--orange); color: #9a4f0b; }
+  .ef .was { display: block; margin-top: 1px; }
+  .dps-3box .d-was { font-size: 11px; color: var(--soft); }
+  .r-item .r-was { font-size: 11px; color: var(--soft); }
+  .note-box { font-size: 12.5px; background: #f6f2fb; border: 1px solid #ddd0ef; border-radius: 8px; padding: 7px 10px; }
+  .note-box.flat { background: #f7f4ee; border-color: var(--line); color: var(--soft); }
+  .cfg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .cfg-grid .ef { padding: 7px 9px; }
+  .cfg-grid .ef small { display: block; font-size: 11px; color: var(--soft); margin-top: 2px; line-height: 1.35; }
+  .up-edit { display: flex; gap: 4px; flex-wrap: wrap; }
+  .up-edit .ef { width: 86px; padding: 3px 5px; }
+  .up-edit .ef input { font-size: 12.5px; padding: 2px 4px; }
+  .tiny-legend { font-size: 11.5px; color: var(--soft); }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff8ec;
+    padding: 8px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 60;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <span class="hero-badge" id="hero-badge">Earth_Defence · 타워 기대 DPS 비포 · 애프터</span>
+    <h1>카피바라 지구를 지켜라! — 타워 기대 DPS 비포 · 애프터 시뮬레이터</h1>
+    <p class="subtitle">
+      <code>타워_기대DPS_및_가치_분석.html</code> 과 같은 공식 · 같은 점수 방식으로 <b>변경 전</b>과 <b>변경 후</b>를 나란히 계산합니다.
+      아래 칸에서 값을 바로 고치면 모든 표 · 그래프가 즉시 바뀝니다.
+    </p>
+    <div class="kpi-row" id="hero-kpis"></div>
+  </div>
+</header>
+
+<nav class="topnav">
+  <div class="nav-in">
+    <a href="#sim">조건 · 불러오기</a>
+    <a href="#summary">1. 전 · 후 순위표</a>
+    <a href="#charts">2. 전 · 후 그래프</a>
+    <a href="#details">3. 타워별 값 고치기</a>
+    <a href="#config">4. 공용 설정 (Config)</a>
+    <a href="#upcoming">5. 미출시 6종</a>
+    <a href="#methodology">6. 계산 방식 · 한계</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="sim">
+  <div class="ctrl-panel">
+    <div class="ctrl-group">
+      <label>터렛 메타 레벨 (Turret_Level)</label>
+      <div class="seg" data-ctrl="metaLv">
+        <button data-val="1" class="active">Lv.1</button>
+        <button data-val="15">Lv.15</button>
+        <button data-val="30">Lv.30</button>
+        <button data-val="45">Lv.45</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <label>물량 전장 밀집도 (기대 적중 수)</label>
+      <div class="seg" data-ctrl="crowd">
+        <button data-val="0.6">소규모 (3기)</button>
+        <button data-val="1" class="active">표준 밀집 (5기)</button>
+        <button data-val="1.5">대물량 (8기)</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <label>상성 배율 (Weak_Mul)</label>
+      <div class="seg" data-ctrl="aff">
+        <button data-val="1" class="active">중립 (x1.0)</button>
+        <button data-val="1.5">약점 적중 (x1.5)</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <label>종합 가치 가중치 프리셋 (100점)</label>
+      <div class="seg" data-ctrl="preset">
+        <button data-val="bal" class="active">균형형</button>
+        <button data-val="boss">보스 중심</button>
+        <button data-val="wave">물량 중심</button>
+        <button data-val="party">파티 · 유틸</button>
+      </div>
+    </div>
+  </div>
+  <div class="act-bar">
+    <div class="src-box" id="src-box"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button class="btn" id="btn-reset">화면에서 고친 값 모두 되돌리기</button>
+      <button class="btn" id="btn-base">지금 '변경 후'를 새 '변경 전'으로</button>
+      <button class="btn" id="btn-base-reset">'변경 전' 기준 처음대로</button>
+      <label class="btn dark" for="file-in">Turret.csv · Config.csv 불러오기</label>
+      <input type="file" id="file-in" accept=".csv" multiple style="display:none">
+    </div>
+  </div>
+</section>
+
+<section id="summary">
+  <div class="sec-head">
+    <h2>1. 오픈 12종 기대 DPS 및 종합 가치 — 변경 전 · 후</h2>
+    <span class="sec-note">큰 숫자 = 변경 후 · 아래 작은 글씨 = 변경 전과 변화율 · 헤더를 누르면 변경 후 값으로 정렬 · 주황 줄 = 표 값을 바꾼 타워</span>
+  </div>
+  <div class="card table-wrap">
+    <table class="data" id="main-table">
+      <thead>
+        <tr>
+          <th class="center" data-sort="rank">순위<br><span style="font-weight:500;color:var(--soft)">전 → 후</span></th>
+          <th class="center" data-sort="tier">티어</th>
+          <th class="left" data-sort="name">타워 / 속성</th>
+          <th class="left" data-sort="nchg">바뀐 값</th>
+          <th data-sort="cd">실효 CD</th>
+          <th data-sort="baseSingle">기본 단일<br>DPS</th>
+          <th data-sort="baseBoss">기본 보스<br>DPS</th>
+          <th data-sort="baseSwarm">기본 물량<br>DPS</th>
+          <th data-sort="bestBoss7">7장 보스<br>고점 DPS</th>
+          <th data-sort="bestSwarm7">7장 물량<br>고점 DPS</th>
+          <th data-sort="partyAdd">파티 간접<br>기여 DPS</th>
+          <th data-sort="total">종합 가치<br>(/100)</th>
+        </tr>
+      </thead>
+      <tbody id="main-tbody"></tbody>
+    </table>
+    <p style="margin:10px 2px 0;font-size:12px;color:var(--soft);">
+      * 종합 가치의 화력 점수(보스 · 물량 · 카드성장)는 <b>그쪽 12종 중 최고값 대비</b> 비율이라, 표 값을 안 바꾼 타워도 최고 타워가 바뀌면 점수가 움직입니다 (DPS 숫자는 그대로).<br>
+      * 유틸 · 시너지(/25) · 범용 · 기믹(/15) · 파티 기여 기준값은 분석 문서의 정성 점수 그대로라 전 · 후가 같습니다 (공속 · 메타 레벨에 따른 파티 기여 배율만 바뀜).
+    </p>
+  </div>
+</section>
+
+<section id="charts">
+  <div class="sec-head">
+    <h2>2. 변경 전 · 후 그래프</h2>
+    <span class="sec-note">회색 = 변경 전 · 색 = 변경 후 · 위 조건에 맞춰 함께 바뀝니다</span>
+  </div>
+  <div class="charts-2" style="margin-bottom:18px;">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15.5px;">A. 기본 노카드 보스 단일 DPS</h3>
+      <div class="legend"><span><span class="dot" style="background:#cfc3b2"></span>변경 전</span><span><span class="dot" style="background:#c4741f"></span>변경 후</span></div>
+      <div id="chart-boss"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15.5px;">B. 기본 노카드 물량 DPS</h3>
+      <div class="legend"><span><span class="dot" style="background:#cfc3b2"></span>변경 전</span><span><span class="dot" style="background:#295c8a"></span>변경 후</span></div>
+      <div id="chart-swarm"></div>
+    </div>
+  </div>
+  <div class="charts-2" style="margin-bottom:18px;">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15.5px;">C. 7장 실전 빌드 보스 고점 DPS (A · B 중 높은 쪽)</h3>
+      <div class="legend"><span><span class="dot" style="background:#cfc3b2"></span>변경 전</span><span><span class="dot" style="background:#653f9c"></span>변경 후</span></div>
+      <div id="chart-grow"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15.5px;">D. 종합 가치 점수 (/100)</h3>
+      <div class="legend"><span><span class="dot" style="background:#cfc3b2"></span>변경 전</span><span><span class="dot" style="background:#2f6f31"></span>변경 후</span></div>
+      <div id="chart-total"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px;font-size:15.5px;">E. 가치 포지셔닝 이동 (전투 화력 점수 vs 유틸리티 · 범용성 점수)</h3>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--soft);">
+      흐린 원 = 변경 전 위치 · 진한 원 = 변경 후 위치 · 화살표 = 이동 방향 · 원 안 숫자 = 변경 후 종합 점수
+    </p>
+    <div class="scatter-wrap" id="chart-scatter"></div>
+  </div>
+</section>
+
+<section id="details">
+  <div class="sec-head">
+    <h2>3. 타워별 값 고치기 &amp; 전 · 후 카드</h2>
+    <span class="sec-note">칸을 고치고 Enter 나 다른 칸을 누르면 반영 · 주황 칸 = 변경 전과 다른 값 · 고친 값은 이 브라우저에 저장됩니다 (표 파일은 안 바뀜)</span>
+  </div>
+  <div class="detail-grid" id="detail-grid"></div>
+</section>
+
+<section id="config">
+  <div class="sec-head">
+    <h2>4. 공용 설정 (Config) — 계산에 쓰는 키</h2>
+    <span class="sec-note">여기 값도 고칠 수 있습니다 · 모든 타워에 함께 걸림</span>
+  </div>
+  <div class="card"><div class="cfg-grid" id="cfg-grid"></div></div>
+</section>
+
+<section id="upcoming">
+  <div class="sec-head">
+    <h2>5. 미출시 예정 6종 (<code>Enabled = 0</code>) 전 · 후</h2>
+    <span class="sec-note">오픈 12종 점수에는 안 들어감 · 값 칸은 바로 고칠 수 있음</span>
+  </div>
+  <div class="card table-wrap">
+    <table class="data" style="min-width:1080px;">
+      <thead>
+        <tr>
+          <th class="left">타워 / 속성</th>
+          <th class="left">값 고치기</th>
+          <th>실효 CD</th>
+          <th>기본 단일 DPS</th>
+          <th>기본 보스 DPS</th>
+          <th>기본 물량 DPS</th>
+        </tr>
+      </thead>
+      <tbody id="upcoming-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="sec-head">
+    <h2>6. 계산 방식 · 한계</h2>
+    <span class="sec-note">원 문서 공식을 표 값으로 바꿔 쓴 것 — 변경 전 값을 넣으면 원 문서와 같은 숫자가 나옴을 확인함</span>
+  </div>
+  <div class="charts-2">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px;">원 문서 공식을 어떻게 일반화했나</h3>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;">
+        <li><b>실효 쿨다운</b> = <code>Cooldown x Turret_Cd_Mul x 메타 레벨 쿨 배율</code> (대장 카피는 레벨 쿨 배율 1.25배 효과)</li>
+        <li><b>기본 치명 기대 배율</b> = <code>1 + Crit_Rate x (Crit_Dmg - 1)</code> → 기본 1.025</li>
+        <li>문서에 숫자로 박혀 있던 <b>Rate · Rate2 · 타수 · 벌 수 · 연쇄 수</b>는 표 칸을 씀 (예: 벌집 <code>35 x 3 x 8</code> → <code>Rate x Count x Hits</code>)</li>
+        <li><b>틱형 타워</b>(소용돌이 · 레이저 · 드론 · 불바퀴 · 화염방사기 · 톱날)는 <code>Duration / Tick</code> 틱 수에 비례 (문서 기준 틱 수 = 1배)</li>
+        <li><b>광역 적중 수</b>는 Radius 에 비례 (문서 기준 반경 = 1배: 코일 0.9 · 소용돌이 1.05 · 벼락 0.68 · 대포 1.45 · 미사일 1.35 · 드론 0.9 · 눈꽃포 1.35 · 박격포 1.2) — 적이 세로 줄로 오는 전장이라 면적이 아니라 반경 비례로 봄</li>
+        <li><b>관통포</b> 물량 적중 상한 = <code>Pierce + 1</code> · <b>집중 빔</b> 보스 램프 = <code>Focus_Hold_Max / Tick</code> 틱 · <b>대장 카피</b> 돌파 B = Charge_Need · Charge_Time · Charge_Interval</li>
+        <li>불 속성 화상 = <code>Fire_Base_Burn_Rate</code> · <code>Fire_Base_Burn_Sec</code> (문서처럼 치명 · 레벨 배율은 안 곱함)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px;">그대로 둔 것 (표 값이 바뀌어도 안 바뀜)</h3>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;">
+        <li><b>7장 빌드 카드 배율</b> (피해 2배 · 공속 1.2배 · 돌파 A/B 배율 등) — Card 표를 고쳐도 이 화면엔 안 들어감</li>
+        <li><b>유틸 · 시너지 점수 · 약점/카운터 스테이지 수 · 파티 기여 기준값</b> — 분석 문서의 정성 판단 값</li>
+        <li><b>메타 레벨 배율</b> (Lv.15 x1.84 · Lv.30 x2.74 · Lv.45 x3.64) — 문서 계산값 그대로</li>
+        <li><b>계산에 안 쓰는 표 칸</b>: Range · Speed · Knock · Unlock · Enabled (바뀌면 "계산 밖" 회색 딱지로만 보여 줌), 집중 빔의 Duration (Focus_Hold=1 이면 쏘는 시간에 안 들어감)</li>
+        <li>실제 판 안 승률 · 처치 시간은 이 화면이 아니라 자동 측정(PlayTest)으로 봐야 함 — 여기 숫자는 <b>기대 DPS 비교용 어림값</b>입니다</li>
+      </ul>
+      <p style="margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--soft);">
+        다시 만들기: <code>PYTHONUTF8=1 python tools/dps_sim_build.py</code> (지금 xlsx = 변경 후) · 기준 바꾸기: <code>--set-before</code> · 공식 확인: <code>node tools/dps_sim_check.js</code>
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span id="foot-l"></span>
+  <span>원 공식 · 점수 방식: 타워_기대DPS_및_가치_분석.html (Antigravity) · 시뮬레이터: Claude</span>
+</footer>
+<div id="toast"></div>
+
+<script>
+/*__DATA__*/
+/*__ENGINE__*/
+/*__META__*/
+
+// ==================== 상태 ====================
+const LS_KEY = "earthdef-dpssim-1204";
+const FIELD_LABEL = { rate: "Rate", rate2: "Rate2", tick: "Tick", cd: "Cooldown", count: "Count", hits: "Hits",
+  dur: "Duration", rad: "Radius", pierce: "Pierce", range: "Range", speed: "Speed", knock: "Knock", unlock: "Unlock", enabled: "Enabled" };
+const CFG_INFO = {
+  Turret_Cd_Mul: "모든 터렛 쿨다운 배율 (2 = 공속 0.5배)", Crit_Rate: "기본 치명 확률", Crit_Dmg: "기본 치명 배율",
+  Fire_Base_Burn_Rate: "불 속성 기본 화상 초당 %ATK", Fire_Base_Burn_Sec: "불 속성 기본 화상 시간(초)",
+  Tesla_Overload: "찌릿 코일 단독 보스 추가 낙뢰 배율", Bolt_Strike_Mul: "벼락탑 단발 배율", Explode_Rate: "관통포 폭발 포탄 %ATK (돌파 A x2)",
+  Focus_Hold_Max: "집중 빔 최대 조사 시간(초)", Charge_Need: "대장 카피 충전 포인트", Charge_Time: "대장 카피 충전 상태 시간(초)",
+  Charge_Interval: "충전탄 간격(초, 공속 배율 안 곱함)",
+};
+const ELEM_META = {
+  phys:  { ko: "물리", cls: "el-phys",  col: "#b66d1c" },
+  light: { ko: "광선", cls: "el-light", col: "#1d7a74" },
+  grav:  { ko: "중력", cls: "el-grav",  col: "#6d42a8" },
+  fire:  { ko: "화염", cls: "el-fire",  col: "#c24432" },
+  bolt:  { ko: "번개", cls: "el-bolt",  col: "#b37c07" },
+};
+const st = { metaLv: 1, crowd: 1, aff: 1, preset: "bal", sortKey: "total", sortDir: -1 };
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { saved = {}; }
+if (saved.built !== SIM_DATA.built) {
+  // 표를 다시 읽어 HTML 을 새로 만들었으면 화면에서 고친 값은 버림 (옛 값이 새 표 값을 덮지 않게)
+  if (saved.edits && (Object.keys(saved.edits.turret || {}).length || Object.keys(saved.edits.config || {}).length))
+    setTimeout(() => toast("HTML 을 새로 만들어 예전에 화면에서 고친 값은 비웠습니다"), 400);
+  saved = { built: SIM_DATA.built, edits: { turret: {}, config: {} }, base: null };
+}
+saved.edits = saved.edits || { turret: {}, config: {} };
+saved.edits.turret = saved.edits.turret || {};
+saved.edits.config = saved.edits.config || {};
+function persist() { localStorage.setItem(LS_KEY, JSON.stringify(saved)); }
+
+const clone = o => JSON.parse(JSON.stringify(o));
+function baseSide() { return saved.base || SIM_DATA.before; }
+function afterSide() {
+  const a = clone(SIM_DATA.after);
+  for (const [id, kv] of Object.entries(saved.edits.turret)) Object.assign(a.turret[id] = a.turret[id] || {}, kv);
+  Object.assign(a.config, saved.edits.config);
+  return a;
+}
+function setEdit(kind, id, key, val) {
+  const tableVal = kind === "turret" ? (SIM_DATA.after.turret[id] || {})[key] : SIM_DATA.after.config[key];
+  if (kind === "turret") {
+    const e = saved.edits.turret[id] = saved.edits.turret[id] || {};
+    if (val === tableVal) delete e[key]; else e[key] = val;
+    if (!Object.keys(e).length) delete saved.edits.turret[id];
+  } else {
+    if (val === tableVal) delete saved.edits.config[key]; else saved.edits.config[key] = val;
+  }
+  persist();
+}
+
+// ==================== 도움 함수 ====================
+function fmt(n, d = 1) { return (n === undefined || n === null || isNaN(n)) ? "-" : Number(n).toFixed(d); }
+function nv(v) { return v === undefined ? "-" : String(+(+v).toFixed(4)); }
+function pct(b, a) {
+  if (!isFinite(b) || !isFinite(a)) return "";
+  if (Math.abs(b) < 1e-9) return Math.abs(a) < 1e-9 ? `<span class="delta same">같음</span>` : `<span class="delta up">새로</span>`;
+  const d = (a - b) / Math.abs(b) * 100;
+  if (Math.abs(d) < 0.05) return `<span class="delta same">같음</span>`;
+  return `<span class="delta ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${fmt(d, 1)}%</span>`;
+}
+function cmpCell(b, a, d = 1, strong = false, color = "") {
+  return `<span class="${strong ? "num-strong" : ""}" style="${color ? "color:" + color : ""}">${fmt(a, d)}</span>
+    <span class="num-sub">전 ${fmt(b, d)} · ${pct(b, a)}</span>`;
+}
+function toast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.opacity = 0, 2600);
+}
+// 표 값 차이 목록: [{id, key, b, a, used}]
+function tableDiffs(B, A) {
+  const out = [];
+  for (const t of TOWER_META) {
+    const b = B.turret[t.id] || {}, a = A.turret[t.id] || {};
+    for (const k of Object.keys(FIELD_LABEL)) {
+      if (a[k] === undefined && b[k] === undefined) continue;
+      if (a[k] !== b[k]) out.push({ id: t.id, key: k, b: b[k], a: a[k], used: t.fields.includes(k) });
+    }
+  }
+  return out;
+}
+function cfgDiffs(B, A) {
+  return Object.keys(CFG_DEFAULT).filter(k => (B.config[k] ?? CFG_DEFAULT[k]) !== (A.config[k] ?? CFG_DEFAULT[k]))
+    .map(k => ({ key: k, b: B.config[k] ?? CFG_DEFAULT[k], a: A.config[k] ?? CFG_DEFAULT[k] }));
+}
+function chipsFor(id, diffs) {
+  return diffs.filter(d => d.id === id).map(d =>
+    `<span class="chg-chip ${d.used ? "" : "off"}" title="${d.used ? "" : "계산에 안 쓰는 칸"}">${FIELD_LABEL[d.key]} ${nv(d.b)}→${nv(d.a)}${d.used ? "" : " (계산 밖)"}</span>`).join("");
+}
+
+// ==================== 그리기 ====================
+function render() {
+  const B = baseSide(), A = afterSide();
+  const RB = computeSide(TOWER_META, B.turret, B.config, st);
+  const RA = computeSide(TOWER_META, A.turret, A.config, st);
+  const diffs = tableDiffs(B, A), cdiffs = cfgDiffs(B, A);
+  const W = WEIGHT_PRESETS[st.preset];
+  const open = TOWER_META.filter(t => !t.upcoming);
+  const rows = open.map(t => ({ t, b: RB.byId[t.id], a: RA.byId[t.id],
+    nchg: diffs.filter(d => d.id === t.id && d.used).length }));
+
+  // ---- 출처 · 머리 ----
+  const editN = Object.values(saved.edits.turret).reduce((s, e) => s + Object.keys(e).length, 0) + Object.keys(saved.edits.config).length;
+  document.getElementById("src-box").innerHTML =
+    `<b>변경 전</b><span>${baseSide().label}${saved.base ? " — 이 브라우저에서 고정함" : ""}</span>
+     <b>변경 후</b><span>${SIM_DATA.after.label}${editN ? ` + <b style="color:var(--orange)">화면에서 고친 값 ${editN}칸</b>` : ""}</span>`;
+  document.getElementById("hero-badge").textContent = `Earth_Defence · HTML 만든 때 ${SIM_DATA.built} · 표 값 ${diffs.filter(d => d.used).length}칸 · Config ${cdiffs.length}칸 바뀜`;
+  document.getElementById("foot-l").textContent = `변경 전: ${baseSide().label} · 변경 후: ${SIM_DATA.after.label}`;
+
+  // ---- KPI ----
+  const top = (R, k, filt = () => true) => [...R.items].filter(filt).sort((x, y) => y[k] - x[k]);
+  const nm = id => TOWER_META.find(t => t.id === id).name;
+  const atk = x => x.id !== "drone";
+  const gap = R => { const s = top(R, "baseBoss", atk); return s[0].baseBoss / s[s.length - 1].baseBoss; };
+  const gapS = R => { const s = top(R, "baseSwarm", atk); return s[0].baseSwarm / s[s.length - 1].baseSwarm; };
+  const usedDiff = diffs.filter(d => d.used);
+  const chTowers = [...new Set(usedDiff.map(d => d.id))];
+  const kp = (label, val, sub) => `<div class="kpi"><span class="k-label">${label}</span><span class="k-val">${val}</span><span class="k-sub">${sub}</span></div>`;
+  const bB = top(RB, "baseBoss")[0], aB = top(RA, "baseBoss")[0];
+  const bS = top(RB, "baseSwarm")[0], aS = top(RA, "baseSwarm")[0];
+  const bT = top(RB, "total")[0], aT = top(RA, "total")[0];
+  document.getElementById("hero-kpis").innerHTML =
+    kp("바뀐 값 (계산에 쓰는 칸)", `${usedDiff.length + cdiffs.length}칸 · ${chTowers.length}종`,
+       chTowers.length ? chTowers.map(nm).join(" · ") + (cdiffs.length ? ` + Config ${cdiffs.map(d => d.key).join(", ")}` : "") : (cdiffs.length ? "Config " + cdiffs.map(d => d.key).join(", ") : "아직 같음 — 아래 칸을 고쳐 보세요")) +
+    kp("기본 보스 DPS 1위", `${nm(aB.id)} ${fmt(aB.baseBoss)}/s`, `전: ${nm(bB.id)} ${fmt(bB.baseBoss)}/s`) +
+    kp("기본 물량 DPS 1위", `${nm(aS.id)} ${fmt(aS.baseSwarm)}/s`, `전: ${nm(bS.id)} ${fmt(bS.baseSwarm)}/s`) +
+    kp("공격형 DPS 격차 (최고 / 최저)", `보스 ${fmt(gap(RA), 2)}배`, `전 ${fmt(gap(RB), 2)}배 · 물량 ${fmt(gapS(RB), 2)} → ${fmt(gapS(RA), 2)}배 (드론 제외)`) +
+    kp("종합 가치 1위", `${nm(aT.id)} ${fmt(aT.total)}점 (${aT.tier})`, `전: ${nm(bT.id)} ${fmt(bT.total)}점 (${bT.tier})`);
+
+  // ---- 1. 표 ----
+  const val = (r, k) => k === "name" ? r.t.name : k === "nchg" ? r.nchg : k === "tier" ? r.a.rank : r.a[k];
+  const sorted = [...rows].sort((x, y) => {
+    const k = st.sortKey;
+    if (k === "name") return x.t.name.localeCompare(y.t.name, "ko") * st.sortDir;
+    if (k === "rank" || k === "tier") return (x.a.rank - y.a.rank) * -st.sortDir;
+    return (val(x, k) - val(y, k)) * st.sortDir;
+  });
+  document.getElementById("main-tbody").innerHTML = sorted.map(r => {
+    const { t, b, a } = r, el = ELEM_META[t.elem];
+    const rk = a.rank - b.rank;
+    const pill = a.total >= 68 ? "hi" : a.total < 44 ? "lo" : "";
+    const chips = chipsFor(t.id, diffs);
+    return `<tr class="${r.nchg ? "changed" : ""}">
+      <td class="center"><b>${a.rank}위</b><span class="num-sub">전 ${b.rank}위${rk ? ` <span class="delta ${rk < 0 ? "up" : "down"}">${rk < 0 ? "▲" + (-rk) : "▼" + rk}</span>` : ""}</span></td>
+      <td class="center"><span class="tier-badge t-${a.tier}">${a.tier}</span>${a.tier !== b.tier ? `<span class="num-sub">전 ${b.tier}</span>` : ""}</td>
+      <td class="left"><b>${t.name}</b> <span class="elem-badge ${el.cls}">${el.ko}</span><span class="num-sub">${t.role}</span></td>
+      <td class="left" style="max-width:210px;">${chips || `<span class="was">표 값 같음</span>`}</td>
+      <td>${cmpCell(b.cd, a.cd, 2)}</td>
+      <td>${cmpCell(b.baseSingle, a.baseSingle)}</td>
+      <td>${cmpCell(b.baseBoss, a.baseBoss, 1, true)}</td>
+      <td>${cmpCell(b.baseSwarm, a.baseSwarm, 1, true, "var(--blue)")}</td>
+      <td>${cmpCell(b.bestBoss7, a.bestBoss7, 0)}</td>
+      <td>${cmpCell(b.bestSwarm7, a.bestSwarm7, 0)}</td>
+      <td style="color:var(--green);">${cmpCell(b.partyAdd, a.partyAdd, 0)}</td>
+      <td><span class="score-pill ${pill}">${fmt(a.total)}</span><span class="num-sub">전 ${fmt(b.total)} · ${(a.total - b.total) >= 0 ? "+" : ""}${fmt(a.total - b.total)}점</span></td>
+    </tr>`;
+  }).join("");
+  document.querySelectorAll("#main-table th").forEach(th => {
+    th.querySelectorAll(".sort-arrow").forEach(e => e.remove());
+    if (th.dataset.sort === st.sortKey) {
+      const sp = document.createElement("span"); sp.className = "sort-arrow";
+      sp.textContent = st.sortDir === -1 ? "▼" : "▲"; th.appendChild(sp);
+    }
+  });
+
+  // ---- 2. 막대 그래프 ----
+  const pairChart = (elId, key, col, d = 1) => {
+    const s = [...rows].sort((x, y) => y.a[key] - x.a[key]);
+    const mxv = Math.max(...rows.map(r => Math.max(r.a[key], r.b[key]))) || 1;
+    document.getElementById(elId).innerHTML = s.map(r => `<div class="dual-bar-row">
+      <div class="bar-name">${r.t.name}</div>
+      <div class="dual-bars">
+        <div class="mini-track"><div class="mini-fill" style="width:${r.b[key] / mxv * 100}%;background:#cfc3b2"></div></div>
+        <div class="mini-track"><div class="mini-fill" style="width:${r.a[key] / mxv * 100}%;background:${col}"></div></div>
+      </div>
+      <div style="text-align:right;font-variant-numeric:tabular-nums;">
+        <span style="color:var(--soft)">${fmt(r.b[key], d)}</span> → <b style="color:${col}">${fmt(r.a[key], d)}</b>
+        <span style="display:block;">${pct(r.b[key], r.a[key])}</span>
+      </div></div>`).join("");
+  };
+  pairChart("chart-boss", "baseBoss", "#c4741f");
+  pairChart("chart-swarm", "baseSwarm", "#295c8a");
+  pairChart("chart-grow", "bestBoss7", "#653f9c", 0);
+  pairChart("chart-total", "total", "#2f6f31");
+  renderScatter(rows);
+
+  // ---- 3. 타워 카드 ----
+  const byTot = [...rows].sort((x, y) => x.a.rank - y.a.rank);
+  document.getElementById("detail-grid").innerHTML = byTot.map(r => card(r, B, A, diffs, W)).join("");
+
+  // ---- 4. Config ----
+  document.getElementById("cfg-grid").innerHTML = Object.keys(CFG_DEFAULT).map(k => {
+    const bv = B.config[k] ?? CFG_DEFAULT[k], av = A.config[k] ?? CFG_DEFAULT[k];
+    return `<div class="ef ${bv !== av ? "mod" : ""}">
+      <label><span>${k}</span><span class="was">전 ${nv(bv)}</span></label>
+      <input type="number" step="any" data-kind="config" data-key="cfg:${k}" data-k="${k}" value="${nv(av)}">
+      <small>${CFG_INFO[k] || ""}</small></div>`;
+  }).join("");
+
+  // ---- 5. 미출시 ----
+  document.getElementById("upcoming-tbody").innerHTML = TOWER_META.filter(t => t.upcoming).map(t => {
+    const b = RB.byId[t.id], a = RA.byId[t.id], el = ELEM_META[t.elem];
+    const pz = t.id === "prism_beacon";
+    return `<tr class="${diffs.some(d => d.id === t.id && d.used) ? "changed" : ""}">
+      <td class="left"><b>${t.name}</b> <span class="elem-badge ${el.cls}">${el.ko}</span><span class="num-sub">${t.role}</span>${chipsFor(t.id, diffs.filter(d => !d.used))}</td>
+      <td class="left"><div class="up-edit">${t.fields.map(f => field(t.id, f, B, A)).join("")}</div></td>
+      <td>${cmpCell(b.cd, a.cd, 2)}</td>
+      <td>${pz ? `가동 ${fmt(a.uptime * 100)}%<span class="num-sub">전 ${fmt(b.uptime * 100)}%</span>` : cmpCell(b.s, a.s)}</td>
+      <td>${pz ? `버프 +${fmt(a.buffPct * 100)}%<span class="num-sub">전 +${fmt(b.buffPct * 100)}%</span>` : cmpCell(b.b, a.b, 1, true)}</td>
+      <td>${pz ? `<span style="color:var(--green)">파티 +${fmt(a.contrib)}/s</span><span class="num-sub">전 +${fmt(b.contrib)} · ${pct(b.contrib, a.contrib)}</span>` : cmpCell(b.sw, a.sw, 1, true, "var(--blue)")}</td>
+    </tr>`;
+  }).join("");
+}
+
+function field(id, f, B, A) {
+  const bv = (B.turret[id] || {})[f], av = (A.turret[id] || {})[f];
+  return `<div class="ef ${bv !== av ? "mod" : ""}">
+    <label><span>${FIELD_LABEL[f]}</span></label>
+    <input type="number" step="any" data-kind="turret" data-key="${id}:${f}" data-id="${id}" data-k="${f}" value="${nv(av)}">
+    <span class="was">전 ${nv(bv)}</span></div>`;
+}
+
+function card(r, B, A, diffs, W) {
+  const { t, b, a } = r, el = ELEM_META[t.elem];
+  const aBetter = (a.aBoss + a.aSwarm * 0.5) >= (a.bBoss + a.bSwarm * 0.5);
+  const off = chipsFor(t.id, diffs.filter(d => !d.used));
+  const ax = (lbl, k, w, col) => `<div class="ax-row"><span>${lbl}</span><div class="ax-track" style="position:relative">
+      <div class="ax-fill" style="position:absolute;inset:0 auto 0 0;width:${b[k] / w * 100}%;background:#d8ccba"></div>
+      <div class="ax-fill" style="position:relative;width:${a[k] / w * 100}%;background:${col};opacity:.85"></div></div>
+      <span style="text-align:right">${fmt(a[k], 1)}<span class="was">/${w}</span></span></div>`;
+  // 자동 메모
+  const notes = [];
+  const pc = (x, y) => Math.abs(x) < 1e-9 ? 0 : (y - x) / Math.abs(x) * 100;
+  const sig = (lbl, x, y) => { const d = pc(x, y); return Math.abs(d) >= 0.05 ? `${lbl} ${fmt(x)} → ${fmt(y)} (${d > 0 ? "+" : ""}${fmt(d)}%)` : null; };
+  [sig("보스", b.baseBoss, a.baseBoss), sig("물량", b.baseSwarm, a.baseSwarm), sig("7장 보스", b.bestBoss7, a.bestBoss7)].forEach(s => s && notes.push(s));
+  let note;
+  if (r.nchg || notes.length) {
+    note = `<div class="note-box"><b>변화:</b> ${notes.length ? notes.join(" · ") : "DPS 같음"} · 종합 ${fmt(b.total)} → ${fmt(a.total)}점 (${b.rank}위 → ${a.rank}위)</div>`;
+  } else {
+    const dt = a.total - b.total;
+    note = `<div class="note-box flat">이 타워 값은 그대로입니다.${Math.abs(dt) >= 0.05 ? ` 종합 점수 ${fmt(b.total)} → ${fmt(a.total)}점은 다른 타워 최고값이 바뀌어 생긴 상대 점수 변화입니다.` : ""}</div>`;
+  }
+  const guardNote = t.id === "guardian" ? `<div class="note-box flat">충전 사격(돌파 B)은 Config 의 Charge_Interval · Charge_Time · Charge_Need 를 씀 — 4번 칸에서 고칠 수 있음.</div>` : "";
+  return `<article class="t-card">
+    <div class="t-card-head">
+      <div>
+        <div class="t-title"><span class="tier-badge t-${a.tier}">${a.tier}</span> ${t.name} <span class="elem-badge ${el.cls}">${el.ko}</span></div>
+        <div class="t-role">#${a.rank}위 (전 ${b.rank}위) · ${t.role}</div>
+      </div>
+      <div class="t-score-box">
+        <div class="t-score-big">${fmt(a.total)}<span style="font-size:12px;color:var(--soft)">점</span></div>
+        <div class="was">전 ${fmt(b.total)}점 (${b.tier})</div>
+      </div>
+    </div>
+    <div class="edit-grid">${t.fields.map(f => field(t.id, f, B, A)).join("")}</div>
+    ${off ? `<div>${off}</div>` : ""}
+    <div class="dps-3box">
+      <div><div class="d-lbl">실효 CD</div><div class="d-num">${fmt(a.cd, 2)}s</div><div class="d-was">전 ${fmt(b.cd, 2)} ${pct(b.cd, a.cd)}</div></div>
+      <div><div class="d-lbl">기본 보스</div><div class="d-num" style="color:var(--orange)">${fmt(a.baseBoss)}</div><div class="d-was">전 ${fmt(b.baseBoss)} ${pct(b.baseBoss, a.baseBoss)}</div></div>
+      <div><div class="d-lbl">기본 물량</div><div class="d-num" style="color:var(--blue)">${fmt(a.baseSwarm)}</div><div class="d-was">전 ${fmt(b.baseSwarm)} ${pct(b.baseSwarm, a.baseSwarm)}</div></div>
+    </div>
+    <div>
+      <div style="font-size:11.5px;color:var(--soft);margin-bottom:4px;"><b>7장 실전 빌드</b> (${t.norm4} + 돌파 + 연계 2장)</div>
+      <div class="route-box">
+        <div class="r-item ${aBetter ? "best" : ""}"><div class="r-name">${t.aName}</div>
+          <div class="r-dps">보스 ${fmt(a.aBoss, 0)} · 물량 ${fmt(a.aSwarm, 0)}</div>
+          <div class="r-was">전 ${fmt(b.aBoss, 0)} · ${fmt(b.aSwarm, 0)}</div></div>
+        <div class="r-item ${!aBetter ? "best" : ""}"><div class="r-name">${t.bName}</div>
+          <div class="r-dps">보스 ${fmt(a.bBoss, 0)} · 물량 ${fmt(a.bSwarm, 0)}</div>
+          <div class="r-was">전 ${fmt(b.bBoss, 0)} · ${fmt(b.bSwarm, 0)}</div></div>
+      </div>
+    </div>
+    <div class="axis-bars">
+      ${ax("보스화력", "sBoss", W.boss, "#c4741f")}
+      ${ax("물량화력", "sSwarm", W.swarm, "#295c8a")}
+      ${ax("카드성장", "sGrow", W.grow, "#653f9c")}
+      ${ax("유틸시너지", "sUtil", W.util, "#2f6f31")}
+      ${ax("범용·기믹", "sStage", W.stage, "#1d6f6a")}
+      <div class="tiny-legend">회색 = 변경 전 · 색 = 변경 후</div>
+    </div>
+    ${note}${guardNote}
+    <div class="formula-box"><b>산출 근거:</b> ${t.formula}</div>
+  </article>`;
+}
+
+function renderScatter(rows) {
+  const W = 900, H = 380, padL = 56, padR = 32, padT = 28, padB = 44;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xS = v => padL + (v / 60) * pw, yS = v => padT + ph - (v / 40) * ph;
+  const midX = xS(26), midY = yS(22);
+  let svg = `<svg class="scatter" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b3b24"/></marker></defs>`;
+  svg += `<rect x="${midX}" y="${padT}" width="${padL + pw - midX}" height="${midY - padT}" fill="#fff6e3" opacity="0.65"/>`;
+  svg += `<rect x="${padL}" y="${padT}" width="${midX - padL}" height="${midY - padT}" fill="#eef7ed" opacity="0.6"/>`;
+  svg += `<rect x="${midX}" y="${midY}" width="${padL + pw - midX}" height="${padT + ph - midY}" fill="#eef4fb" opacity="0.6"/>`;
+  svg += `<rect x="${padL}" y="${midY}" width="${midX - padL}" height="${padT + ph - midY}" fill="#fdf0ed" opacity="0.65"/>`;
+  for (let gx = 0; gx <= 60; gx += 10) {
+    svg += `<line x1="${xS(gx)}" y1="${padT}" x2="${xS(gx)}" y2="${padT + ph}" stroke="#e4d8c5" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${xS(gx)}" y="${padT + ph + 18}" text-anchor="middle" font-size="11" fill="#746355">${gx}</text>`;
+  }
+  for (let gy = 0; gy <= 40; gy += 10) {
+    svg += `<line x1="${padL}" y1="${yS(gy)}" x2="${padL + pw}" y2="${yS(gy)}" stroke="#e4d8c5" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL - 10}" y="${yS(gy) + 4}" text-anchor="end" font-size="11" fill="#746355">${gy}</text>`;
+  }
+  svg += `<line x1="${midX}" y1="${padT}" x2="${midX}" y2="${padT + ph}" stroke="#c9b498" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  svg += `<line x1="${padL}" y1="${midY}" x2="${padL + pw}" y2="${midY}" stroke="#c9b498" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  svg += `<text x="${padL + pw - 8}" y="${padT + 18}" text-anchor="end" font-size="12" font-weight="800" fill="#a85c10">0~1티어 만능 (고화력 + 고유틸)</text>`;
+  svg += `<text x="${padL + 8}" y="${padT + 18}" font-size="12" font-weight="800" fill="#2f6f31">핵심 서포터 · CC · 기믹 특화</text>`;
+  svg += `<text x="${padL + pw - 8}" y="${padT + ph - 8}" text-anchor="end" font-size="12" font-weight="800" fill="#295c8a">순수 극딜 캐리 (유틸 낮음)</text>`;
+  svg += `<text x="${padL + 8}" y="${padT + ph - 8}" font-size="12" font-weight="800" fill="#b53f2f">초반 화력 · 가치 보완 검토 구간</text>`;
+  svg += `<text x="${padL + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#3b281c">전투 화력 환산 점수 (보스 + 물량 + 카드성장, 60점 만점) →</text>`;
+  svg += `<text x="16" y="${padT + ph / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#3b281c" transform="rotate(-90 16 ${padT + ph / 2})">유틸리티 · 파티 시너지 · 범용성 (40점 만점) →</text>`;
+  rows.forEach(({ t, b }) => {
+    const r = 8 + (b.total / 100) * 11;
+    svg += `<circle cx="${xS(b.combatAxis)}" cy="${yS(b.supportAxis)}" r="${r}" fill="${ELEM_META[t.elem].col}" fill-opacity="0.16" stroke="${ELEM_META[t.elem].col}" stroke-opacity="0.45" stroke-dasharray="3,2"/>`;
+  });
+  rows.forEach(({ t, b, a }) => {
+    const x1 = xS(b.combatAxis), y1 = yS(b.supportAxis), x2 = xS(a.combatAxis), y2 = yS(a.supportAxis);
+    const dist = Math.hypot(x2 - x1, y2 - y1), r2 = 8 + (a.total / 100) * 11;
+    if (dist > r2 + 4) {
+      const ex = x2 - (x2 - x1) / dist * (r2 + 2), ey = y2 - (y2 - y1) / dist * (r2 + 2);
+      svg += `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="#5b3b24" stroke-width="1.4" marker-end="url(#arw)" opacity="0.7"/>`;
+    }
+  });
+  rows.forEach(({ t, a }) => {
+    const cx = xS(a.combatAxis), cy = yS(a.supportAxis), r = 8 + (a.total / 100) * 11;
+    let dy = -r - 5;
+    if (t.id === "cannon" || t.id === "rail") dy = r + 14;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ELEM_META[t.elem].col}" fill-opacity="0.85" stroke="#fff" stroke-width="2"/>
+      <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${fmt(a.total, 0)}</text>
+      <text x="${cx}" y="${cy + dy}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3b281c">${t.name}</text>`;
+  });
+  document.getElementById("chart-scatter").innerHTML = svg + `</svg>`;
+}
+
+// ==================== 입력 ====================
+document.querySelectorAll(".seg").forEach(seg => {
+  const key = seg.dataset.ctrl;
+  seg.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    seg.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    st[key] = key === "preset" ? btn.dataset.val : parseFloat(btn.dataset.val);
+    render();
+  }));
+});
+document.querySelectorAll("#main-table th[data-sort]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.sort;
+  if (st.sortKey === k) st.sortDir *= -1; else { st.sortKey = k; st.sortDir = k === "name" ? 1 : -1; }
+  render();
+}));
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (!el.matches || !el.matches("input[data-kind]")) return;
+  const v = parseFloat(el.value);
+  if (isNaN(v)) { toast("숫자를 넣어 주세요"); return; }
+  setEdit(el.dataset.kind, el.dataset.id, el.dataset.k, v);
+  setTimeout(() => {
+    const ae = document.activeElement, k = ae && ae.dataset ? ae.dataset.key : null;
+    const sx = window.scrollX, sy = window.scrollY;
+    render();
+    if (k) { const n = document.querySelector(`[data-key="${k}"]`); if (n) { n.focus(); n.select && n.select(); } }
+    window.scrollTo(sx, sy);
+  }, 0);
+});
+document.getElementById("btn-reset").addEventListener("click", () => {
+  saved.edits = { turret: {}, config: {} }; persist(); render(); toast("화면에서 고친 값을 모두 되돌렸습니다 (표 값으로)");
+});
+document.getElementById("btn-base").addEventListener("click", () => {
+  const a = afterSide();
+  saved.base = { label: `이 브라우저에서 고정한 값 (${new Date().toLocaleString("ko-KR")})`, turret: a.turret, config: a.config };
+  persist(); render(); toast("지금 '변경 후' 값을 새 '변경 전' 기준으로 고정했습니다");
+});
+document.getElementById("btn-base-reset").addEventListener("click", () => {
+  saved.base = null; persist(); render(); toast("'변경 전' 기준을 처음 값으로 되돌렸습니다");
+});
+
+// CSV 불러오기 (Turret.csv · Config.csv) — 표와 다른 칸만 '화면에서 고친 값'으로 들어감
+function parseCsv(text) {
+  const out = []; let row = [], cur = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n") { row.push(cur.replace(/\r$/, "")); out.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); out.push(row); }
+  return out;
+}
+const COLMAP = { Rate: "rate", Rate2: "rate2", Tick: "tick", Cooldown: "cd", Range: "range", Count: "count", Hits: "hits",
+  Duration: "dur", Radius: "rad", Pierce: "pierce", Speed: "speed", Knock: "knock", Unlock: "unlock", Enabled: "enabled" };
+document.getElementById("file-in").addEventListener("change", async e => {
+  let n = 0; const names = [];
+  for (const f of e.target.files) {
+    const rows = parseCsv(await f.text()); if (!rows.length) continue;
+    const head = rows[0].map(h => h.trim());
+    if (head[0] === "Id" && head.includes("Cooldown")) {
+      for (const r of rows.slice(1)) {
+        const id = (r[0] || "").trim(); if (!SIM_DATA.after.turret[id]) continue;
+        head.forEach((h, i) => { const k = COLMAP[h]; const v = parseFloat(r[i]); if (k && !isNaN(v)) { setEdit("turret", id, k, v); n++; } });
+      }
+      names.push(f.name);
+    } else if (head[0] === "Key") {
+      for (const r of rows.slice(1)) {
+        const k = (r[0] || "").trim(); const v = parseFloat(r[1]);
+        if (k in CFG_DEFAULT && !isNaN(v)) { setEdit("config", null, k, v); n++; }
+      }
+      names.push(f.name);
+    }
+  }
+  e.target.value = "";
+  render();
+  toast(names.length ? `${names.join(", ")} 불러옴 — 표와 다른 칸은 '화면에서 고친 값'으로 들어갔습니다` : "Turret.csv 나 Config.csv 가 아닙니다");
+});
+
+render();
+</script>
+</body>
+</html>
