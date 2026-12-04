@@ -342,6 +342,9 @@ namespace EarthDef
             return (k * ten * sh, Math.Sqrt(k) * sa);
         }
 
+        /// <summary>12-04 사용자 요청: 지금 몇 번째 항로 칸인지 (0부터) — 칸 = Wave_Len 초 · 보스(Boss_Time)까지 7칸, 보스는 마지막 칸 값</summary>
+        public int PhaseNo { get { float w = Mathf.Max(1f, Tables.Cf("Wave_Len", 30)); int last = Mathf.Max(0, Mathf.CeilToInt(Tables.Cf("Boss_Time", 210) / w) - 1); return Mathf.Clamp((int)(time / w), 0, last); } }
+
         /// <summary>적 하나 만들기 (체력·공격력 = 스테이지 기본 x 적 배율 x 한 판 안에서 조금씩 오름)</summary>
         public Enemy Spawn(string id, Vector2 pos, bool minion = false)
         {
@@ -355,6 +358,7 @@ namespace EarthDef
             // 밸런스 3차: 무한 모드는 깬 최고 스테이지 적의 Endless_Start_Mul 배에서 시작해 1분마다 체력 · 공격력이 커짐
             if (mode == "endless") { hp *= Tables.C("Endless_Start_Mul", 1) * Math.Pow(Tables.C("Endless_Growth", 1.55), time / 60.0); atk *= Math.Pow(Tables.C("Endless_Atk_Growth", 1), time / 60.0); }
             else hp *= 1 + Tables.C("Run_HP_Ramp", 1.5) * Mathf.Clamp01(time / RunTime);
+            if (mode == "stage" && (!(r.IsElite || r.IsBoss) || Tables.Ci("Phase_HP_Boss", 1) == 1)) hp *= Math.Pow(Math.Max(0.01, Tables.C("Phase_HP_Mul", 1)), PhaseNo);   // 12-04 사용자 요청: 항로 칸마다 체력 x Phase_HP_Mul
             if (mode == "survival") hp *= Tables.C("Survival_HP", 1.4);
             if (r.IsElite) { hp *= Tables.C("Elite_HP_Mul", 30); atk *= Tables.C("Elite_Atk_Mul", 3); }
             if (r.IsBoss) { hp *= Tables.C("Boss_HP_Mul", 140) * (Gim("titan_boss") ? Tables.C("Gim_Titan_Boss_HP", 1.35) : 1); atk *= Tables.C("Boss_Atk_Mul", 6); }
