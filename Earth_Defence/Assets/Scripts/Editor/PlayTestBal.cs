@@ -252,7 +252,7 @@ namespace EarthDef.EditorTools
             Log($"밸런스 측정 {a.label}: {a.days}일 · 하루 {a.battles}판 · 순찰 {a.patrolH}시간 · 공략 비교 {string.Join(",", a.probe)} x{a.probeN}");
             // 새 세이브
             foreach (var (k, v) in a.set) { Tables.SetC(k, v); Log($"Config {k} = {v}"); }
-            for (int i = 0; i < a.stageMul.Count && i < Tables.Stages.Count; i++) Tables.Stages[i].hpMul = a.stageMul[i];   // 스테이지별 적 체력 배율 덮어쓰기 (Stage 표 Hp_Mul)
+            for (int i = 0; i < a.stageMul.Count && i < Tables.Stages.Count; i++) { Tables.Stages[i].hpMul = a.stageMul[i]; Tables.Stages[i].atkMul = a.stageMul[i]; }   // 스테이지별 적 체력 배율 덮어쓰기 (Stage 표 Hp_Mul · 12-04 부터 Atk_Mul 도 같은 곡선이라 같이)
             if (a.stageMul.Count > 0) Log($"스테이지 배율 {a.stageMul.Count}개 덮어씀 (1: {a.stageMul[0]} · 끝: {a.stageMul[a.stageMul.Count - 1]})");
             SaveData.ResetAll(); SaveData.Load(); SaveData.NowOffset = 0;
             GoodPolicy = a.policy; diaBought = 0; diaSpent = 0; gearTurn = true; eliteFarms = 0;

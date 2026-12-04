@@ -1,0 +1,179 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스테이지 1~100 밸런스 재산정 결과</title><style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  .pair h3{font-size:15px;margin:18px 0 6px}.two{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.two figure{max-width:680px;margin:0}.w{color:#b0432f}figure.none{width:330px;min-height:60px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center}
+
+  .k{font-size:12px;border-radius:5px;padding:0 5px;font-weight:bold}
+  .k.a{background:#fbe6e0;color:#a33b2a}.k.d{background:#e4eef8;color:#2f5f8a}.k.u{background:#efeae2;color:#7a6a5c}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.up{color:#3f7a3a;font-weight:bold} td.dn{color:#a33b2a;font-weight:bold}
+  .barw{display:inline-block;height:10px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:180px;flex:1}
+  .kpi b{display:block;font-size:22px} .kpi span{color:var(--soft);font-size:13px}
+  tr.same td{color:#9a8c7e}
+  details summary{cursor:pointer;font-weight:bold;margin:10px 0}
+.chart{background:#fffdf8;border:1px solid #e6d9c6;border-radius:12px;padding:8px;margin:10px 0}</style></head><body><main>
+<h1>스테이지 1~100 밸런스 재산정 결과</h1>
+<p class="note">요청 = "지금 1 · 2 · 3 스테이지를 최적의 밸런스로 보고 100 스테이지까지 재산정" + "하루 10번 · 무과금 · 30일 30 스테이지 · 100 스테이지 360일" + "도전 메뉴는 숨겨줘" · 도구 <code>tools/stage_fit_1204.py</code> (계산 · 표 넣기) · 이 문서 <code>tools/report_stage_fit.py</code>. AAB 는 안 구움.</p>
+<div class="tip blue"><b>해석 (먼저 확인해 주세요)</b><ul><li><b>1~3 = 그대로</b> (1 · 1.3087 · 1.4397). "최적" 을 <b>사람이 첫날 스테이지 3 까지 깨는 세기</b>로 읽음 — 자동 플레이는 사람보다 약해 3 을 4~6일째 깸 → 그 차이(x1.22)를 1~3 에서 재어 4~100 에도 똑같이 둠 = 사람 기준으로 30일 30 · 360일 100.</li><li><b>목표 날짜</b> D(s) = 30 x ((s-3)/27)^1.94 → 10 = 2일 · 20 = 12일 · 30 = 30일 · 50 = 88일 · 70 = 175일 · 100 = 360일 (4~7 은 첫날).</li><li><b>바꾼 것 = Stage 표 Hp_Mul 과 Atk_Mul (같은 값) 100줄만</b>. 적 종류 · 기믹 · 보스 · Config 성장(Mon_HP_Growth 1.085 · 20 부터 계단) 은 그대로 → 뒤 스테이지 배율이 1 아래로 내려가는 것은 성장 · 계단이 이미 커서임 (적 실제 세기는 늘 오름, 2절 표).</li><li><b>측정</b> = 자동 플레이 360일 · 하루 10판 · 무과금 · 광고 안 봄 · 도전 모드(무한 · 엘리트 군단) 안 함 (메뉴 숨김). 씨앗 1000 으로 3번 재며 맞춤 (지금 표 → 1차 → 2차) → 3차 값을 넣음.</li><li><b>남은 확인</b>: 넣은 3차 값으로는 아직 안 잼 · 씨앗 5000 측정은 PC 메모리가 모자라 중간에 멈춤 → 마지막 확인 측정은 말씀하시면 다시 돌림. 51 스테이지 뒤는 자동 플레이가 아직 못 가 본 곳이라 앞 흐름을 늘려 잡은 값 (가장 흔들릴 수 있는 곳).</li><li>엘리트 난이도 · 도전 모드 보상 · 경제(골드 · 장비) 는 안 바꿈. 자동 시험은 안 돌림 (사용자 "테스트는 내가").</li></ul></div>
+<h2>1. 진행 속도 — 몇 일째 그 스테이지를 처음 깨나 (무과금 · 하루 10판)</h2><p class="note">자동 = 측정용 자동 플레이 · <b>사람 예상</b> = 넣은 3차 배율에서, 2차 측정의 "깬 순간 필요한 힘" 을 사람 힘(자동 x1.22, 1~3 에서 잼)으로 처음 넘는 날. 60 뒤는 자동 플레이가 못 가 본 곳이라 비움.</p>
+<table><tr><th>스테이지</th><th class="num">목표 날짜</th><th class="num">전 (지금 표 · 자동)</th><th class="num">1차 배율로 잼 (자동)</th><th class="num">2차 배율로 잼 (자동)</th><th class="num">사람 예상 (x1.22)</th></tr>
+<tr><td>1</td><td class="num">1.0일</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>2</td><td class="num">1.0일</td><td class="num">4</td><td class="num">5</td><td class="num">2</td><td class="num">2</td></tr>
+<tr><td>3</td><td class="num">1.0일</td><td class="num">4</td><td class="num">6</td><td class="num">5</td><td class="num">3</td></tr>
+<tr><td>5</td><td class="num">1.0일</td><td class="num">6</td><td class="num">6</td><td class="num">6</td><td class="num">4</td></tr>
+<tr><td>10</td><td class="num">2.2일</td><td class="num">12</td><td class="num">8</td><td class="num">6</td><td class="num">4</td></tr>
+<tr><td>15</td><td class="num">6.2일</td><td class="num">22</td><td class="num">12</td><td class="num">9</td><td class="num">7</td></tr>
+<tr><td>20</td><td class="num">12.2일</td><td class="num">35</td><td class="num">17</td><td class="num">13</td><td class="num">11</td></tr>
+<tr><td>25</td><td class="num">20.2일</td><td class="num">43</td><td class="num">27</td><td class="num">28</td><td class="num">21</td></tr>
+<tr><td>30</td><td class="num">30.0일</td><td class="num">67</td><td class="num">38</td><td class="num">45</td><td class="num">32</td></tr>
+<tr><td>40</td><td class="num">55.3일</td><td class="num">133</td><td class="num">75</td><td class="num">82</td><td class="num">58</td></tr>
+<tr><td>50</td><td class="num">88.1일</td><td class="num">288</td><td class="num">108</td><td class="num">145</td><td class="num">95</td></tr>
+<tr><td>60</td><td class="num">128.1일</td><td class="num">-</td><td class="num">246</td><td class="num">282</td><td class="num">162</td></tr>
+<tr><td>70</td><td class="num">175.4일</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+<tr><td>80</td><td class="num">229.9일</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+<tr><td>90</td><td class="num">291.4일</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+<tr><td>100</td><td class="num">360.0일</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+</table>
+<table><tr><th>날짜</th><th class="num">목표 스테이지</th><th class="num">전</th><th class="num">1차 배율로 잼 (자동)</th><th class="num">2차 배율로 잼 (자동)</th></tr>
+<tr><td>1일</td><td class="num">7</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>3일</td><td class="num">11</td><td class="num">1</td><td class="num">1</td><td class="num">2</td></tr>
+<tr><td>7일</td><td class="num">15</td><td class="num">7</td><td class="num">7</td><td class="num">11</td></tr>
+<tr><td>14일</td><td class="num">21</td><td class="num">12</td><td class="num">18</td><td class="num">21</td></tr>
+<tr><td>30일</td><td class="num">30</td><td class="num">18</td><td class="num">27</td><td class="num">25</td></tr>
+<tr><td>60일</td><td class="num">41</td><td class="num">29</td><td class="num">37</td><td class="num">34</td></tr>
+<tr><td>90일</td><td class="num">50</td><td class="num">35</td><td class="num">43</td><td class="num">42</td></tr>
+<tr><td>120일</td><td class="num">58</td><td class="num">37</td><td class="num">51</td><td class="num">47</td></tr>
+<tr><td>180일</td><td class="num">70</td><td class="num">45</td><td class="num">56</td><td class="num">53</td></tr>
+<tr><td>240일</td><td class="num">81</td><td class="num">47</td><td class="num">59</td><td class="num">58</td></tr>
+<tr><td>300일</td><td class="num">91</td><td class="num">51</td><td class="num">61</td><td class="num">61</td></tr>
+<tr><td>360일</td><td class="num">100</td><td class="num">52</td><td class="num">67</td><td class="num">67</td></tr>
+</table>
+<h2>2. Stage 표 Hp_Mul (= Atk_Mul) 전 · 뒤</h2><div class="chart"><svg viewBox="0 0 980 300" width="100%">
+<line x1="40" y1="40" x2="40" y2="260" stroke="#eee"/><text x="40" y="282" font-size="12" text-anchor="middle" fill="#8a7">1</text>
+<line x1="122" y1="40" x2="122" y2="260" stroke="#eee"/><text x="122" y="282" font-size="12" text-anchor="middle" fill="#8a7">10</text>
+<line x1="213" y1="40" x2="213" y2="260" stroke="#eee"/><text x="213" y="282" font-size="12" text-anchor="middle" fill="#8a7">20</text>
+<line x1="304" y1="40" x2="304" y2="260" stroke="#eee"/><text x="304" y="282" font-size="12" text-anchor="middle" fill="#8a7">30</text>
+<line x1="395" y1="40" x2="395" y2="260" stroke="#eee"/><text x="395" y="282" font-size="12" text-anchor="middle" fill="#8a7">40</text>
+<line x1="485" y1="40" x2="485" y2="260" stroke="#eee"/><text x="485" y="282" font-size="12" text-anchor="middle" fill="#8a7">50</text>
+<line x1="576" y1="40" x2="576" y2="260" stroke="#eee"/><text x="576" y="282" font-size="12" text-anchor="middle" fill="#8a7">60</text>
+<line x1="667" y1="40" x2="667" y2="260" stroke="#eee"/><text x="667" y="282" font-size="12" text-anchor="middle" fill="#8a7">70</text>
+<line x1="758" y1="40" x2="758" y2="260" stroke="#eee"/><text x="758" y="282" font-size="12" text-anchor="middle" fill="#8a7">80</text>
+<line x1="849" y1="40" x2="849" y2="260" stroke="#eee"/><text x="849" y="282" font-size="12" text-anchor="middle" fill="#8a7">90</text>
+<line x1="940" y1="40" x2="940" y2="260" stroke="#eee"/><text x="940" y="282" font-size="12" text-anchor="middle" fill="#8a7">100</text>
+<path d="M40.0,208.2 L49.1,192.2 L58.2,185.5 L67.3,180.2 L76.4,175.8 L85.5,171.9 L94.5,168.4 L103.6,165.1 L112.7,162.1 L121.8,159.2 L130.9,156.5 L140.0,153.9 L149.1,151.5 L158.2,149.1 L167.3,146.8 L176.4,144.6 L185.5,142.5 L194.5,140.4 L203.6,138.4 L212.7,136.5 L221.8,134.6 L230.9,132.7 L240.0,130.9 L249.1,129.1 L258.2,127.4 L267.3,125.7 L276.4,124.0 L285.5,122.4 L294.5,120.8 L303.6,119.2 L312.7,117.6 L321.8,116.1 L330.9,114.6 L340.0,113.1 L349.1,111.7 L358.2,110.2 L367.3,108.8 L376.4,107.4 L385.5,106.0 L394.5,104.7 L403.6,103.9 L412.7,103.1 L421.8,102.3 L430.9,101.5 L440.0,100.7 L449.1,99.9 L458.2,99.1 L467.3,98.3 L476.4,97.5 L485.5,96.7 L494.5,95.9 L503.6,95.1 L512.7,94.3 L521.8,93.4 L530.9,92.6 L540.0,91.8 L549.1,90.9 L558.2,90.1 L567.3,89.2 L576.4,88.4 L585.5,87.5 L594.5,86.7 L603.6,85.8 L612.7,84.9 L621.8,84.0 L630.9,83.2 L640.0,82.3 L649.1,81.4 L658.2,80.5 L667.3,79.6 L676.4,78.7 L685.5,77.8 L694.5,76.9 L703.6,76.0 L712.7,75.0 L721.8,74.1 L730.9,73.2 L740.0,72.3 L749.1,71.3 L758.2,70.4 L767.3,69.4 L776.4,68.5 L785.5,67.5 L794.5,66.5 L803.6,65.6 L812.7,64.6 L821.8,63.6 L830.9,62.6 L840.0,61.7 L849.1,60.7 L858.2,59.7 L867.3,58.7 L876.4,57.7 L885.5,56.7 L894.5,55.6 L903.6,54.6 L912.7,53.6 L921.8,52.6 L930.9,51.5 L940.0,50.5" fill="none" stroke="#b9a88f" stroke-width="2" stroke-dasharray="5 4"/><path d="M40.0,208.2 L49.1,192.2 L58.2,185.5 L67.3,191.3 L76.4,196.7 L85.5,201.6 L94.5,206.2 L103.6,210.4 L112.7,214.3 L121.8,221.0 L130.9,216.5 L140.0,218.1 L149.1,219.0 L158.2,215.4 L167.3,214.8 L176.4,209.1 L185.5,195.8 L194.5,194.8 L203.6,193.8 L212.7,192.8 L221.8,171.1 L230.9,174.8 L240.0,175.8 L249.1,168.9 L258.2,170.0 L267.3,168.4 L276.4,157.6 L285.5,165.6 L294.5,172.7 L303.6,172.7 L312.7,159.2 L321.8,167.1 L330.9,173.3 L340.0,173.3 L349.1,174.7 L358.2,172.9 L367.3,166.4 L376.4,173.8 L385.5,179.5 L394.5,180.7 L403.6,171.8 L412.7,178.7 L421.8,185.1 L430.9,184.3 L440.0,188.3 L449.1,188.1 L458.2,180.0 L467.3,186.3 L476.4,192.1 L485.5,196.2 L494.5,190.3 L503.6,195.7 L512.7,200.8 L521.8,203.4 L530.9,206.4 L540.0,207.6 L549.1,204.4 L558.2,208.8 L567.3,212.8 L576.4,220.7 L585.5,217.0 L594.5,220.4 L603.6,223.5 L612.7,224.9 L621.8,226.9 L630.9,226.7 L640.0,223.7 L649.1,226.5 L658.2,229.2 L667.3,230.5 L676.4,225.4 L685.5,228.1 L694.5,230.6 L703.6,232.9 L712.7,235.0 L721.8,237.0 L730.9,238.8 L740.0,240.4 L749.1,242.0 L758.2,245.6 L767.3,244.8 L776.4,245.9 L785.5,247.0 L794.5,247.7 L803.6,248.7 L812.7,249.0 L821.8,248.5 L830.9,249.4 L840.0,250.3 L849.1,252.0 L858.2,251.3 L867.3,252.0 L876.4,252.6 L885.5,253.1 L894.5,253.6 L903.6,253.8 L912.7,253.6 L921.8,254.1 L930.9,254.5 L940.0,255.5" fill="none" stroke="#c0622f" stroke-width="2.5"/>
+<text x="940" y="30" text-anchor="end" font-size="13" fill="#c0622f">뒤 (굵은 선)</text><text x="830" y="30" text-anchor="end" font-size="13" fill="#9a8a70">전 (점선)</text>
+<text x="40" y="30" font-size="12" fill="#8a7">최대 4.2</text></svg></div>
+<table><tr><th>스테이지</th><th class="num">전</th><th class="num">뒤</th><th class="num">적 실제 세기 뒤 (1 = 스테이지 1)</th></tr>
+<tr><td>1</td><td class="num">1.0000</td><td class="num"><b>1.0000</b></td><td class="num">1.0</td></tr>
+<tr><td>2</td><td class="num">1.3087</td><td class="num"><b>1.3087</b></td><td class="num">1.4</td></tr>
+<tr><td>3</td><td class="num">1.4397</td><td class="num"><b>1.4397</b></td><td class="num">1.7</td></tr>
+<tr><td>4</td><td class="num">1.5407</td><td class="num"><b>1.3269</b></td><td class="num">1.7</td></tr>
+<tr><td>5</td><td class="num">1.6261</td><td class="num"><b>1.2230</b></td><td class="num">1.7</td></tr>
+<tr><td>6</td><td class="num">1.7016</td><td class="num"><b>1.1272</b></td><td class="num">1.7</td></tr>
+<tr><td>7</td><td class="num">1.7699</td><td class="num"><b>1.0389</b></td><td class="num">1.7</td></tr>
+<tr><td>8</td><td class="num">1.8329</td><td class="num"><b>0.9575</b></td><td class="num">1.7</td></tr>
+<tr><td>9</td><td class="num">1.8916</td><td class="num"><b>0.8825</b></td><td class="num">1.7</td></tr>
+<tr><td>10</td><td class="num">1.9468</td><td class="num"><b>0.7531</b></td><td class="num">1.7</td></tr>
+<tr><td>15</td><td class="num">2.1861</td><td class="num"><b>0.8726</b></td><td class="num">2.7</td></tr>
+<tr><td>20</td><td class="num">2.3860</td><td class="num"><b>1.2982</b></td><td class="num">7.1</td></tr>
+<tr><td>25</td><td class="num">2.5613</td><td class="num"><b>1.7373</b></td><td class="num">13.2</td></tr>
+<tr><td>30</td><td class="num">2.7195</td><td class="num"><b>1.6852</b></td><td class="num">22.2</td></tr>
+<tr><td>35</td><td class="num">2.8648</td><td class="num"><b>1.6477</b></td><td class="num">30.2</td></tr>
+<tr><td>40</td><td class="num">3.0000</td><td class="num"><b>1.5316</b></td><td class="num">48.8</td></tr>
+<tr><td>45</td><td class="num">3.0758</td><td class="num"><b>1.3838</b></td><td class="num">61.4</td></tr>
+<tr><td>50</td><td class="num">3.1534</td><td class="num"><b>1.2315</b></td><td class="num">94.9</td></tr>
+<tr><td>55</td><td class="num">3.2330</td><td class="num"><b>1.0344</b></td><td class="num">111.0</td></tr>
+<tr><td>60</td><td class="num">3.3147</td><td class="num"><b>0.7597</b></td><td class="num">141.7</td></tr>
+<tr><td>65</td><td class="num">3.3984</td><td class="num"><b>0.6392</b></td><td class="num">166.0</td></tr>
+<tr><td>70</td><td class="num">3.4842</td><td class="num"><b>0.5688</b></td><td class="num">256.6</td></tr>
+<tr><td>75</td><td class="num">3.5722</td><td class="num"><b>0.4823</b></td><td class="num">303.0</td></tr>
+<tr><td>80</td><td class="num">3.6624</td><td class="num"><b>0.2776</b></td><td class="num">303.0</td></tr>
+<tr><td>85</td><td class="num">3.7549</td><td class="num"><b>0.2186</b></td><td class="num">332.2</td></tr>
+<tr><td>90</td><td class="num">3.8497</td><td class="num"><b>0.1553</b></td><td class="num">410.1</td></tr>
+<tr><td>95</td><td class="num">3.9469</td><td class="num"><b>0.1228</b></td><td class="num">451.5</td></tr>
+<tr><td>100</td><td class="num">4.0466</td><td class="num"><b>0.0870</b></td><td class="num">555.8</td></tr>
+</table><p class="note">적 실제 세기 = 배율 x Mon_HP_Growth^(n-1) x 10의 배수 x 20 부터 계단 (Config 그대로). 적 종류 · 기믹 · 보스는 안 바꿈. 100 칸 전부는 Stage.xlsx.</p>
+<h2>3. 확인 · 결정</h2><div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div><ul class="todo">
+<li data-id="sf-skill"><label><input type="checkbox"><span><span class="tag">확인</span>1~3 기준 = &quot;사람이 첫날 3 까지&quot; 로 맞춘 해석<span class="why">자동 플레이는 사람보다 느려서 그 차이를 1~3 에서 재어 100 까지 같게 둠</span></span></label></li>
+<li data-id="sf-play"><label><input type="checkbox"><span><span class="tag">확인</span>직접 플레이: 4~10 · 20 · 30 스테이지 체감<span class="why">어려우면 의견에 스테이지 번호</span></span></label></li>
+<li data-id="sf-elite"><label><input type="checkbox"><span><span class="tag">결정</span>엘리트 난이도는 따로 안 맞춤 (보통 스테이지 n+10 의 적 그대로) — 추천</span></label></li>
+<li data-id="sf-ch"><label><input type="checkbox"><span><span class="tag">확인</span>도전 메뉴 숨김 (Config Challenge_Tab_On 1 = 다시 보임)</span></label></li>
+</ul>
+<script>
+(function(){
+  var KEY='earthdef-stagefit-1204', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script></main></body></html>

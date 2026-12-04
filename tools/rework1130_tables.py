@@ -540,7 +540,13 @@ def hp_mul():
 HP_MUL_SMOOTH = True
 
 
+# 12-04 사용자 "1~3 이 최적 → 100 까지 재산정 · 하루 10판 무과금 30일 30 · 360일 100" = tools/stage_fit_1204.py 가 만든 곡선 (지우면 아래 예전 곡선)
+_FIT_1204 = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stage_mul_1204.txt')
+STAGE_FIT = [float(x) for x in open(_FIT_1204).read().split(',')] if os.path.exists(_FIT_1204) else None
+
+
 def smooth_hp_mul(n):   # 1~40: 1.0 -> 3.0 (예전 값에 가장 가까운 고른 곡선) · 41~: 스테이지마다 +0.5% (100 = 4.05)
+    if STAGE_FIT and 1 <= n <= len(STAGE_FIT): return STAGE_FIT[n - 1]
     return round(1 + 2 * ((n - 1) / 39) ** 0.51 if n <= 40 else 3.0 * 1.005 ** (n - 40), 4)
 
 
