@@ -63,15 +63,15 @@ namespace EarthDef
 
         public static string Label(long v) => L.F("cp_label", Num.Comma(v));
 
-        /// <summary>금빛 테두리 어두운 알약 + 검 + "전투력 N" (로비 전투 탭 · 터렛 탭 · 장비 탭) — 돌려준 글자의 부모가 알약 (자리는 부르는 쪽이 정함)</summary>
+        /// <summary>어두운 알약 + 검 + "전투력 N" (로비 전투 탭 · 터렛 탭 · 장비 탭) — 돌려준 글자의 부모가 알약 (자리는 부르는 쪽이 정함)
+        /// 12-04 요청 사항_14 "네온 효과가 너무 강함 // 조금 심플하게": 금빛 빛 테두리(glow_frame) · 금색 바탕 물들임 · 굵은 강조 글자를 빼고 갈색 알약 + 연한 금색 글자</summary>
         public static Text Badge(Transform parent, string name, int size)
         {
-            var box = UIKit.FrameBox(parent, "pill_dark", Art.Hex("#ffd85e"), name, false, Art.Hex("#ffd85e")); box.raycastTarget = false;
-            var fr = box.transform.Find("Frame"); if (fr) fr.name = "CpFrame";   // 화면 "Frame" (외형 단추) 찾기와 헷갈리지 않게
+            var box = UIKit.Panel(parent, "pill_dark", name); box.raycastTarget = false;
             var ic = UIKit.Img(box.rectTransform, Art.Icon("sword"), "Sword"); ic.raycastTarget = false; ic.preserveAspect = true;
             ic.rectTransform.anchorMin = new Vector2(0, 0); ic.rectTransform.anchorMax = new Vector2(0, 1); ic.rectTransform.pivot = new Vector2(0, 0.5f);
-            ic.rectTransform.offsetMin = new Vector2(14, 6); ic.rectTransform.offsetMax = new Vector2(14 + size * 1.3f, -6);
-            var t = UIKit.EmphLabel(box.rectTransform, "", size, Art.Gold); t.name = "Power"; t.rectTransform.Fill(20 + size * 1.3f, 2, 14, 0);
+            ic.rectTransform.offsetMin = new Vector2(16, 8); ic.rectTransform.offsetMax = new Vector2(16 + size * 1.2f, -8);
+            var t = UIKit.Label(box.rectTransform, "", size, Art.Hex("#ffe7a3"), TextAnchor.MiddleCenter, false); t.name = "Power"; t.rectTransform.Fill(22 + size * 1.2f, 4, 16, 0);
             badgeSize[t] = size;
             return t;
         }

@@ -119,50 +119,47 @@ namespace EarthDef
         Image stageCard;
         /// <summary>12-02 11차 #3: 스테이지 칸은 늘 펼침 (접기 단추 없음) — 옛 시험 호환용으로만 남김 (접기는 아래 StageFold)</summary>
         public static bool enemiesOpen = true;
-        /// <summary>12-02 11차 의견 "접기 // 펼치기 토글 버튼이 필요": 접으면 일반 몬스터 · 중간 보스 · 보스 줄을 숨김 (기믹 설명 · 약점 · 저항은 남김).
-        /// 이 폰에 기억 (PlayerPrefs stage_fold, 처음 = 펼침)</summary>
+        /// <summary>(옛) 12-02 11차 스테이지 칸 접기 — 12-04 요청 사항_14 로 몬스터 정보가 팝업으로 옮겨져 이제 안 씀 (옛 시험 호환용으로만 남김)</summary>
         public static bool StageFold { get => PlayerPrefs.GetInt("stage_fold", 0) == 1; set => PlayerPrefs.SetInt("stage_fold", value ? 1 : 0); }
-        Button foldB; Text foldT; Image foldA;
         RectTransform starRow; readonly Image[] stars = new Image[3];
         /// <summary>시험용: 로비에 보이는 별 수</summary>
         public int ShownStars { get { int n = 0; foreach (var i in stars) if (i && i.isActiveAndEnabled && i.color == Color.white) n++; return n; } }
         void RefreshStars()
         {
             if (!starRow) return;
-            bool show = Meta.StarsOn && S.stage <= S.best;
-            starRow.gameObject.SetActive(show);
-            if (!show) return;
-            int n = S.StageStars(S.stage);
+            // 요청 사항_14: 별 3칸은 칸 가운데에 늘 (안 깬 스테이지 = 빈 별 3개)
+            starRow.gameObject.SetActive(Meta.StarsOn);
+            if (!Meta.StarsOn) return;
+            int n = S.stage <= S.best ? S.StageStars(S.stage) : 0;
             for (int i = 0; i < 3; i++) stars[i].color = i < n ? Color.white : Art.Hex("#5a4d44");   // 빈 별 = 같은 별 그림을 어두운 갈색으로 (기획서 4.1)
-            starRow.anchoredPosition = new Vector2(480 + Mathf.Min(360, stageT.preferredWidth / 2 + 14), starRow.anchoredPosition.y);
         }
-        float cardH = 788;
+        float cardH = 452;
         void BuildBattle(RectTransform page)
         {
             LobbyTalk.Attach(page);      // 9차: 대장 카피 말풍선 (판 맨 뒤)
-            // 12-02 11차 #3 #4 스테이지 칸 (960 x 약 788, 늘 펼침): 제목 > 보통/엘리트 > 기믹 설명(강조 테두리) > 일반 몬스터 > 중간 보스 > 보스 > 약점 · 저항 (모두 가운데)
+            // 12-04 요청 사항_14 시안: 스테이지 칸을 작게 — 위 = "스테이지 N 최고 N" · 스테이지 이름 / 안쪽 판 = ◀ 별 3칸 ▶ · [보통] [엘리트] · [스테이지 정보] [스토리]
+            //   칸 아래 = 전투력. 기믹 설명 · 몬스터 · 약점은 [스테이지 정보] 팝업 (ShowStageInfo)
             var card = stageCard = UIKit.Panel(page, "card", "StageCard"); card.rectTransform.TL(60, 10, 960, cardH);
-            stageT = UIKit.Label(card.transform, "", 30, Art.Brown, TextAnchor.MiddleCenter, false); stageT.rectTransform.TL(120, 10, 720, 38);
-            stageName = UIKit.EmphLabel(card.transform, "", 52, Color.white); stageName.rectTransform.TL(180, 44, 600, 64);
-            prevB = UIKit.Btn(card.transform, "btn_orange", null, 44, () => Move(-1), "Prev"); ((RectTransform)prevB.transform).TL(24, 22, 80, 80); Arrow(prevB, true);
-            nextB = UIKit.Btn(card.transform, "btn_orange", null, 44, () => Move(1), "Next"); ((RectTransform)nextB.transform).TL(856, 22, 80, 80); Arrow(nextB, false);
-            // 11차 #11 스토리 다시 보기 (책) — 스태미나 안 씀
-            var sb = UIKit.Btn(card.transform, "btn_cream", null, 30, ReplayStory, "StoryReplay"); ((RectTransform)sb.transform).TL(780, 32, 64, 64);
-            var bk = UIKit.Img(sb.transform, Art.Icon("book"), "Book"); bk.raycastTarget = false; bk.rectTransform.Fill(8, 8, 8, 8);
-            var ln = UIKit.Plain(card.transform, new Color(0.23f, 0.16f, 0.11f, 0.25f), "Line"); ln.rectTransform.TL(36, 112, 888, 4);
-            normalB = UIKit.Btn(card.transform, "btn_green", L.T("normal"), 34, () => SetElite(false), "Normal"); ((RectTransform)normalB.transform).TL(195, 122, 270, 66);
-            eliteB = UIKit.Btn(card.transform, "btn_purple", L.T("elite_mode"), 34, () => SetElite(true), "Elite"); ((RectTransform)eliteB.transform).TL(495, 122, 270, 66);
+            stageT = UIKit.Label(card.transform, "", 30, Art.Brown, TextAnchor.MiddleCenter, false); stageT.rectTransform.TL(120, 12, 720, 38);
+            stageName = UIKit.EmphLabel(card.transform, "", 52, Color.white); stageName.rectTransform.TL(120, 46, 720, 64);
+            var inner = UIKit.Panel(card.transform, "card_white", "Inner"); inner.raycastTarget = false; inner.rectTransform.TL(30, 118, 900, 310);
+            var ir = inner.transform;
+            prevB = UIKit.Btn(ir, "btn_orange", null, 44, () => Move(-1), "Prev"); ((RectTransform)prevB.transform).TL(20, 16, 84, 84); Arrow(prevB, true);
+            nextB = UIKit.Btn(ir, "btn_orange", null, 44, () => Move(1), "Next"); ((RectTransform)nextB.transform).TL(796, 16, 84, 84); Arrow(nextB, false);
+            // 12-03 12차 #5: 이 스테이지 가장 좋은 별 3칸 — 엘리트가 왜 잠겼는지 한눈에 (요청 사항_14: 화살표 사이 가운데 · 크게)
+            starRow = UIKit.Rect(ir, "Stars"); starRow.TL(450 - 132, 20, 264, 76);
+            for (int i = 0; i < 3; i++) { var si = UIKit.Img(starRow, Art.Icon("star"), "Star" + i); si.raycastTarget = false; si.rectTransform.TL(i * 94, 0, 76, 76); stars[i] = si; }
+            normalB = UIKit.Btn(ir, "btn_green", L.T("normal"), 34, () => SetElite(false), "Normal"); ((RectTransform)normalB.transform).TL(160, 116, 270, 72);
+            eliteB = UIKit.Btn(ir, "btn_purple", L.T("elite_mode"), 34, () => SetElite(true), "Elite"); ((RectTransform)eliteB.transform).TL(470, 116, 270, 72);
             var crown = UIKit.Img(eliteB.transform, Art.Icon("crown"), "Crown"); crown.raycastTarget = false; crown.rectTransform.Place(0, 1, new Vector2(-12, 20), new Vector2(54, 54), new Vector2(0, 1));
-            // 12-03 12차 #5: 이 스테이지 가장 좋은 별 3칸 (위 줄 "스테이지 N  최고 N" 오른쪽) — 엘리트가 왜 잠겼는지 한눈에
-            starRow = UIKit.Rect(card.transform, "Stars"); starRow.TL(0, 11, 126, 36);
-            for (int i = 0; i < 3; i++) { var si = UIKit.Img(starRow, Art.Icon("star"), "Star" + i); si.raycastTarget = false; si.rectTransform.TL(i * 42, 0, 36, 36); stars[i] = si; }
-            dungeon = UIKit.Rect(card.transform, "Dungeon"); dungeon.TL(32, 200, 896, 100);
-            enemyBox = UIKit.Rect(card.transform, "EnemyBox"); enemyBox.TL(0, 300, 960, 480);
-            // 접기 / 펼치기 (칸 아래 끝에 반쯤 걸친 작은 단추 — 자리는 RefreshStageInfo 에서 칸 높이에 맞춤)
-            foldB = UIKit.Btn(card.transform, "btn_cream", null, 28, ToggleFold, "StageFold");
-            foldA = UIKit.Img(foldB.transform, Art.Icon("play"), "Arrow"); foldA.raycastTarget = false; foldA.rectTransform.Place(0, 0.5f, new Vector2(44, 4), new Vector2(30, 30), new Vector2(0.5f, 0.5f));   // 가운데 기준으로 돌려야 제자리
-            foldT = UIKit.Label(foldB.transform, "", 28, Art.Ink, TextAnchor.MiddleCenter, false); foldT.rectTransform.Fill(50, 8, 12, 0);
-            // 12-03 12차 #15: 스테이지 칸 아래 (접기 단추 밑) 전투력 알약 320 x 56 — 자리는 칸 높이가 바뀔 때 같이
+            // [스테이지 정보] (누르면 몬스터 정보 팝업) + 오른쪽 [스토리] (11차 #11 스토리 다시 보기 — 스태미나 안 씀)
+            var ib = UIKit.Btn(ir, "btn_sky", null, 34, ShowStageInfo, "StageInfo"); ((RectTransform)ib.transform).TL(160, 210, 420, 80);
+            var ii = UIKit.Img(ib.transform, Art.Icon("info"), "Icon"); ii.raycastTarget = false; ii.rectTransform.Place(0, 0.5f, new Vector2(24, 5), new Vector2(54, 54), new Vector2(0, 0.5f));
+            UIKit.Label(ib.transform, L.T("stage_info"), 36).rectTransform.Fill(80, 12, 16, 2);
+            var sb = UIKit.Btn(ir, "btn_cream", null, 30, ReplayStory, "StoryReplay"); ((RectTransform)sb.transform).TL(600, 210, 140, 80);
+            var bk = UIKit.Img(sb.transform, Art.Icon("book"), "Book"); bk.raycastTarget = false; bk.rectTransform.Place(0, 0.5f, new Vector2(10, 5), new Vector2(50, 50), new Vector2(0, 0.5f));
+            UIKit.Label(sb.transform, L.T("story_replay"), 28, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(58, 12, 6, 2);
+            // 칸 아래 전투력 (12차 #15 → 요청 사항_14 "전투력 : 0000" 자리)
             cpBattle = CombatPower.Badge(page, "CombatPower", 30); PlaceCp();
 
             // [전투 시작](위) + 순찰(아래, 4차 수정안 "순찰 보상을 전투 시작 버튼 아래로") — 돔 바로 위 (PlaceOverDome)
@@ -192,18 +189,25 @@ namespace EarthDef
             StoryView.Play(id, 0, null);
         }
 
-        public void ToggleFold()
+        // ---------- 12-04 요청 사항_14: [스테이지 정보] 팝업 = 기믹 설명 강조 상자 + 일반 몬스터 · 중간 보스 · 보스 · 약점 (모두 가운데) + [닫기] ----------
+        // (예전 11차 #3 #4 의 로비 칸 안 내용을 그대로 팝업으로 옮김 — 이름(Dungeon/GimBox · EnemyBox/Enemies · BossBox · WeakBadge)도 그대로)
+        RectTransform dungeon;
+        public void ShowStageInfo()
         {
-            StageFold = !StageFold;
-            Refresh(); PlaceOverDome();
+            var st = Tables.Stage(S.stage);
+            var p = Popup.Make(L.F("stage_n", S.stage) + "  " + st.name, 1000, 1000);
+            p.name = "StageInfoPopup";
+            var body = UIKit.Rect(p.win, "StageInfoBody"); body.TL(20, 120, 960, 800);
+            dungeon = UIKit.Rect(body, "Dungeon"); dungeon.TL(32, 0, 896, 100);
+            enemyBox = UIKit.Rect(body, "EnemyBox"); enemyBox.TL(0, 100, 960, 480);
+            float h = BuildStageInfo(st);
+            p.win.sizeDelta = new Vector2(1000, 120 + h + 40 + 110 + 40);
+            p.Btn("btn_green", L.T("close"), 0, 40, 320, p.Close, 100).name = "StageInfoClose";
         }
 
-        // ---------- 12-02 11차 #3 #4 스테이지 정보: 기믹 설명 강조 상자 + 적 칸 (모두 가운데) ----------
-        RectTransform dungeon;
-        void RefreshStageInfo(StageRow st)
+        /// <summary>팝업 안 내용 (높이를 돌려줌)</summary>
+        float BuildStageInfo(StageRow st)
         {
-            for (int c = dungeon.childCount - 1; c >= 0; c--) Destroy(dungeon.GetChild(c).gameObject);
-            for (int c = enemyBox.childCount - 1; c >= 0; c--) Destroy(enemyBox.GetChild(c).gameObject);
             bool el = S.elite;
             // ① 기믹 : 설명 (보통 = 크림 주황 + 주황 테두리 · 엘리트 = 연보라 + 보라 테두리, 엘리트 전용 설명 + 아랫줄)
             int n = st.gimmicks?.Length ?? 0;
@@ -230,10 +234,9 @@ namespace EarthDef
             }
             dungeon.sizeDelta = new Vector2(896, gh);
             float y = 0;
-            enemyBox.anchoredPosition = new Vector2(0, -(200 + gh + (gh > 0 ? 12 : 0)));
-            bool fold = StageFold;
-            // ② 일반 몬스터 (가운데 정렬 — 스테이지 약점이 있으면 칸 아래 약점 띠는 뺌: 아래 약점 배지에 크게) · 접었으면 ② ~ ④ 없음
-            if (!fold) {
+            enemyBox.anchoredPosition = new Vector2(0, -(gh + (gh > 0 ? 18 : 0)));
+            // ② 일반 몬스터 (가운데 정렬 — 스테이지 약점이 있으면 칸 아래 약점 띠는 뺌: 아래 약점 배지에 크게)
+            {
             var hd = UIKit.Label(enemyBox, L.T("enemy_normal_head"), 30, Art.Brown, TextAnchor.MiddleCenter, false); hd.rectTransform.TL(0, y, 960, 38); y += 42;
             var row2 = UIKit.Rect(enemyBox, "Enemies"); row2.TL(0, y, 960, 120);
             int ne = Mathf.Min(6, st.enemies.Length); float sz = 96f, gap = 18f;
@@ -253,13 +256,8 @@ namespace EarthDef
             if (hw) { ElemBadge(badges, "WeakBadge", L.T("gim_weak"), st.weak, "x" + Tables.C("Weak_Mul", 2).ToString("0.#"), bx, ww, 32, Art.Gold); bx += ww + gx; }
             if (hr) ElemBadge(badges, "ResistBadge", L.T("gim_resist"), st.resist, "x" + Tables.C("Resist_Mul", 0.5).ToString("0.##"), bx, rw, 30, Art.Hex("#cfe3ff"));
             if (hw || hr) y += 84;
-            cardH = 200 + gh + (gh > 0 ? 12 : 0) + y + 8 + 26;     // + 26 = 아래 끝 접기 단추 자리
-            stageCard.rectTransform.sizeDelta = new Vector2(960, cardH);
-            ((RectTransform)foldB.transform).TL(375, cardH - 30, 210, 62);
-            PlaceCp();
-            foldT.text = L.T(fold ? "stage_unfold" : "stage_fold");
-            foldA.rectTransform.localEulerAngles = new Vector3(0, 0, fold ? -90 : 90);      // 펼치기 = 아래 · 접기 = 위
             enemyBox.sizeDelta = new Vector2(960, y);
+            return gh + (gh > 0 ? 18 : 0) + y;
         }
 
         void BossRow(Transform p, string name, EnemyRow e, string head, float y, float w, float h, float icon, int fs, bool boss)
@@ -300,7 +298,7 @@ namespace EarthDef
         }
 
         /// <summary>순찰 아래 끝 = 돔 그림 꼭대기(월드 Dome_Top_Y) 바로 위 · [전투 시작]은 그 위 — 화면 길이와 상관없이 돔에 붙음</summary>
-        void PlaceCp() { if (cpBattle) ((RectTransform)cpBattle.transform.parent).TL(380, 10 + cardH + 40, 320, 56); }
+        void PlaceCp() { if (cpBattle) ((RectTransform)cpBattle.transform.parent).TL(360, 10 + cardH + 18, 360, 60); }
 
         void PlaceOverDome()
         {
@@ -423,7 +421,9 @@ namespace EarthDef
         // ---------- 터렛 탭 ----------
         void BuildTurret(RectTransform page)
         {
-            var list = UIKit.Panel(page, "card_white", "List"); list.rectTransform.Fill(20, 6, 20, 6);
+            // 12-04 요청 사항_14 "전투력을 상단으로 배치": 목록 판 위 가운데 (목록은 그만큼 아래로)
+            cpTurret = CombatPower.Badge(page, "CombatPower", 30); ((RectTransform)cpTurret.transform.parent).TL(350, 8, 380, 62);
+            var list = UIKit.Panel(page, "card_white", "List"); list.rectTransform.Fill(20, 6, 20, 80);
             var c = UIKit.Scroll(list.transform, "Scroll"); c.parent.GetComponent<RectTransform>().Fill(10, 16, 10, 10);
             float y = 14, h = 118;
             {
@@ -433,7 +433,6 @@ namespace EarthDef
                 baseDescT = UIKit.Label(r, "", 26, Art.Soft, TextAnchor.MiddleLeft, false); baseDescT.rectTransform.TL(126, 58, 560, 44);
                 baseB = UIKit.Btn(r, "btn_green", null, 30, () => UpPopup(null), "Up"); ((RectTransform)baseB.transform).TL(730, 12, 250, 96);
                 baseCostT = CostLabel(baseB.transform);
-                cpTurret = CombatPower.Badge(r, "CombatPower", 26); ((RectTransform)cpTurret.transform.parent).TL(420, 8, 300, 50);   // 12차 #15: 기지 칸 오른쪽 위
                 Divider(c, y + h + 3);
                 y += h + 8;
             }
@@ -599,7 +598,7 @@ namespace EarthDef
         static void Section(RectTransform w, ref float y, string title, string body, Color col, int size, float h)
         {
             var box = UIKit.Panel(w, "card_white", "Sec_" + title); box.rectTransform.TL(36, y + 18, 808, h + 30);
-            var tg = UIKit.Panel(w, "pill", "SecTag"); tg.color = Art.Hex("#ffd59a"); tg.rectTransform.TL(56, y, 150, 42);
+            var tg = UIKit.Panel(w, "badge", "SecTag"); tg.color = Art.Hex("#ffd59a"); tg.rectTransform.TL(56, y, 150, 42);   // 12-04 요청 사항_14 "타원을 직사각형 모양으로" (pill > badge)
             UIKit.Label(tg.transform, title, 28, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.Fill(0, 3, 0, 0);
             var t = UIKit.Label(box.transform, body, size, col, TextAnchor.MiddleLeft, false); t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.resizeTextForBestFit = true; t.resizeTextMaxSize = size; t.resizeTextMinSize = Mathf.RoundToInt(size * UIKit.MinFit); t.verticalOverflow = VerticalWrapMode.Truncate;
@@ -657,7 +656,6 @@ namespace EarthDef
                 stageT.text = L.F("stage_n", S.stage) + (S.elite ? "  " + L.T("elite_mode") : "") + "   " + (S.elite ? L.F("best", S.eliteBest) : L.F("best", S.best));
                 stageT.color = S.elite ? Art.Purple : Art.Brown;
                 UIKit.Fit(stageName, st.name, 52);
-                RefreshStageInfo(st);
                 bool canPrev = S.stage > 1, canNext = S.stage < MaxStage;
                 if (S.elite && Meta.StarsOn) { canPrev = Meta.NextEliteStage(S.stage, -1) > 0; canNext = Meta.NextEliteStage(S.stage, 1) > 0; }
                 RefreshStars();

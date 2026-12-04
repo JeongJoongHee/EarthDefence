@@ -68,9 +68,12 @@ namespace EarthDef.EditorTools
                 Check(nc == 26 && nm == 16 && bad.Count == 0, $"코스튬 {nc} · 탈것 {nm} 모두 능력치 2개 (키 7종 안) {string.Join(" ", bad)}");
                 var want = new Dictionary<string, string> { ["rain"] = "기지 공격력 +3%   방어력 +4", ["detective"] = "치명 확률 +4.5%   치명 피해 +16%", ["king"] = "기지 공격력 +8%   공격 속도 +3%", ["onsen"] = "기지 공격력 +10%   기지 체력 +6%", ["pumpkin"] = "기지 공격력 +7%   시작 보호막 +5%" };   /* 12-02 11차 #7 #8 명세 4.2 4.3절 */
                 var wrong = new List<string>(); foreach (var kv in want) if (Looks.StatLine(Tables.Costume(kv.Key)) != kv.Value) wrong.Add(kv.Key + "=" + Looks.StatLine(Tables.Costume(kv.Key)));
-                if (Looks.StatLine(Tables.Mount("star")) != "시작 보호막 +4%   공격 속도 +2%") wrong.Add("star=" + Looks.StatLine(Tables.Mount("star")));
-                if (Looks.StatLine(Tables.Mount("hoverbike")) != "방어력 +20   공격 속도 +5.5%") wrong.Add("hoverbike=" + Looks.StatLine(Tables.Mount("hoverbike")));
+                // 12-04 요청 사항_14: 탈것의 시작 보호막 · 방어력 > 공격 쪽 (보호막 > 치명 확률 · 방어력 > 기지 공격력, 같은 점수)
+                if (Looks.StatLine(Tables.Mount("star")) != "치명 확률 +4.5%   공격 속도 +2%") wrong.Add("star=" + Looks.StatLine(Tables.Mount("star")));
+                if (Looks.StatLine(Tables.Mount("hoverbike")) != "기지 공격력 +10%   공격 속도 +5.5%") wrong.Add("hoverbike=" + Looks.StatLine(Tables.Mount("hoverbike")));
                 Check(wrong.Count == 0, $"능력치 글자 = 명세 (7종) {string.Join(" · ", wrong)}");
+                var defM = new List<string>(); foreach (var r in Tables.Mounts) if (r.stat1 is "shield_pct" or "reduce" || r.stat2 is "shield_pct" or "reduce") defM.Add(r.id);
+                Check(defM.Count == 0, $"탈것에 시작 보호막 · 방어력 없음 (요청 사항_14) {string.Join(" ", defM)}");
             }
             var lo0 = Loadout.Build(S);
             double d0 = S.dia;
@@ -81,11 +84,11 @@ namespace EarthDef.EditorTools
             Check(S.costume == "wizard", "안 가진 코스튬은 착용 안 됨");
             {
                 var lo1 = Loadout.Build(S);
-                Check(System.Math.Abs(lo1.baseAtkPct - lo0.baseAtkPct - 10) < 1e-6 && System.Math.Abs(lo1.critDmg - lo0.critDmg - 32) < 1e-6 && System.Math.Abs(lo1.baseHpPct - lo0.baseHpPct - 9) < 1e-6 && System.Math.Abs(lo1.shieldPct - lo0.shieldPct - 6) < 1e-6,
-                      $"마법사 + 유니콘 착용 = 기지 공격력 +{lo1.baseAtkPct - lo0.baseAtkPct}% · 치명 피해 +{lo1.critDmg - lo0.critDmg}% · 기지 체력 +{lo1.baseHpPct - lo0.baseHpPct}% · 시작 보호막 +{lo1.shieldPct - lo0.shieldPct}%");
+                Check(System.Math.Abs(lo1.baseAtkPct - lo0.baseAtkPct - 10) < 1e-6 && System.Math.Abs(lo1.critDmg - lo0.critDmg - 32) < 1e-6 && System.Math.Abs(lo1.baseHpPct - lo0.baseHpPct - 9) < 1e-6 && System.Math.Abs(lo1.TS("*", "crit") - lo0.TS("*", "crit") - 7) < 1e-6 && lo1.shieldPct == lo0.shieldPct,
+                      $"마법사 + 유니콘 착용 = 기지 공격력 +{lo1.baseAtkPct - lo0.baseAtkPct}% · 치명 피해 +{lo1.critDmg - lo0.critDmg}% · 기지 체력 +{lo1.baseHpPct - lo0.baseHpPct}% · 치명 확률 +{lo1.TS("*", "crit") - lo0.TS("*", "crit")}% (요청 사항_14: 예전 시작 보호막 6%)");
                 {   // 나머지 키(공속 · 치명 · 방어)도 착용하면 더해짐 — 카피 대왕 · 빗자루 · 나무 욕조
                     string c0 = S.costume, m0 = S.mount; S.costume = "king"; S.mount = "broom"; var l2 = Loadout.Build(S); S.mount = "tub"; var l3 = Loadout.Build(S); S.costume = c0; S.mount = m0;
-                    Check(System.Math.Abs(l2.TS("*", "cd") - lo0.TS("*", "cd") - 3) < 1e-6 && System.Math.Abs(l2.TS("*", "crit") - lo0.TS("*", "crit") - 4) < 1e-6 && System.Math.Abs(l3.reduce - lo0.reduce - 18) < 1e-6, "공격 속도 · 치명 확률 · 방어력도 더해짐 (대왕 · 빗자루 · 욕조)");
+                    Check(System.Math.Abs(l2.TS("*", "cd") - lo0.TS("*", "cd") - 3) < 1e-6 && System.Math.Abs(l2.TS("*", "crit") - lo0.TS("*", "crit") - 4) < 1e-6 && System.Math.Abs(l3.baseAtkPct - lo0.baseAtkPct - 17) < 1e-6 && l3.reduce == lo0.reduce, "공격 속도 · 치명 확률 · 기지 공격력도 더해짐 (대왕 · 빗자루 · 욕조 = 대왕 8 + 욕조 9, 요청 사항_14 예전 방어력 18)");
                 }
                 Store.WearLook(Tables.Costume("basic"), false); Store.WearLook(Tables.Mount("none"), true);
                 var lo3 = Loadout.Build(S);

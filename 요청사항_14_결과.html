@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>요청 사항_14 반영 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  .pair h3{font-size:15px;margin:18px 0 6px}.two{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.two figure{max-width:680px;margin:0}.w{color:#b0432f}figure.none{width:330px;min-height:60px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center}
+</style>
+
+
+</head><body><main>
+<h1>요청 사항_14 반영 결과</h1>
+<p class="note">2026-12-04 · <code>요청 사항/요청 사항_14.pptx</code> 4장 · 10가지 모두 반영 · AAB 는 굽지 않음</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+
+<div class="tip blue"><b>먼저 알려 드릴 것 (제 해석)</b><ul>
+<li><b>직접 요청이라 UI 모양 · 탈것 숫자도 제가 정한 첫 값</b>으로 바로 넣었습니다 (원래 아트 · 밸런스는 Gemini 몫). 마음에 안 드는 곳은 아래 확인 칸에 적어 주세요.</li>
+<li><b>스테이지 칸</b>: 시안대로 칸을 작게 줄이고, 예전 칸 안에 있던 <b>기믹 설명 · 일반 몬스터 · 중간 보스 · 보스 · 약점</b>을 모두 [스테이지 정보] 팝업으로 옮겼습니다. 11차 때 넣은 [접기] 단추는 필요 없어져 뺐습니다. 깬 적 없는 스테이지는 별 3칸이 어두운 빈 별로 보입니다.</li>
+<li><b>전투력 "상단 배치"</b> = 터렛 탭에서 기지 칸 안에 있던 것을 목록 판 위 가운데로 올렸습니다. 전투 탭은 시안대로 스테이지 칸 바로 아래, 장비 탭은 자리 그대로이고 세 곳 모두 같은 심플한 알약(어두운 갈색 + 연한 금색 글자, 빛 테두리 없음)입니다. 전투력이 오를 때 뜨는 토스트는 그대로 두었습니다.</li>
+<li><b>탈것 능력치</b>: 시작 보호막 → <b>치명 확률</b>, 방어력 → <b>기지 공격력</b>으로, 외형 능력치 명세의 점수(1단위 가중치)가 같게 바꿨습니다 (0.5 단위 반올림). 체력 · 공격 속도는 그대로입니다. 아래 표 참고 — 등급별 전투력 예산은 그대로라 <b>방어 쪽이 약해지고 화력이 조금 오릅니다</b>. 밸런스를 다시 재 보지는 않았습니다.</li>
+<li><b>무료 새로고침 없음</b>: 판마다 무료 1번 + 광고 1번이던 것을 <b>광고 2번</b>으로 바꿨습니다 (새로고침 수는 그대로). 광고 1번만 원하시면 Config <code>Refresh_Ad</code> 1. 회로 · 외형의 "새로고침 +N" 효과는 예전처럼 무료로 남겼습니다.</li>
+<li><b>에너지바 · 결과 창 퀄업</b>은 새 그림 없이 지금 UI 그림을 조합했습니다. 체력바 = 큰 하트 + 굵은 줄 위 숫자 · 남은 비율 색 (50% 위 초록 · 25% 위 노랑 · 그 아래 빨강) · 30% 아래면 하트가 두근. 결과 창 = 정보 칸 3개 (스테이지 · 처치 · 레벨, 무한 모드는 버틴 시간) + [획득 보상] 줄마다 아이콘 칸 · 이름 · 큰 숫자.</li>
+<li><b>대화창 글</b>은 이름표 아래 ~ 단추 줄 위 칸의 <b>세로 가운데</b>에 놓았습니다 (예전 = 칸 맨 위에 붙음). 해설 줄은 예전처럼 가운데.</li>
+</ul></div>
+
+<h2>화면 전 · 뒤 (누르면 크게)</h2><div class="pair"><h3>① 로비 스테이지 칸 (시안대로)</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_18_lobby_battle.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_18_lobby_battle.jpg" alt="전 — 칸 안에 기믹 · 몬스터 · 보스 · 약점 (788)"></a><figcaption>전 — 칸 안에 기믹 · 몬스터 · 보스 · 약점 (788)</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_01_stage_card.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_01_stage_card.jpg" alt="뒤 — 이름 · ◀ 별 3칸 ▶ · [보통][엘리트] · [스테이지 정보][스토리] · 아래 전투력 (452)"></a><figcaption>뒤 — 이름 · ◀ 별 3칸 ▶ · [보통][엘리트] · [스테이지 정보][스토리] · 아래 전투력 (452)</figcaption></figure></div></div>
+<div class="pair"><h3>① [스테이지 정보] 누르면 몬스터 정보 팝업</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_18d_lobby_enemies_open.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_18d_lobby_enemies_open.jpg" alt="전 — 로비 칸 안"></a><figcaption>전 — 로비 칸 안</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_02_stage_info.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_02_stage_info.jpg" alt="뒤 — 스테이지 1 팝업"></a><figcaption>뒤 — 스테이지 1 팝업</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_03_stage_info_11.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_03_stage_info_11.jpg" alt="뒤 — 기믹 · 중간 보스 있는 스테이지 11"></a><figcaption>뒤 — 기믹 · 중간 보스 있는 스테이지 11</figcaption></figure></div></div>
+<div class="pair"><h3>② 전투력 — 위로 · 심플하게</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_v12_15d_turret_cp.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_v12_15d_turret_cp.jpg" alt="전 — 터렛 탭 기지 칸 안 · 금빛 네온 테두리"></a><figcaption>전 — 터렛 탭 기지 칸 안 · 금빛 네온 테두리</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_04_turret_cp.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_04_turret_cp.jpg" alt="뒤 — 목록 판 위 가운데 · 빛 테두리 뺌"></a><figcaption>뒤 — 목록 판 위 가운데 · 빛 테두리 뺌</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/b_v12_15a_lobby_cp.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_v12_15a_lobby_cp.jpg" alt="전 — 전투 탭"></a><figcaption>전 — 전투 탭</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_06_gear_cp.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_06_gear_cp.jpg" alt="뒤 — 장비 탭 (같은 알약)"></a><figcaption>뒤 — 장비 탭 (같은 알약)</figcaption></figure></div></div>
+<div class="pair"><h3>③ 터렛 정보 창 "능력" 띠 — 타원 → 직사각형</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_71_turret_info.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_71_turret_info.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_05_turret_info.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_05_turret_info.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>④ 외형 미리 보기 — 액티브 글씨 잘림</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_v11_07_looks_costume.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_v11_07_looks_costume.jpg" alt="전 — 한 줄이라 오른쪽이 잘림"></a><figcaption>전 — 한 줄이라 오른쪽이 잘림</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_07_looks_preview.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_07_looks_preview.jpg" alt="뒤 — [액티브] 딱지 + 이름 / 아래 효과 (가장 긴 &quot;카피 대왕&quot;)"></a><figcaption>뒤 — [액티브] 딱지 + 이름 / 아래 효과 (가장 긴 &quot;카피 대왕&quot;)</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_08_looks_costume_rows.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_08_looks_costume_rows.jpg" alt="뒤 — 코스튬 목록도 같은 모양"></a><figcaption>뒤 — 코스튬 목록도 같은 모양</figcaption></figure></div></div>
+<div class="pair"><h3>⑤ 기지 외형(돔) 액티브 — 보기 좋게</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_88_looks_base.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_88_looks_base.jpg" alt="전 — &quot;액티브(2회): 5초간 …&quot; 한 줄"></a><figcaption>전 — &quot;액티브(2회): 5초간 …&quot; 한 줄</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_09_looks_domes.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_09_looks_domes.jpg" alt="뒤 — [액티브 2회] 딱지 + 이름(주황) / 효과"></a><figcaption>뒤 — [액티브 2회] 딱지 + 이름(주황) / 효과</figcaption></figure></div></div>
+<div class="pair"><h3>⑥ 탈것 능력치 — 보호막 · 방어력 → 공격</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_v11_08_looks_mount.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_v11_08_looks_mount.jpg" alt="전"></a><figcaption>전</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_10_looks_mounts.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_10_looks_mounts.jpg" alt="뒤"></a><figcaption>뒤</figcaption></figure></div></div>
+<div class="pair"><h3>⑦ 기지 에너지바</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_v12_07_skill_corners.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_v12_07_skill_corners.jpg" alt="전 (아래 가운데 흰 판)"></a><figcaption>전 (아래 가운데 흰 판)</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_11_hp_full.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_11_hp_full.jpg" alt="뒤 — 가득 (초록)"></a><figcaption>뒤 — 가득 (초록)</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_12_hp_low.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_12_hp_low.jpg" alt="뒤 — 20% (빨강 · 하트 두근, 분홍은 깎인 만큼 따라오는 줄)"></a><figcaption>뒤 — 20% (빨강 · 하트 두근, 분홍은 깎인 만큼 따라오는 줄)</figcaption></figure></div></div>
+<div class="pair"><h3>⑧ 게임 끝 결과 창</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_r8_11_result_win.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_r8_11_result_win.jpg" alt="전 — 성공"></a><figcaption>전 — 성공</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_14_result_win.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_14_result_win.jpg" alt="뒤 — 성공"></a><figcaption>뒤 — 성공</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/b_r8_12_result_lose.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_r8_12_result_lose.jpg" alt="전 — 실패"></a><figcaption>전 — 실패</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_15_result_lose.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_15_result_lose.jpg" alt="뒤 — 실패"></a><figcaption>뒤 — 실패</figcaption></figure></div></div>
+<div class="pair"><h3>⑨ 대화창 글 — 아래로</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_v12_06_story.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_v12_06_story.jpg" alt="전 — 칸 위에 붙음"></a><figcaption>전 — 칸 위에 붙음</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_16_story.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_16_story.jpg" alt="뒤 — 이름표 아래 ~ 단추 위 칸의 가운데"></a><figcaption>뒤 — 이름표 아래 ~ 단추 위 칸의 가운데</figcaption></figure></div></div>
+<div class="pair"><h3>⑩ 카드 새로고침 — 무료 없음 · 광고</h3><div class="two"><figure><a href="캡쳐본 모음/요청사항_14/b_rw_2_first_pick.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/b_rw_2_first_pick.jpg" alt="전 — 첫 번은 무료"></a><figcaption>전 — 첫 번은 무료</figcaption></figure><figure><a href="캡쳐본 모음/요청사항_14/a_r14_13_refresh_ad.jpg"><img loading="lazy" src="캡쳐본 모음/요청사항_14/a_r14_13_refresh_ad.jpg" alt="뒤 — 광고 그림 · &quot;광고 새로고침 남은 횟수 2/2&quot;"></a><figcaption>뒤 — 광고 그림 · &quot;광고 새로고침 남은 횟수 2/2&quot;</figcaption></figure></div></div>
+
+
+<h2>⑥ 탈것 능력치 바꾼 12종</h2>
+<p>그대로 = 탈것 없음 · 마법 빗자루 · 코기 · 비행기 · 티라노 (원래 공격 · 체력 쪽)</p>
+<table><tr><th>탈것</th><th>전</th><th>뒤</th><th>점수 (명세 가중치)</th></tr><tr><td>ladybug</td><td>기지 체력 +4% · 방어력 +6</td><td><b>기지 체력 +4% · 기지 공격력 +3%</b></td><td>5.10 → 5.10</td></tr><tr><td>star</td><td>시작 보호막 +4% · 공격 속도 +2%</td><td><b>치명 확률 +4.5% · 공격 속도 +2%</b></td><td>6.10 → 6.10</td></tr><tr><td>seahorse</td><td>기지 체력 +4% · 시작 보호막 +3.5%</td><td><b>기지 체력 +4% · 치명 확률 +4%</b></td><td>6.15 → 6.20</td></tr><tr><td>surf</td><td>시작 보호막 +5% · 공격 속도 +3%</td><td><b>치명 확률 +5.5% · 공격 속도 +3%</b></td><td>8.25 → 8.15</td></tr><tr><td>duckboat</td><td>기지 체력 +6% · 시작 보호막 +4.5%</td><td><b>기지 체력 +6% · 치명 확률 +5%</b></td><td>8.55 → 8.50</td></tr><tr><td>unicorn</td><td>기지 체력 +9% · 시작 보호막 +6%</td><td><b>기지 체력 +9% · 치명 확률 +7%</b></td><td>12.15 → 12.35</td></tr><tr><td>tub</td><td>기지 체력 +11% · 방어력 +18</td><td><b>기지 체력 +11% · 기지 공격력 +9%</b></td><td>14.55 → 14.55</td></tr><tr><td>cloud</td><td>시작 보호막 +4% · 방어력 +7</td><td><b>치명 확률 +4.5% · 기지 공격력 +3.5%</b></td><td>6.05 → 6.05</td></tr><tr><td>carpet</td><td>시작 보호막 +5% · 방어력 +11</td><td><b>치명 확률 +5.5% · 기지 공격력 +5.5%</b></td><td>8.35 → 8.25</td></tr><tr><td>whale</td><td>기지 체력 +10% · 방어력 +10</td><td><b>기지 체력 +10% · 기지 공격력 +5%</b></td><td>11.00 → 11.00</td></tr><tr><td>hoverbike</td><td>방어력 +20 · 공격 속도 +5.5%</td><td><b>기지 공격력 +10% · 공격 속도 +5.5%</b></td><td>13.88 → 13.88</td></tr><tr><td>ufo</td><td>기지 체력 +10% · 시작 보호막 +8.5%</td><td><b>기지 체력 +10% · 치명 확률 +9.5%</b></td><td>15.15 → 15.10</td></tr></table>
+
+<h2>바뀐 표 값</h2>
+<table><tr><th>표</th><th>이름</th><th>전 → 뒤</th></tr>
+<tr><td>Config</td><td><code>Refresh_Free</code></td><td>1 → 0 (무료 새로고침 없음)</td></tr>
+<tr><td>Config</td><td><code>Refresh_Ad</code></td><td>1 → 2 (광고 새로고침)</td></tr>
+<tr><td>Look</td><td>Mount 12줄 Stat1/Val1 · Stat2/Val2</td><td>위 표</td></tr>
+<tr><td>String</td><td>새 10줄</td><td>stage_info · look_active_tag · frame_active_tag · res_* 6 · refresh_ad 글 바꿈 ("무료 먼저" 뺌)</td></tr>
+</table>
+
+<h2>확인</h2>
+<ul class="todo">
+<li data-id="r14-stage"><label><input type="checkbox"><span><span class="tag">확인</span>스테이지 칸 · [스테이지 정보] 팝업이 시안과 같은지<span class="why">스테이지 이름 위 "스테이지 N · 최고 기록" 줄은 남겨 둠</span></span></label></li>
+
+<li data-id="r14-cp"><label><input type="checkbox"><span><span class="tag">확인</span>전투력 알약 (자리 · 심플한 정도)<span class="why">오를 때 토스트(금빛)도 심플하게 바꿀지</span></span></label></li>
+
+<li data-id="r14-tag"><label><input type="checkbox"><span><span class="tag">확인</span>터렛 정보 창 직사각형 띠<span class="why"></span></span></label></li>
+
+<li data-id="r14-active"><label><input type="checkbox"><span><span class="tag">확인</span>코스튬 · 돔 액티브 표시<span class="why"></span></span></label></li>
+
+<li data-id="r14-mount"><label><input type="checkbox"><span><span class="tag">결정</span>탈것 능력치 (보호막 → 치명 확률 · 방어력 → 기지 공격력)<span class="why">다른 키(치명 피해 · 공격 속도)를 원하시면 탈것별로 적어 주세요 · 밸런스 다시 재기는 Gemini 에 넘길지</span></span></label></li>
+
+<li data-id="r14-hp"><label><input type="checkbox"><span><span class="tag">확인</span>기지 에너지바<span class="why"></span></span></label></li>
+
+<li data-id="r14-result"><label><input type="checkbox"><span><span class="tag">확인</span>결과 창<span class="why"></span></span></label></li>
+
+<li data-id="r14-story"><label><input type="checkbox"><span><span class="tag">확인</span>대화창 글 위치<span class="why"></span></span></label></li>
+
+<li data-id="r14-refresh"><label><input type="checkbox"><span><span class="tag">결정</span>광고 새로고침 횟수<span class="why">추천 = 2번 (지금, 예전 무료 1번을 광고로) · 1번만이면 Refresh_Ad 1</span></span></label></li>
+
+</ul>
+
+<h2>시험</h2><p>시험 21종 851줄 오류 0 (새 RunR14 20줄 포함 — 옛 검사 2곳(기본 시험 새로고침 규칙 · 리워크 시험 로비 칸)은 새 규칙으로 고친 뒤 다시 돌려 통과) · 안드로이드 컴파일 실제 광고 · 시험 광고 모두 성공</p>
+<p class="note">표 = <code>tools/rev11_tables.py</code> (Config 2 · 글자 10 · 탈것 12) · 보고서 = <code>tools/report_req14.py</code> · 새 시험 = <code>PlayTest.RunR14</code> (Editor/PlayTest14.cs) · 옛 시험 중 스테이지 칸 · 탈것 능력치 · 새로고침을 보던 줄은 새 모양으로 고침.</p>
+<script>
+(function(){
+  var KEY='earthdef-req14-1204', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

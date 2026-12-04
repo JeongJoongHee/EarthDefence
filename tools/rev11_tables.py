@@ -61,6 +61,11 @@ CONFIG += [
     ('Charge_Aura_Size', 2, '12차 #11: 충전 기운 크기 배율'),
     ('Combat_Power_On', 1, '12차 #15: 전투력 표시(로비 전투 · 터렛 · 장비 탭) + 오르면 토스트 · 0 = 숨김'),
 ]
+# 12-04 요청 사항_14 (사용자 pptx): "무료 새로고침 없음 // 광고를 보고 새로고침" — 무료 1번을 광고 1번으로 (한 판 새로고침 수 2번 그대로)
+CONFIG += [
+    ('Refresh_Free', 0, '요청 사항_14: 무료 새로고침 없음 (11-30 방안 B 1 → 0)'),
+    ('Refresh_Ad', 2, '요청 사항_14: 판마다 광고 새로고침 횟수 1 → 2 (무료였던 1번을 광고로 · 1 = 광고 1번만)'),
+]
 
 STRINGS = [
     ('stage_fold', '접기'), ('stage_unfold', '펼치기'), ('boss_bar_hp', '{0}%'),
@@ -102,6 +107,10 @@ STRINGS = [
     # 12-03 12차 (기획서 4.1 · 4.2 · 3.x 문구 그대로, elite_locked 는 위 줄을 12차 문구로)
     ('clear_star_3', '체력 100% 완벽 클리어! 엘리트 개방'), ('clear_star_need', '남은 체력 {0}% - 100% 클리어(별 3개) 시 엘리트 개방'),
     ('charge_burst', '충전 폭주!'), ('cp_label', '전투력 {0}'), ('cp_up', '전투력 +{0} ({1})'),
+    # 12-04 요청 사항_14
+    ('stage_info', '스테이지 정보'), ('look_active_tag', '액티브'), ('frame_active_tag', '액티브 {0}회'),
+    ('refresh_ad', '광고 새로고침 남은 횟수 {0}/{1}'),
+    ('res_stage', '스테이지'), ('res_kills', '처치'), ('res_lv', '레벨'), ('res_time', '버틴 시간'), ('res_mode', '모드'), ('res_reward', '획득 보상'),
 ]
 
 # 3.1절 보통(gimd_*) · 엘리트(gimd_elite_*) 기믹 설명
@@ -205,7 +214,10 @@ SKILL = {
     'hero': ('히어로 각성', 'team_crit', 35, 90, 8, 36, '8초간 전체 치명 확률 +35%, 치명 피해 +90%'),
     'angel': ('천상의 축복', 'yuzu_blessing', 15, 48, 8, 36, '체력 15% 회복, 8초간 전체 피해 +48%, 공속 +25%'),
 }
-MOUNT = {
+# 12-04 요청 사항_14 "탈것의 옵션을 시작 보호막과 방어력은 제거하고 공격 관련 옵션으로 변경":
+#   시작 보호막(shield_pct) → 치명 확률(crit) · 방어력(reduce) → 기지 공격력(base_atk), 같은 점수 (명세 1단위 가중치 shield 0.90 / crit 0.80 · reduce 0.35 / base_atk 0.70, 0.5 단위 반올림)
+#   한 줄에 같은 키가 겹치면 다른 공격 키 (예전 값 = MOUNT_11)
+MOUNT_11 = {
     'none': (0, 0, None, None, None, None), 'ladybug': (1, 700, 'base_hp', 4, 'reduce', 6),
     'star': (2, 800, 'shield_pct', 4, 'cd', 2), 'seahorse': (2, 800, 'base_hp', 4, 'shield_pct', 3.5),
     'broom': (3, 1500, 'base_hp', 6, 'crit', 4), 'surf': (3, 1500, 'shield_pct', 5, 'cd', 3), 'duckboat': (3, 1500, 'base_hp', 6, 'shield_pct', 4.5),
@@ -214,6 +226,18 @@ MOUNT = {
     'whale': (4, 2500, 'base_hp', 10, 'reduce', 10), 'hoverbike': (5, 4000, 'reduce', 20, 'cd', 5.5), 'trex': (5, 4000, 'base_hp', 11, 'base_atk', 9),
     'ufo': (5, 4000, 'base_hp', 10, 'shield_pct', 8.5),
 }
+PT = {'base_atk': 0.70, 'cd': 1.25, 'crit': 0.80, 'crit_dmg': 0.16, 'base_hp': 0.75, 'shield_pct': 0.90, 'reduce': 0.35}
+SWAP = {'shield_pct': ('crit', 'base_atk'), 'reduce': ('base_atk', 'crit')}      # 바꿀 키 (첫째가 겹치면 둘째)
+def _swap(row):
+    g, pr, k1, v1, k2, v2 = row
+    def one(k, v, other):
+        if k not in SWAP: return k, v
+        nk = SWAP[k][0] if SWAP[k][0] != other else SWAP[k][1]
+        return nk, round(v * PT[k] / PT[nk] * 2) / 2
+    k1n, v1n = one(k1, v1, k2) if k1 else (k1, v1)
+    k2n, v2n = one(k2, v2, k1n) if k2 else (k2, v2)
+    return (g, pr, k1n, v1n, k2n, v2n)
+MOUNT = {k: _swap(v) for k, v in MOUNT_11.items()}
 # 2.1절 컷 (Id, Seq 구간, Cut)
 CUTS = [('prologue', 1, 1, 'pro_01_earth_vein'), ('prologue', 2, 2, 'pro_02_peaceful_onsen'), ('prologue', 3, 3, 'pro_03_frozen_stars'),
         ('prologue', 4, 4, 'pro_04_rabbit_scope'), ('prologue', 5, 7, 'pro_05_armada_rush'), ('prologue', 8, 9, 'pro_06_queen_vs_capy'),

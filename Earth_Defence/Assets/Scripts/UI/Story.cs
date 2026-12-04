@@ -150,8 +150,9 @@ namespace EarthDef
             ring.gameObject.SetActive(!narr);
             nameTag.gameObject.SetActive(!narr);
             // 얼굴이 있으면 글자는 얼굴 오른쪽부터 · 해설은 가운데 넓게
-            text.rectTransform.Fill(narr ? 60 : 300, 130, 50, 56);
-            text.alignment = narr ? TextAnchor.MiddleCenter : TextAnchor.UpperLeft;
+            // 12-04 요청 사항_14 "텍스트가 너무 상단에 있음 // 아래로 조금 내려서 잘 보이게": 이름표 아래 ~ 단추 줄 위 칸의 세로 가운데 (예전 = 위에 붙임)
+            text.rectTransform.Fill(narr ? 60 : 300, 124, 50, narr ? 56 : 74);
+            text.alignment = narr ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             if (!narr)
             {
                 nameT.text = L.T("who_" + who);

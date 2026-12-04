@@ -155,18 +155,14 @@ namespace EarthDef.EditorTools
                 var rb = GameObject.Find("StoryReplay")?.GetComponent<Button>();
                 Check(rb != null, "스테이지 칸 오른쪽 위 [스토리 다시 보기]");
                 Capture("v11_04_stage_card");
-                {   // 11차 결과 의견 (v11-stage): 접기 / 펼치기
-                    var fb = GameObject.Find("StageFold")?.GetComponent<Button>();
-                    var cardRT = GameObject.Find("StageCard").GetComponent<RectTransform>(); float h0 = cardRT.sizeDelta.y;
-                    Check(fb != null && !Lobby.StageFold && fb.GetComponentInChildren<Text>().text == L.T("stage_fold"), "스테이지 칸 아래 [접기] 단추 (처음 = 펼침)");
-                    fb.onClick.Invoke(); yield return Wait(0.3f);
-                    float h1 = cardRT.sizeDelta.y;
-                    Check(Lobby.StageFold && h1 < h0 - 250 && GameObject.Find("StageCard/EnemyBox/Enemies") == null && GameObject.Find("BossBox") == null && GameObject.Find("WeakBadge") != null
-                          && GameObject.Find("StageCard/Dungeon/GimBox") != null && fb.GetComponentInChildren<Text>().text == L.T("stage_unfold"),
-                          $"접으면 몬스터 · 보스 줄을 숨김 (칸 {h0:0} > {h1:0}) · 기믹 · 약점은 남음 · 단추 글 [{L.T("stage_unfold")}]");
-                    Capture("v11_04b_stage_folded");
-                    fb.onClick.Invoke(); yield return Wait(0.3f);
-                    Check(!Lobby.StageFold && Mathf.Abs(cardRT.sizeDelta.y - h0) < 0.5f && GameObject.Find("StageCard/EnemyBox/Enemies") != null, "다시 누르면 펼침 (처음 높이)");
+                {   // 11차 결과 의견 (v11-stage) 접기 / 펼치기 > 12-04 요청 사항_14: 칸에서 빼고 [스테이지 정보] 팝업으로 (접기 단추 없음)
+                    Check(GameObject.Find("StageFold") == null && GameObject.Find("StageCard/EnemyBox") == null && GameObject.Find("StageCard/Inner/StageInfo") != null,
+                          "스테이지 칸 = 접기 단추 없음 · 몬스터 줄 없음 · [스테이지 정보] 단추 (요청 사항_14)");
+                    GameObject.Find("StageCard/Inner/StageInfo").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
+                    Check(GameObject.Find("StageInfoBody/EnemyBox/Enemies") != null && GameObject.Find("BossBox") != null && GameObject.Find("WeakBadge") != null,
+                          "팝업에 일반 몬스터 · 보스 · 약점");
+                    Capture("v11_04b_stage_info_popup");
+                    Popup.CloseAll(); yield return null;
                 }
                 {   // 11차 결과 의견 (v11-font): 카피 장비 능력창은 이전으로
                     Game.Lobby.SetTab(2); yield return Wait(0.3f);

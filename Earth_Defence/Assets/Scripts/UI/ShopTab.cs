@@ -391,8 +391,14 @@ namespace EarthDef
             ic.transform.Find("Icon").GetComponent<Image>().preserveAspect = true;
             UIKit.LabelS(r.transform, f.name + (star > 0 && f.id != "basic" ? "  " + L.F("frame_star", star) : ""), 38, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(270, 14, 440, 50);
             // 8차: 설명은 짧게 한 줄 (Frame.xlsx Desc 를 줄임 — tools/fix8_tables.py)
-            var d = UIKit.LabelS(r.transform, f.Desc(Mathf.Max(1, star)), 30, Art.Soft, TextAnchor.UpperLeft, false);
-            d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(270, 76, 440, 80);
+            // 12-04 요청 사항_14 "액티브 효과를 조금 더 보기 좋게": 액티브 돔은 [액티브 2회] 딱지 + 이름 + 효과 (설명 앞 "액티브(2회):" 는 딱지로)
+            string fd = f.Desc(Mathf.Max(1, star));
+            if (f.effect != "none" && f.uses > 0) Looks.ActiveBlock(r.transform, 270, 66, 440, 98, L.F("frame_active_tag", f.uses), f.skillName, Looks.StripActive(fd), 28);
+            else
+            {
+                var d = UIKit.LabelS(r.transform, fd, 30, Art.Soft, TextAnchor.UpperLeft, false);
+                d.horizontalOverflow = HorizontalWrapMode.Wrap; d.rectTransform.TL(270, 76, 440, 80);
+            }
             if (star <= 0)
             {
                 var b = UIKit.Btn(r.transform, S.dia >= f.price ? "btn_green" : "btn_gray", null, 30, () => { if (!Store.BuyFrame(f)) { Toast.Show(L.T("no_dia")); return; } changed?.Invoke(); }, "Buy");
@@ -507,6 +513,32 @@ namespace EarthDef
         }
         /// <summary>12-02 11차 #13 코스튬 액티브 한 줄: "액티브: 이름 (설명)"</summary>
         public static string ActiveLine(LookRow r) => r != null && r.HasSkill ? L.F("look_active_fmt", r.skillName, r.skillDesc) : "";
+        /// <summary>12-04 요청 사항_14 액티브 표시 (외형 미리 보기 · 코스튬 줄 · 돔 줄 공용): 위 줄 = 주황 네모 딱지 + 이름 (주황) / 아래 = 효과 (줄바꿈 · 칸에 맞게 줄임).
+        /// 이름이 비면 딱지 옆에 효과를 바로 씀. 칸 이름 = name (코스튬 줄은 "Active")</summary>
+        public static RectTransform ActiveBlock(Transform p, float x, float y, float w, float h, string tag, string skill, string desc, int size = 28, string name = "Active")
+        {
+            var root = UIKit.Rect(p, name); root.TL(x, y, w, h);
+            float rowH = size + 12;
+            var tg = UIKit.Panel(root, "badge", "Tag"); tg.color = Art.Hex("#f0a24e"); tg.raycastTarget = false;
+            var tt = UIKit.Label(tg.transform, tag, size - 4, Color.white, TextAnchor.MiddleCenter, false); tt.rectTransform.Fill(0, 2, 0, 0);
+            float tw = Mathf.Max(100, tt.preferredWidth + 26); tg.rectTransform.TL(0, 0, tw, rowH);
+            bool hasName = !string.IsNullOrEmpty(skill);
+            var nm = UIKit.Label(root, "", size, Art.Hex("#c0612b"), TextAnchor.MiddleLeft, false); nm.name = "Name";
+            nm.rectTransform.TL(tw + 12, 0, w - tw - 12, rowH); UIKit.Fit(nm, hasName ? skill : desc, size);
+            if (!hasName) return root;
+            var d = UIKit.Label(root, desc, size - 2, Art.Ink, TextAnchor.UpperLeft, false); d.name = "Desc";
+            d.horizontalOverflow = HorizontalWrapMode.Wrap; d.verticalOverflow = VerticalWrapMode.Truncate; d.lineSpacing = 0.95f;
+            d.resizeTextForBestFit = true; d.resizeTextMaxSize = Art.FontSize(size - 2); d.resizeTextMinSize = Mathf.RoundToInt(Art.FontSize(size - 2) * UIKit.MinFit);
+            d.rectTransform.TL(4, rowH + 6, w - 4, h - rowH - 6);
+            return root;
+        }
+        /// <summary>돔 설명 "액티브(2회): 5초간 …" 에서 앞의 "액티브(N회):" 를 뗌</summary>
+        public static string StripActive(string s)
+        {
+            if (string.IsNullOrEmpty(s) || !s.StartsWith("액티브")) return s;
+            int i = s.IndexOf(':'); return i >= 0 ? s.Substring(i + 1).Trim() : s;
+        }
+
         /// <summary>등급 이름 (0 = 기본)</summary>
         public static string GradeName(int g) => g > 0 ? Tables.Grade(g).name : L.T("look_grade_0");
 
@@ -519,9 +551,9 @@ namespace EarthDef
         {
             string pc = previewCostume ?? S.costume, pm = previewMount ?? S.mount;
             bool trying = (previewCostume != null && previewCostume != S.costume) || (previewMount != null && previewMount != S.mount);
-            var box = UIKit.Panel(bg, "card", "Preview"); box.rectTransform.TL(20, top, 980, 330);
-            var sky = UIKit.Img(box.transform, Art.UI("white"), "Sky"); sky.type = Image.Type.Sliced; sky.color = Art.Hex("#e4efff"); sky.raycastTarget = false; sky.rectTransform.TL(14, 14, 470, 296);
-            var lv = LookView.Build(sky.transform, pc, pm, new Vector2(430, 270), 0.9f, "Look", true);
+            var box = UIKit.Panel(bg, "card", "Preview"); box.rectTransform.TL(20, top, 980, 384);   // 12-04 요청 사항_14 "액티브 글씨 잘림": 액티브를 두 줄 칸으로 (330 > 384)
+            var sky = UIKit.Img(box.transform, Art.UI("white"), "Sky"); sky.type = Image.Type.Sliced; sky.color = Art.Hex("#e4efff"); sky.raycastTarget = false; sky.rectTransform.TL(14, 14, 470, 350);
+            var lv = LookView.Build(sky.transform, pc, pm, new Vector2(430, 300), 0.9f, "Look", true);
             lv.anchorMin = lv.anchorMax = new Vector2(0.5f, 0.5f); lv.anchoredPosition = Vector2.zero;
             lv.gameObject.AddComponent<Float2D>();
             var cr = Tables.Costume(pc); var mr = Tables.Mount(pm);
@@ -533,18 +565,18 @@ namespace EarthDef
                 if (name != null) t.name = name;
                 UIKit.Fit(t, s, size);
             }
-            Line(L.T("looks_costume") + " : " + (cr?.name ?? "-") + (cr != null ? "  [" + GradeName(cr.grade) + "]" : ""), 30, Art.Ink, 64);
-            Line(StatLine(cr), 28, Art.Soft, 104, 520);
-            Line(ActiveLine(cr), 28, Art.Hex("#c0612b"), 142, 520, "Active");
-            Line(L.T("looks_mount") + " : " + (mr?.name ?? "-") + (mr != null && mr.id != "none" ? "  [" + GradeName(mr.grade) + "]" : ""), 30, Art.Ink, 186);
-            Line(mr != null && mr.id != "none" ? StatLine(mr) : "", 28, Art.Soft, 226, 520);
+            Line(L.T("looks_costume") + " : " + (cr?.name ?? "-") + (cr != null ? "  [" + GradeName(cr.grade) + "]" : ""), 30, Art.Ink, 60);
+            Line(StatLine(cr), 28, Art.Soft, 100, 520);
+            if (cr != null && cr.HasSkill) ActiveBlock(box.transform, 520, 140, 444, 92, L.T("look_active_tag"), cr.skillName, cr.skillDesc, 26);
+            Line(L.T("looks_mount") + " : " + (mr?.name ?? "-") + (mr != null && mr.id != "none" ? "  [" + GradeName(mr.grade) + "]" : ""), 30, Art.Ink, 240);
+            Line(mr != null && mr.id != "none" ? StatLine(mr) : "", 28, Art.Soft, 280, 520);
             if (trying)
             {
                 var back = UIKit.Btn(box.transform, "btn_cream", L.T("look_back_now"), 28, () => { previewCostume = previewMount = null; Game.Lobby?.SetTab(6); }, "BackNow");
-                ((RectTransform)back.transform).TL(504, 264, 280, 58);
+                ((RectTransform)back.transform).TL(504, 318, 280, 56);
             }
-            else Line(L.T("look_tap_tip"), 28, Art.Soft, 276);
-            return top + 344;
+            else Line(L.T("look_tap_tip"), 28, Art.Soft, 328);
+            return top + 398;
         }
 
         /// <summary>코스튬 · 탈것 한 줄: 그림 (탈것은 지금 코스튬을 태운 모습) · 이름 · 능력치 · 사기/착용 — 줄을 누르면 미리 보기</summary>
@@ -552,7 +584,7 @@ namespace EarthDef
         {
             bool has = Store.Owns(r, mount), on = Store.Wearing(r, mount);
             bool pv = mount ? (previewMount ?? S.mount) == r.id : (previewCostume ?? S.costume) == r.id;
-            float rowH = mount ? 170 : 204;      // 12-02 11차 #8: 코스튬은 액티브 줄이 하나 더 (170 > 204)
+            float rowH = mount ? 170 : 224;      // 12-02 11차 #8: 코스튬은 액티브 줄이 하나 더 (170 > 204) · 12-04 요청 사항_14 액티브 딱지 + 두 줄 (204 > 224)
             var gr = r.grade > 0 ? Tables.Grade(r.grade) : null;
             var card = UIKit.Panel(list, pv ? "card_white" : "card", (mount ? "M_" : "C_") + r.id); card.rectTransform.TL(20, y + 8, 960, rowH);
             if (gr != null)
@@ -576,9 +608,8 @@ namespace EarthDef
             d.rectTransform.TL(270, 72, 440, 44); UIKit.Fit(d, line, 30);
             if (!mount)
             {
-                var a = UIKit.Label(card.transform, "", 28, Art.Hex("#c0612b"), TextAnchor.UpperLeft, false); a.name = "Active";
-                a.horizontalOverflow = HorizontalWrapMode.Wrap; a.rectTransform.TL(270, 118, 440, 80);
-                a.text = ActiveLine(r); if (a.preferredHeight > 80) a.fontSize = 24;
+                if (r.HasSkill) ActiveBlock(card.transform, 270, 116, 440, 96, L.T("look_active_tag"), r.skillName, r.skillDesc, 26);
+                else UIKit.Rect(card.transform, "Active");      // 액티브 없는 기본 코스튬 (자리만)
             }
             Button btn;
             if (!has && r.free != "")

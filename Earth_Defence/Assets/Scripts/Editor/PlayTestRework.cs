@@ -18,7 +18,7 @@ namespace EarthDef.EditorTools
         const string RwTurret = "guardian:18:0:0.3 rail:285:0:2.45 laser:58:0:5.5 drone:21:0:8.5 hive:80:0:11 missile:445:475:2.2 bolt:170:0:4 cannon:395:350:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
         const string RwConfig = "Meteor_Speed_Mul:0.5 Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:76 Mon_HP_Growth:1.085 Mon_Atk_Base:48 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:5 " +
             "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:1.5 Non_Weak_Mul:1 Resist_Mul:1 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
-            "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:11 Shotgun_Range_Mul:0.25 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:1 " +
+            "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:11 Shotgun_Range_Mul:0.25 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:0 Refresh_Ad:2 " +      // 12-04 요청 사항_14: 무료 1번 > 광고
             "Exp_Base:16 Exp_Growth:1.15 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:3.5 Gim_Regen_Big:2 Gim_Regen_Burn:35 " +
             "Gim_Shield_Gap:8 Gim_Shield_Pct:28 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Chapter_Step_HP:1.07 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.25 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
             "Guardian_Max_Aff:0 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:230 Gim_Titan_Boss_HP:3.3 Gim_Blink_Gap:5 Gim_Dodge:0.5 Gim_Hyper_Speed:1.65 Gim_Hyper_Amp:65 Gim_Rush_Break_Amp:135 Gim_Titan_Beam_Amp:200 Drone_Slime_R:1.35 Guardian_X_Max:4.3 Guardian_Move:5.8 Guardian_Smooth:0.34 Missile_Focus_Mul:1.65 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
@@ -317,10 +317,10 @@ namespace EarthDef.EditorTools
                 Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll(); Game.StartStage(1, 5150); yield return null; Tutorial.CloseCur();
                 Tables.SetC("Exp_Base", 8); B.GainExp(50); B.Tick(Battle.StepSec); yield return Wait(0.4f);
                 var fits = B.offer.Exists(c => c.kind == "new" && (Tables.TurretById[c.turret].elem == "phys"));
-                Check(B.st == Battle.St.Pick && fits && B.run.refreshFree == 1 && B.run.refreshAd == 1, $"첫 레벨업: 물리 터렛 카드 있음 · 무료 새로고침 {B.run.refreshFree} · 광고 {B.run.refreshAd}");
+                Check(B.st == Battle.St.Pick && fits && B.run.refreshFree == 0 && B.run.refreshAd == 2, $"첫 레벨업: 물리 터렛 카드 있음 · 무료 새로고침 {B.run.refreshFree} (요청 사항_14 = 0) · 광고 {B.run.refreshAd}");
                 Capture("rw_2_first_pick");
                 B.Refresh(); yield return Wait(0.3f);
-                Check(B.run.refreshFree == 0 && B.CanRefresh && B.offer.Exists(c => c.kind == "new" && Tables.TurretById[c.turret].elem == "phys"), "무료 새로고침 뒤에도 첫 카드 보장 · 다음은 광고");
+                Check(B.run.refreshAd == 1 && B.CanRefresh && B.offer.Exists(c => c.kind == "new" && Tables.TurretById[c.turret].elem == "phys"), "광고 새로고침 뒤에도 첫 카드 보장 · 광고 1번 남음");
                 Capture("rw_3_refresh_ad");
             }
             Tables.SetC("Exp_Base", expKeep);
@@ -362,28 +362,30 @@ namespace EarthDef.EditorTools
                 {
                     Popup.CloseAll(); Game.ToLobby(); yield return null; Popup.CloseAll();
                     S.stage = st; S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.5f);
+                    Game.Lobby.ShowStageInfo(); yield return Wait(0.3f);   // 12-04 요청 사항_14: 기믹 · 적 · 약점은 [스테이지 정보] 팝업으로 옮김
                     var row = Tables.Stage(st); bool bars = true; foreach (var g in row.gimmicks) if (!GameObject.Find("Gim_" + g)) bars = false;
                     var fitOk = true; foreach (var t in GameObject.Find("Dungeon").GetComponentsInChildren<Text>()) if (t.preferredWidth > t.rectTransform.rect.width + 4) fitOk = false;
                     // 12-02 11차 #3: 추천 터렛은 화면에서 뺌 · 일반 몬스터 · 중간 보스 · 보스 가운데 · 약점 배지
                     bool noCounter = true; foreach (var c in row.counter) if (GameObject.Find("Counter_" + c)) noCounter = false;
                     var card = GameObject.Find("StageCard").GetComponent<RectTransform>();
-                    var ens = GameObject.Find("StageCard/EnemyBox/Enemies").GetComponent<RectTransform>();
+                    var ens = GameObject.Find("StageInfoBody/EnemyBox/Enemies").GetComponent<RectTransform>();
                     float minX = 1e9f, maxX = -1e9f; foreach (RectTransform c in ens) if (c.name.StartsWith("E_")) { minX = Mathf.Min(minX, c.anchoredPosition.x); maxX = Mathf.Max(maxX, c.anchoredPosition.x + c.sizeDelta.x); }
-                    bool mid(string n) { var r = GameObject.Find("StageCard/EnemyBox/" + n)?.GetComponent<RectTransform>(); return r == null || Mathf.Abs(r.anchoredPosition.x + r.sizeDelta.x / 2 - 480) < 1f; }
+                    bool mid(string n) { var r = GameObject.Find("StageInfoBody/EnemyBox/" + n)?.GetComponent<RectTransform>(); return r == null || Mathf.Abs(r.anchoredPosition.x + r.sizeDelta.x / 2 - 480) < 1f; }
                     var wb = GameObject.Find("WeakBadge");
                     bool weakOk = string.IsNullOrEmpty(row.weak) || (wb && wb.GetComponentInChildren<Text>().text == L.T("gim_weak") && System.Array.Exists(wb.GetComponentsInChildren<Text>(), x => x.text.Contains("x1.5")));
                     weakOk &= GameObject.Find("ResistBadge") == null;      // 12-03 상성 개편: 저항 배지 안 보임
-                    Check(bars && fitOk && GameObject.Find("DungeonRow") && noCounter && Mathf.Abs((minX + maxX) / 2 - 480) < 1f && mid("EliteBox") && mid("BossBox") && weakOk && card.sizeDelta.y <= 900,
+                    Check(bars && fitOk && GameObject.Find("DungeonRow") && noCounter && Mathf.Abs((minX + maxX) / 2 - 480) < 1f && mid("EliteBox") && mid("BossBox") && weakOk && card.sizeDelta.y <= 500,
                           $"로비 스테이지 {st}: 기믹 {row.GimmickName} · 글이 칸 안 · 추천 터렛 없음 · 적 · 중간 보스 · 보스 가운데 · 약점 배지 x1.5 · 저항 배지 없음 · 칸 높이 {card.sizeDelta.y:0}");
                     if (st == 8)
                     {   // 스테이지 약점이 있으면 적 칸 아래 약점 띠는 뺌 (아래 약점 배지 하나로)
                         int n = 0; foreach (RectTransform c in ens) if (c.name == "Weak") n++;
                         string normal = GameObject.Find("Gim_" + row.gimmicks[0]).GetComponentInChildren<Text>().text;
-                        S.SetStars(st, 3); S.elite = true; S.eliteBest = Mathf.Max(S.eliteBest, 0); Game.Lobby.Refresh(); yield return Wait(0.3f);   // 12차 #5: 별 3개라야 엘리트
+                        S.SetStars(st, 3); S.elite = true; S.eliteBest = Mathf.Max(S.eliteBest, 0); Game.Lobby.Refresh(); yield return Wait(0.3f);
+                        Popup.CloseAll(); Game.Lobby.ShowStageInfo(); yield return Wait(0.3f);   // 12차 #5: 별 3개라야 엘리트
                         string elite = GameObject.Find("Gim_" + row.gimmicks[0])?.GetComponentInChildren<Text>().text ?? "";
                         bool sub = GameObject.Find("EliteSub") != null;
                         Capture("rw_4_lobby_s8_elite");
-                        S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.3f);
+                        Popup.CloseAll(); S.elite = false; Game.Lobby.Refresh(); yield return Wait(0.3f);
                         Check(n == 0 && normal != elite && elite.Contains(L.T("gimd_elite_" + row.gimmicks[0])) && sub, $"보통/엘리트 설명이 다름: \"{normal}\" / \"{elite}\" · 적 칸 약점 띠 {n}");
                     }
                     Capture("rw_4_lobby_s" + st);
