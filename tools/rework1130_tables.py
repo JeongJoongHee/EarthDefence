@@ -16,19 +16,27 @@ BAD = set('…·—×→∞◀▶')
 
 # ------------------------------------------------------------------ Turret (2.1절)
 TURRET = [
-    dict(Id='guardian', Rate=18),
-    dict(Id='rail', Rate=285, Cooldown=2.45),
-    dict(Id='laser', Rate=58, Cooldown=5.5, Radius=0.35),
-    dict(Id='drone', Rate=21, Cooldown=8.5, Duration=7),
-    dict(Id='hive', Rate=80, Cooldown=11, Speed=7.5),
-    dict(Id='missile', Rate=445, Rate2=475, Cooldown=2.2, Radius=1.35, Speed=15),      # 12-03 12차 #13: 530/595 · 1.55 · 13 → 445/475 · 1.35 · 15 (상성개편 2차 485/545 → 530/595)
-    dict(Id='bolt', Rate=170, Cooldown=4.0, Radius=0.68),                              # 12-03 12차 #13: 185 → 170
-    dict(Id='cannon', Rate=395, Rate2=350, Cooldown=2.8, Range=9.5, Radius=1.45, Speed=16, Knock=1.1),      # 12-03 상성개편 2차: 360/320 → 395/350
-    dict(Id='focus', Rate=36),
-    dict(Id='vortex', Rate=82, Cooldown=5.3, Duration=2.8, Range=8.5, Radius=1.25),
-    dict(Id='wheel', Rate=38, Cooldown=9.5, Hits=45, Duration=11, Speed=4.8, Info='벽과 방어막에 튕기며 굴러다니는 불바퀴를 굴려요. 적을 45번 맞히면 사라져요.'),
-    dict(Id='tesla', Rate=300, Cooldown=4.4, Hits=3, Duration=0.8, Radius=1.1, Desc='충전한 번개가 세 번 튕기며 폭발',
+    # 12-04 13차 터렛 DPS 개편 (요청 사항/13차_터렛DPS_개편_적용명세.md 1절): 1타 공격력 바운더리 10~100 · 쿨 · 반경 (옛 값은 주석)
+    dict(Id='guardian', Rate=10, Cooldown=0.25),                                        # 13차: 18 · 0.30
+    dict(Id='rail', Rate=70, Cooldown=1.5),                                             # 13차: 285 · 2.45
+    dict(Id='laser', Rate=30, Cooldown=7.5, Radius=0.35),                               # 13차: 58 · 5.5
+    dict(Id='drone', Rate=10, Cooldown=6.5, Duration=7),                                # 13차: 21 · 8.5
+    dict(Id='hive', Rate=20, Cooldown=8, Speed=7.5),                                    # 13차: 80 · 11
+    dict(Id='missile', Rate=15, Rate2=15, Cooldown=0.65, Radius=1.35, Speed=15),        # 13차: 445/475 · 2.2 (12차 #13: 530/595 · 1.55 · 13 → 445/475 · 1.35 · 15)
+    dict(Id='bolt', Rate=50, Cooldown=1.5, Radius=0.68),                                # 13차: 170 · 4.0 (Bolt_Strike_Mul 5 → 1)
+    dict(Id='cannon', Rate=55, Rate2=45, Cooldown=2.2, Range=9.5, Radius=1.45, Speed=16, Knock=1.1),      # 13차: 395/350 · 2.8
+    dict(Id='focus', Rate=10, Cooldown=9),                                              # 13차: 36 · 10
+    dict(Id='vortex', Rate=30, Cooldown=7.5, Duration=2.8, Range=8.5, Radius=1.05),     # 13차: 82 · 5.3 · 반경 1.25
+    dict(Id='wheel', Rate=30, Cooldown=10.5, Hits=45, Duration=11, Speed=4.8, Info='벽과 방어막에 튕기며 굴러다니는 불바퀴를 굴려요. 적을 45번 맞히면 사라져요.'),      # 13차: 38 · 9.5
+    dict(Id='tesla', Rate=40, Cooldown=2.0, Hits=3, Duration=0.8, Radius=0.9, Desc='충전한 번개가 세 번 튕기며 폭발',      # 13차: 300 · 4.4 · 반경 1.1
          Info='충전한 번개를 쏴요. 번개는 다른 적에게 세 번 튀고, 맞은 자리마다 폭발해요. 보스 혼자 있으면 한 번 더 내리쳐요.'),
+    # 13차 미출시 6종 (Enabled 0) 참고 스케일 — 명세 1절 "함께 반영 권장"
+    dict(Id='boomerang', Rate=60, Cooldown=1.8),           # 240 · 3.6
+    dict(Id='frost_cannon', Rate=65, Cooldown=2.2),        # 260 · 4.2
+    dict(Id='flamethrower', Rate=20, Cooldown=5.5),        # 65 · 5.2
+    dict(Id='plasma_saw', Rate=45, Cooldown=3.0),          # 180 · 5.5
+    dict(Id='meteor_mortar', Rate=40, Cooldown=3.2),       # 210 · 5.8
+    dict(Id='prism_beacon', Rate=25, Cooldown=9.0),        # 그대로 (버프 수치)
 ]
 
 
@@ -61,7 +69,7 @@ CARD = [
     ce('d_sub', '점액 확산', '원형 점액 크기 +25%', 2, ('area', 25)),
     ce('d_bB', None, '출격마다 보조 원형 점액 2개 더', None, ('sub_slime', 2)),
     # B. 수치 조정
-    ce('d_acid', None, '점액 안 적에게 틱마다 공격력 12% 피해', None, ('slime_dmg', 12)),
+    ce('d_acid', None, '점액 안 적에게 틱마다 공격력 4% 피해', None, ('slime_dmg', 4)),      # 13차: 12 → 4
     ce('r_skewer', None, '한 발로 4마리 이상 꿰뚫으면 장전 쿨타임 40% 돌려받음', None, ('skewer', 0.4)),
     ce('r_accel', None, '적을 1마리 꿰뚫을 때마다 포탄 피해 +15%', None, ('pierce_ramp', 15)),
     ce('f_bA', None, '한 적에 오래 붙을수록 빔 피해 최대 +120%', None, ('focus_ramp', 120)),
@@ -124,7 +132,8 @@ RM = '12-01 사용자 요청(운석 느리게 · 갈수록 쏟아짐): '
 # 12-03 12차 밸런스 4차 (요청 사항/12차_밸런스_4차_적용명세.md 2.2): 1 0.80 → 0.86 · 20 0.95 → 0.96 (Chapter_Step_HP 1.08 상쇄)
 # 12-03 12차 밸런스 5차 (요청 사항/12차_밸런스_5차_적용명세.md 2.2): 1 0.86 → 0.80
 # 12-03 12차 밸런스 6차 (요청 사항/12차_밸런스_6차_적용명세.md 1.2): 1 0.80 → 0.70 · 20 0.96 → 0.97 (Chapter_Step_HP 1.07 상쇄)
-STAGE_X = {1: 0.70, 2: 1.10, 3: 1.01, 4: 1.14, 5: 1.08, 6: 1.04, 7: 0.82, 8: 0.88, 9: 1.04, 10: 1.12, 11: 1.18, 12: 1.38, 13: 1.02, 15: 1.10, 16: 1.58, 17: 0.82, 18: 0.96, 19: 1.16, 20: 0.97}
+# 12-04 13차 명세 3-A: 1 0.70 → 1.00 · 2 1.10 → 0.98 · 9 1.04 → 0.94
+STAGE_X = {1: 1.00, 2: 0.98, 3: 1.01, 4: 1.14, 5: 1.08, 6: 1.04, 7: 0.82, 8: 0.88, 9: 0.94, 10: 1.12, 11: 1.18, 12: 1.38, 13: 1.02, 15: 1.10, 16: 1.58, 17: 0.82, 18: 0.96, 19: 1.16, 20: 0.97}
 CONFIG = [
     ('Early_Stage_N', 0, R + '10 → 0 (초저난이도 구간 폐지)'),
     ('Early_HP_Mul', 1, R + '0.03 → 1'),
@@ -389,6 +398,38 @@ REV12_9_CONFIG = [
     ('Win_Shards_Per_Stage', 0.2, R12I + '7차(0.25)·8차(0.15) 정중앙 보간'),
 ]
 CONFIG += REV12_9_CONFIG
+# 12-04 13차 터렛 DPS 개편 (요청 사항/13차_터렛DPS_개편_적용명세.md 2절): 몬스터 체력 4 · 터렛 메커니즘/고정 %ATK 16 · 미출시 4
+R13 = '13차 개편: '
+REV13_CONFIG = [
+    ('Mon_HP_Base', 80, R13 + '비약점 표기 기준 대장 카피(10) x 8타 = 80'),
+    ('Run_HP_Ramp', 2.6, R13 + '초반 80 -> 120초 2.3x -> 210초 3.275x (전구간 실효난이도 1.0x 유지)'),
+    ('Elite_HP_Mul', 35, R13 + '신규 파티 화력비(0.38x)에 맞춘 엘리트 체력 배율'),
+    ('Boss_HP_Mul', 132, R13 + '신규 파티 화력비(0.36x)에 맞춘 보스 체력 배율 (30일 40스테이지 보존)'),
+    ('Bolt_Strike_Mul', 1, R13 + '벼락탑 Rate 50 = 단발 50% 직관화'),
+    ('Tesla_Overload', 1, R13 + '찌릿 코일 단독 보스 추가 낙뢰 100% (보스 단일 DPS 보강)'),
+    ('Fire_Base_Burn_Rate', 3, R13 + '불 속성 기본 화상 초당 %ATK (본체 스케일 비례)'),
+    ('Burn_Rate', 12, R13 + '화상 카드 초당 %ATK'),
+    ('Explode_Rate', 20, R13 + '폭발 카드, 관통포 폭발 포탄 %ATK'),
+    ('Mini_Bolt_Rate', 35, R13 + '작은 낙뢰 %ATK'),
+    ('Mini_Laser_Rate', 25, R13 + '작은 레이저 %ATK'),
+    ('Chain_Rate', 16, R13 + '연쇄 번개 %ATK'),
+    ('Mine_Rate', 35, R13 + '부유 기뢰 폭발 %ATK'),
+    ('Scatter_Rate', 18, R13 + '쾅쾅 대포 돌파 A 산탄 1발 %ATK'),
+    ('Bowl_Rate', 18, R13 + '쾅쾅 대포 볼링 포탄 연쇄 %ATK'),
+    ('Laser_Finish_Rate', 45, R13 + '레이저 오버차지 피니시 %ATK'),
+    ('Slime_Pop_Rate', 25, R13 + '끈끈이 점액 사폭 %ATK'),
+    ('Vortex_Burst_Rate', 90, R13 + '소용돌이 중력 폭발 %ATK'),
+    ('Wheel_Trail_Rate', 5, R13 + '불바퀴 자국 틱 %ATK'),
+    ('Trap_Rate', 12, R13 + '찌릿 코일 전기 덫 틱 %ATK'),
+    ('Boomerang_Apex_Rate', 35, R13 + '미출시 부메랑 정점 %ATK (120 -> 35)'),
+    ('Frost_Zone_Rate', 15, R13 + '미출시 냉기포 지대 %ATK (50 -> 15)'),
+    ('Flame_Zone_Rate', 10, R13 + '미출시 화염방사기 지대 %ATK (35 -> 10)'),
+    ('Saw_Tick_Rate', 15, R13 + '미출시 플라스마 톱 틱 %ATK (48 -> 15)'),
+]
+CONFIG += REV13_CONFIG
+# 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
+SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,
+            'sk_boomerang': 110, 'sk_frost_cannon': 140, 'sk_flamethrower': 28, 'sk_plasma_saw': 28, 'sk_meteor_mortar': 90}
 CONFIG = list({k: (k, v, n) for k, v, n in CONFIG}.values())      # 같은 키는 뒤 값(12-03)이 이김
 ENEMY_EXP = {
     'split': 1, 'lava_slime': 1,
@@ -530,6 +571,9 @@ if __name__ == '__main__':
         a, b = turret_lv(int(lv)); ws.cell(r, head.index('Dmg_Bonus') + 1).value = a; ws.cell(r, head.index('Cd_Mul') + 1).value = b
     ws.cell(1, len(head)).value = '레벨당 피해 +6% (카드 피해와 따로 곱함) · 쿨 10레벨마다 -6% (11-30) · Shards/Gold = 다음 레벨 비용'
     wb.save(p)
+
+    p = os.path.join(TB, 'Skin.xlsx'); wb = load_workbook(p); ws = wb.active
+    r = upsert(ws, 'Id', [dict(Id=k, Ult_Rate=v) for k, v in SKIN_ULT.items()]); print('Skin', r); assert r[1] == 0; wb.save(p)      # 13차
 
     p = os.path.join(TB, 'Card.xlsx'); wb = load_workbook(p); ws = wb['Card']
     r = upsert(ws, 'Id', CARD); print('Card', r); assert r[1] == 0; wb.save(p)

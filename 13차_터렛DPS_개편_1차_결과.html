@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13차 터렛 DPS 개편 1차 결과</title>
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  td.ok{background:#e4f2da} td.warn{background:#fff0c9} td.bad{background:#fbdcd6} tr.hl td{background:#fff7e6}
+  .tablewrap{overflow-x:auto}
+</style></head><body><main>
+</head><body><main>
+<h1>13차 터렛 DPS 개편 1차 — 반영 · 측정 결과</h1>
+<p class="note">2026-12-04 · <code>요청 사항/13차_터렛DPS_개편_적용명세.md</code> (Antigravity) 값 그대로 · 사용자 "밸런스 값 다시 잡아줘 — Gemini 통해서 요청사항 올렸어" · Gemini 전달 = <code>요청 사항/13차_터렛DPS_개편_2차_Gemini_요청서.md</code> · AAB 안 구움</p>
+<div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div>
+<div class="tip"><b>먼저 읽어 주세요</b>
+<ul>
+<li><b>명세 값은 그대로 넣었고, 4/11 합격입니다.</b> 시험 21종 851줄 오류 0 · 안드로이드 컴파일 성공 · 스테이지 1 (섞어 13/18 · 체력 70%) · 20레벨 3:03 · 30일 무과금 39 · 39 는 통과.</li>
+<li><b>가장 큰 문제 = 시작 30~40초 무너짐.</b> 섞어 2~20 에서 시작 50초 안에 진 판 10 → 129판 (카운터 150 · 아무거나 197 · 안 고름 210). 스테이지 4 · 5 · 8 · 14 · 15 · 20 은 거의 모든 판이 25~40초에 짐 → 4~20 섞어 51% → 21%, 카운터도 76/306 (25%).</li>
+<li><b>원인으로 보이는 숫자 (Claude 측정, 해석은 Gemini).</b> 강화 없는 터렛 실측 피해가 12차의 0.11배(미사일) ~ 0.62배(대장 카피)로 줄었습니다 — 관통포 0.40 · 레이저 0.42 · 드론 0.59 · 벌집 0.34 · 벼락탑 0.17 · 대포 0.18 · 집중 빔 0.32 · 소용돌이 0.21 · 불바퀴 0.51 · 코일 0.30. 그런데 일반 몬스터 기준 체력은 76 → 80 (+5%) 이고 판 진행 배율(Run_HP_Ramp 5 → 2.6)은 시간이 지나야 효과가 나서, 판 초반 일반 몬스터 대비 화력이 크게 떨어진 것으로 보입니다. 엘리트 · 보스 배율(35 · 132)만 화력 비율에 맞춰졌고 일반 몬스터는 맞춰지지 않았습니다.</li>
+<li><b>터렛 균형.</b> 단일 편차 14.18 → 4.03배 (기준 4.0, 벼락탑 94 ↔ 드론 23.3 — 아슬하게 넘음) · 물량 편차 11.97 → 4.78배 (소용돌이 664 ↔ 불바퀴 139) · k50 A 2.91배 (관통포 8.02 가 혼자 높고 소용돌이 2.76 이 낮음) · 돌파 A/B 벼락탑만 2.08배.</li>
+<li><b>경험치.</b> 적이 늦게 죽어 Lv 2 가 12.4 → 16.1초 (기준 8~14) · 1~100 표본 20레벨 69/69 → 64/69.</li>
+<li><b>30일.</b> 평균 39.0 으로 합격이지만 7일 16.5 · 14일 24 로 12차 마감(21.5 · 29) 보다 초반이 느립니다.</li>
+<li>값은 명세 밖으로 바꾸지 않았습니다. 시험 고침 1곳 = 불 속성 기본 화상 기대값을 표 값(3 x 2.5 = 7.5%)으로 읽게 (옛 12 고정). AAB 안 구움.</li>
+</ul>
+</div>
+<h2>확인해 주세요</h2><ul class="todo">
+<li data-id="r13a-next"><label><input type="checkbox"><span><span class="tag">결정</span>다음 단계<span class="why">① Gemini 2차 명세를 기다려 이어서 반영 (추천 — "100% 문제없을 때까지" 지시대로, 명세가 오면 묻지 않고 반영 · 시험 · 측정) ② 13차를 되돌리고 12차 마감 값(e640a5a 기준)으로 돌아감 ③ 다른 의견 </span></span></label></li>
+<li data-id="r13a-play"><label><input type="checkbox"><span><span class="tag">확인</span>직접 몇 판: 터렛마다 한 방 세기 · 공격 속도 느낌 (대장 카피 10 · 대포 100) · 스테이지 1 이 대장 카피 혼자서 일반 몬스터 8발쯤인지<span class="why">숫자는 명세 값 그대로입니다.</span></span></label></li>
+</ul>
+<h2>명세 합격 기준 판정 — 4/11 합격</h2><div class="tablewrap"><table><tr><th>명세 합격 기준</th><th>12차 마감 → 13차 1차</th><th>판정</th></tr><tr><td>① 단일 기본 실측 DPS 편차 (허수아비 하나, 불바퀴 제외 11종) 4.0배 이내</td><td>14.18배 → <b>4.03배</b> (가장 셈 벼락탑 94.0 · 가장 약함 끈끈이 드론 23.3)</td><td class="bad">확인 필요</td></tr><tr><td>② 물량 기본 실측 DPS 편차 (광역 9종) 4.0배 이내</td><td>11.97배 → <b>4.78배</b> (가장 셈 소용돌이포 664 · 가장 약함 불바퀴 139)</td><td class="bad">확인 필요</td></tr><tr><td>③ 주력 터렛 k50 2.5배 이내</td><td>A 1.90 → <b>2.91</b> · B 1.96 → <b>2.49</b>배</td><td class="bad">확인 필요</td></tr><tr><td>③ 돌파 A/B 2.0배 이내 12/12</td><td>11/12 (넘음: 벼락탑 2.08)</td><td class="bad">확인 필요</td></tr><tr><td>④ 스테이지 1 무강화 섞어 9~13/18 · 이긴 판 체력 90% 미만 · 안 고름 4판 이하</td><td>카운터 9 → <b>16</b> · 섞어 11 → <b>13</b> · 아무거나 3 → <b>1</b> · 안 고름 4 → <b>0</b> · 섞어 이긴 판 체력 70%</td><td class="ok">합격</td></tr><tr><td>⑤ 스테이지 4~20 무강화 섞어 평균 40~60%</td><td>51% → <b>21%</b></td><td class="bad">확인 필요</td></tr><tr><td>⑤ 시작 50초 안에 지는 판 (섞어, 2~20)</td><td>10 → <b>129</b>판</td><td>참고</td></tr><tr><td>⑤ 엘리트 군단 (스테이지 5 · 10 · 20, 3판씩) 이긴 판</td><td>5 1 → <b>0</b>/3 · 10 3 → <b>0</b>/3 · 20 3 → <b>2</b>/3</td><td>참고</td></tr><tr><td>⑥ 스테이지 1~10 섞어 Lv 2 8~14초</td><td>12.4 → <b>16.1</b>초 (Lv 5 31.3 · Lv 10 64.8)</td><td class="bad">확인 필요</td></tr><tr><td>⑥ 스테이지 1~20 섞어 평균 20레벨 3:00~3:40</td><td>3:21 → <b>3:03</b></td><td class="ok">합격</td></tr><tr><td>⑥ 1~100 표본 (기지 안 죽음) 20레벨</td><td>69/69 → <b>64/69</b>판 · 평균 209초</td><td class="bad">확인 필요</td></tr><tr><td>⑦ 30일 무과금 (씨앗 1000 · 5000) 평균 37~43 · 둘 다 35~45</td><td>39 · 39 → 평균 <b>39.0</b> (12차 마감 39 · 42)</td><td class="ok">합격</td></tr><tr><td>⑦ 1 · 7 · 14일 평균 (12차 9차 기준 3~9 · 13~23 · 23~33)</td><td>3.0 · 16.5 · 24.0</td><td>참고</td></tr><tr><td>⑧ 자동 시험 · 안드로이드 컴파일</td><td>시험 21종 851줄 오류 0 · 안드로이드 컴파일 (실제 · 테스트 광고) 성공</td><td class="ok">합격</td></tr></table></div>
+<h3>터렛 실측 DPS (강화 없음, 초당 피해)</h3><p class="note">허수아비 하나 = 적 1마리 · 보스 = 큰 적 1마리 · 물량 = 여러 마리 합. 1타 · 쿨 = 지금 표 값.</p><div class="tablewrap"><table><tr><th>터렛</th><th>1타 · 쿨</th><th>허수아비 하나 (12차 마감 → 1차)</th><th>보스</th><th>물량</th><th>돌파 A / B (허수아비)</th></tr><tr><td>대장 카피</td><td>10 · 0.25초</td><td>62 → <b>38.8</b></td><td>62 → <b>38.8</b></td><td>62 → <b>39</b></td><td>0 / 0</td></tr><tr><td>관통포</td><td>70 · 1.5초</td><td>204 → <b>81.1</b></td><td>329 → <b>136.0</b></td><td>451 → <b>195</b></td><td>1856 / 2438</td></tr><tr><td>레이저 포</td><td>30 · 7.5초</td><td>194 → <b>80.4</b></td><td>357 → <b>153.2</b></td><td>777 → <b>320</b></td><td>1268 / 1654</td></tr><tr><td>끈끈이 드론</td><td>10 · 6.5초</td><td>39 → <b>23.3</b></td><td>98 → <b>54.0</b></td><td>534 → <b>325</b></td><td>898 / 842</td></tr><tr><td>벌집</td><td>20 · 8초</td><td>148 → <b>51.0</b></td><td>152 → <b>52.0</b></td><td>172 → <b>52</b></td><td>577 / 729</td></tr><tr><td>유도 미사일</td><td>15/15 · 0.65초</td><td>449 → <b>50.3</b></td><td>849 → <b>95.0</b></td><td>3087 → <b>340</b></td><td>1555 / 2634</td></tr><tr><td>벼락탑</td><td>50 · 1.5초</td><td>556 → <b>94.0</b></td><td>1000 → <b>157.6</b></td><td>2592 → <b>468</b></td><td>1184 / 1726</td></tr><tr><td>쾅쾅 대포</td><td>55/45 · 2.2초</td><td>343 → <b>60.7</b></td><td>538 → <b>86.7</b></td><td>1948 → <b>266</b></td><td>1240 / 984</td></tr><tr><td>집중 빔</td><td>10 · 9초</td><td>197 → <b>62.8</b></td><td>192 → <b>61.0</b></td><td>197 → <b>62</b></td><td>1729 / 1018</td></tr><tr><td>소용돌이포</td><td>30 · 7.5초</td><td>275 → <b>58.3</b></td><td>847 → <b>145.5</b></td><td>2273 → <b>664</b></td><td>735 / 862</td></tr><tr><td>불바퀴</td><td>30 · 10.5초</td><td>124 → <b>63.4</b></td><td>117 → <b>58.2</b></td><td>258 → <b>139</b></td><td>1038 / 735</td></tr><tr><td>찌릿 코일</td><td>40 · 2초</td><td>206 → <b>61.1</b></td><td>563 → <b>161.5</b></td><td>2326 → <b>416</b></td><td>687 / 673</td></tr></table></div>
+<h3>터렛 k50 · 돌파</h3><div class="tablewrap"><table><tr><th>터렛</th><th>12차 마감 k50 A / B</th><th>1차 k50 A / B</th><th>돌파 A/B 차이 (12차 마감 → 1차)</th></tr><tr><td>관통포</td><td>6.33 / 5.97</td><td><b>8.02 / 8.02</b></td><td>1.59 → 1.86배</td></tr><tr><td>찌릿 코일</td><td>6.17 / 6.32</td><td><b>5.94 / 5.59</b></td><td>1.19 → 1.05배</td></tr><tr><td>벼락탑</td><td>6.19 / 6.53</td><td><b>5.59 / 5.40</b></td><td>1.54 → 2.08배</td></tr><tr><td>끈끈이 드론</td><td>5.11 / 5.12</td><td><b>4.38 / 4.38</b></td><td>1.19 → 1.16배</td></tr><tr><td>집중 빔</td><td>5.94 / 5.94</td><td><b>4.14 / 4.25</b></td><td>1.71 → 1.70배</td></tr><tr><td>벌집</td><td>5.11 / 5.29</td><td><b>4.03 / 4.02</b></td><td>1.47 → 1.29배</td></tr><tr><td>불바퀴</td><td>5.59 / 5.60</td><td><b>4.01 / 4.00</b></td><td>1.65 → 1.41배</td></tr><tr><td>유도 미사일</td><td>3.33 / 3.33</td><td><b>4.01 / 3.65</b></td><td>1.70 → 1.69배</td></tr><tr><td>레이저 포</td><td>5.40 / 4.82</td><td><b>3.79 / 3.32</b></td><td>1.38 → 1.30배</td></tr><tr><td>쾅쾅 대포</td><td>3.64 / 3.65</td><td><b>3.44 / 3.33</b></td><td>1.36 → 1.48배</td></tr><tr><td>대장 카피</td><td>3.79 / 4.02</td><td><b>3.22 / 3.32</b></td><td>1.21 → 1.12배</td></tr><tr><td>소용돌이포</td><td>5.11 / 5.12</td><td><b>2.76 / 3.22</b></td><td>1.53 → 1.51배</td></tr></table></div>
+<h3>스테이지 1~20 무강화 (공식 씨앗 18판, 이긴 판 · 12차 마감 → 1차)</h3>
+<p class="note">시험 세이브 = 기지 · 터렛 Lv 1 · 장비 없음. 노란 줄 = 이번에 배율을 바꾼 스테이지.</p>
+<div class="tablewrap"><table><tr><th>St</th><th>던전</th><th>카운터</th><th>섞어</th><th>아무거나</th><th>안 고름</th><th>50초 안 (섞어)</th><th>섞어 남은 체력</th><th>첫 카드</th><th>20레벨</th></tr><tr class="hl"><td>1</td><td>유성 폭격지대</td><td>9 → <b>16</b></td><td>11 → <b>13</b></td><td>3 → <b>1</b></td><td>4 → <b>0</b></td><td>0 → <b>0</b></td><td>70%</td><td>12.2</td><td>3:18</td></tr><tr class="hl"><td>2</td><td>재생 나방 둥지</td><td>7 → <b>11</b></td><td>14 → <b>15</b></td><td>6 → <b>4</b></td><td>1 → <b>0</b></td><td>0 → <b>0</b></td><td>69%</td><td>13.2</td><td>3:23</td></tr><tr><td>3</td><td>초고속 거미 소굴</td><td>6 → <b>3</b></td><td>9 → <b>3</b></td><td>0 → <b>1</b></td><td>0 → <b>0</b></td><td>2 → <b>11</b></td><td>40%</td><td>12.4</td><td>3:15</td></tr><tr><td>4</td><td>전파 방벽 궤도</td><td>2 → <b>2</b></td><td>6 → <b>1</b></td><td>1 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>14</b></td><td>48%</td><td>21.2</td><td>3:22</td></tr><tr><td>5</td><td>분열 젤리 홍수</td><td>1 → <b>1</b></td><td>8 → <b>1</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>4 → <b>15</b></td><td>17%</td><td>15.6</td><td>3:26</td></tr><tr><td>6</td><td>거대 운석 충돌구</td><td>7 → <b>6</b></td><td>5 → <b>7</b></td><td>1 → <b>1</b></td><td>2 → <b>1</b></td><td>0 → <b>0</b></td><td>63%</td><td>12.2</td><td>3:17</td></tr><tr><td>7</td><td>타이탄 강림지</td><td>12 → <b>7</b></td><td>10 → <b>5</b></td><td>0 → <b>0</b></td><td>2 → <b>0</b></td><td>0 → <b>1</b></td><td>48%</td><td>20.3</td><td>3:38</td></tr><tr><td>8</td><td>광학 점멸 함대</td><td>7 → <b>1</b></td><td>9 → <b>1</b></td><td>0 → <b>0</b></td><td>2 → <b>0</b></td><td>0 → <b>12</b></td><td>91%</td><td>15.9</td><td>3:19</td></tr><tr class="hl"><td>9</td><td>혹한 재생 빙원</td><td>6 → <b>4</b></td><td>12 → <b>6</b></td><td>7 → <b>4</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>63%</td><td>13.3</td><td>3:23</td></tr><tr><td>10</td><td>강철 요새 관문</td><td>9 → <b>1</b></td><td>11 → <b>0</b></td><td>3 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>7</b></td><td>0%</td><td>25.2</td><td>3:26</td></tr><tr><td>11</td><td>유성 폭격지대 2</td><td>6 → <b>12</b></td><td>5 → <b>9</b></td><td>1 → <b>1</b></td><td>3 → <b>0</b></td><td>0 → <b>0</b></td><td>53%</td><td>11.7</td><td>3:25</td></tr><tr><td>12</td><td>재생 나방 둥지 2</td><td>9 → <b>6</b></td><td>14 → <b>8</b></td><td>3 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>3</b></td><td>56%</td><td>15.8</td><td>3:23</td></tr><tr><td>13</td><td>초고속 거미 소굴 2</td><td>6 → <b>0</b></td><td>7 → <b>1</b></td><td>1 → <b>0</b></td><td>0 → <b>0</b></td><td>1 → <b>7</b></td><td>66%</td><td>12.3</td><td>3:14</td></tr><tr><td>14</td><td>중장갑 요새 2</td><td>5 → <b>1</b></td><td>9 → <b>0</b></td><td>3 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>14</b></td><td>0%</td><td>25.3</td><td>3:30</td></tr><tr><td>15</td><td>분열 젤리 홍수 2</td><td>10 → <b>0</b></td><td>6 → <b>0</b></td><td>0 → <b>0</b></td><td>1 → <b>0</b></td><td>3 → <b>17</b></td><td>0%</td><td>18.5</td><td>-</td></tr><tr><td>16</td><td>거대 운석 충돌구 2</td><td>12 → <b>15</b></td><td>8 → <b>11</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>78%</td><td>12.6</td><td>3:22</td></tr><tr><td>17</td><td>타이탄 강림지 2</td><td>14 → <b>12</b></td><td>13 → <b>5</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>0</b></td><td>70%</td><td>15.6</td><td>3:34</td></tr><tr><td>18</td><td>광학 점멸 함대 2</td><td>10 → <b>0</b></td><td>11 → <b>2</b></td><td>2 → <b>0</b></td><td>1 → <b>0</b></td><td>0 → <b>9</b></td><td>27%</td><td>17.7</td><td>3:17</td></tr><tr><td>19</td><td>혹한 재생 빙원 2</td><td>8 → <b>8</b></td><td>15 → <b>6</b></td><td>4 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>1</b></td><td>44%</td><td>14.2</td><td>3:21</td></tr><tr><td>20</td><td>강철 요새 관문 2</td><td>5 → <b>0</b></td><td>8 → <b>0</b></td><td>1 → <b>0</b></td><td>0 → <b>0</b></td><td>0 → <b>18</b></td><td>0%</td><td>26.1</td><td>-</td></tr></table></div>
+<h3>30일 진행</h3><div class="tablewrap"><table><tr><th>날</th><th>12차 마감 씨앗 1000<br>최고 · 엘리트 · 기지 Lv</th><th>12차 마감 씨앗 5000<br>최고 · 엘리트 · 기지 Lv</th><th>씨앗 1000<br>최고 · 엘리트 · 기지 Lv</th><th>씨앗 5000<br>최고 · 엘리트 · 기지 Lv</th><th>씨앗 3000 (참고)<br>최고 · 엘리트 · 기지 Lv</th><th>씨앗 7000 (참고)<br>최고 · 엘리트 · 기지 Lv</th><th>광고 봄 씨앗 1000 (참고)<br>최고 · 엘리트 · 기지 Lv</th></tr><tr><td>1일</td><td>2 · 0 · 9</td><td>4 · 0 · 9</td><td>4 · 0 · 9</td><td>2 · 0 · 9</td><td>4 · 0 · 9</td><td>3 · 0 · 10</td><td>6 · 0 · 12</td></tr><tr><td>2일</td><td>7 · 0 · 12</td><td>6 · 0 · 14</td><td>6 · 0 · 14</td><td>4 · 0 · 11</td><td>4 · 0 · 13</td><td>4 · 0 · 12</td><td>7 · 0 · 19</td></tr><tr><td>3일</td><td>10 · 0 · 17</td><td>13 · 1 · 19</td><td>11 · 2 · 18</td><td>4 · 0 · 14</td><td>5 · 0 · 16</td><td>11 · 1 · 17</td><td>14 · 2 · 23</td></tr><tr><td>5일</td><td>17 · 7 · 18</td><td>15 · 5 · 19</td><td>15 · 5 · 18</td><td>12 · 0 · 15</td><td>12 · 3 · 16</td><td>14 · 4 · 17</td><td>14 · 3 · 26</td></tr><tr><td>7일</td><td>22 · 11 · 26</td><td>21 · 11 · 27</td><td>19 · 7 · 25</td><td>14 · 4 · 22</td><td>17 · 5 · 23</td><td>14 · 5 · 22</td><td>21 · 11 · 31</td></tr><tr><td>10일</td><td>23 · 13 · 29</td><td>29 · 14 · 30</td><td>23 · 12 · 28</td><td>19 · 10 · 26</td><td>22 · 12 · 27</td><td>22 · 12 · 27</td><td>27 · 14 · 36</td></tr><tr><td>14일</td><td>29 · 17 · 29</td><td>29 · 19 · 30</td><td>24 · 15 · 28</td><td>24 · 14 · 26</td><td>23 · 14 · 27</td><td>23 · 14 · 27</td><td>29 · 19 · 38</td></tr><tr><td>20일</td><td>33 · 21 · 31</td><td>34 · 23 · 31</td><td>32 · 21 · 30</td><td>32 · 22 · 30</td><td>29 · 19 · 30</td><td>32 · 23 · 30</td><td>34 · 25 · 40</td></tr><tr><td>25일</td><td>37 · 27 · 31</td><td>38 · 29 · 34</td><td>37 · 27 · 32</td><td>34 · 22 · 31</td><td>34 · 23 · 32</td><td>34 · 23 · 32</td><td>37 · 25 · 40</td></tr><tr><td>30일</td><td>39 · 29 · 35</td><td>42 · 29 · 36</td><td>39 · 28 · 35</td><td>39 · 27 · 34</td><td>39 · 27 · 35</td><td>37 · 23 · 35</td><td>39 · 25 · 40</td></tr></table><p class="note">하루 18판 · 광고 안 봄 · 무과금 (PlayTest.RunBal). 한 번 잰 값이라 흔들림이 큽니다.</p></div>
+<h2>바꾼 것</h2><div class="tablewrap"><table><tr><th>표</th><th>칸</th><th>바꾼 값</th></tr><tr><td>Turret</td><td><code>오픈 12종 Rate · Rate2 · Cooldown</code></td><td>대장 카피 18 → 10 (쿨 0.30 → 0.25) · 관통포 285 → 70 (2.45 → 1.5) · 레이저 58 → 30 (5.5 → 7.5) · 드론 21 → 10 (8.5 → 6.5) · 벌집 80 → 20 (11 → 8) · 미사일 445/475 → 15/15 (2.2 → 0.65) · 벼락탑 170 → 50 (4 → 1.5) · 대포 395/350 → 55/45 (2.8 → 2.2) · 집중 빔 36 → 10 (10 → 9) · 소용돌이 82 → 30 (5.3 → 7.5) · 불바퀴 38 → 30 (9.5 → 10.5) · 코일 300 → 40 (4.4 → 2.0)</td></tr><tr><td>Turret</td><td><code>Radius</code></td><td>소용돌이포 1.25 → 1.05 · 찌릿 코일 1.10 → 0.90</td></tr><tr><td>Turret</td><td><code>미출시 6종 (Enabled 0)</code></td><td>부메랑 60/1.8 · 냉기포 65/2.2 · 화염방사기 20/5.5 · 톱 45/3.0 · 운석 박격포 40/3.2 · 프리즘 25/9 (그대로)</td></tr><tr><td>Config</td><td><code>몬스터 4</code></td><td>Mon_HP_Base 76 → 80 · Run_HP_Ramp 5 → 2.6 · Elite_HP_Mul 64 → 35 · Boss_HP_Mul 235 → 132</td></tr><tr><td>Config</td><td><code>터렛 메커니즘 · 고정 %ATK 16</code></td><td>Bolt_Strike_Mul 5 → 1 · Tesla_Overload 0.7 → 1 · Fire_Base_Burn_Rate 12 → 3 · Burn_Rate 40 → 12 · Explode_Rate 60 → 20 · Mini_Bolt_Rate 120 → 35 · Mini_Laser_Rate 80 → 25 · Chain_Rate 50 → 16 · Mine_Rate 120 → 35 · Scatter_Rate 60 → 18 · Bowl_Rate 60 → 18 · Laser_Finish_Rate 150 → 45 · Slime_Pop_Rate 80 → 25 · Vortex_Burst_Rate 300 → 90 · Wheel_Trail_Rate 8 → 5 · Trap_Rate 40 → 12</td></tr><tr><td>Config</td><td><code>미출시 4</code></td><td>Boomerang_Apex_Rate 120 → 35 · Frost_Zone_Rate 50 → 15 · Flame_Zone_Rate 35 → 10 · Saw_Tick_Rate 48 → 15</td></tr><tr><td>Stage 체력 배율 (STAGE_X)</td><td><code>1 · 2 · 9</code></td><td>0.70 → 1.00 · 1.10 → 0.98 · 1.04 → 0.94</td></tr><tr><td>Card</td><td><code>d_acid</code></td><td>slime_dmg 12 → 4 · 글 &quot;공격력 4% 피해&quot;</td></tr><tr><td>Skin</td><td><code>Ult_Rate 13</code></td><td>관통포 1500 → 450 · 레이저 60 → 25 · 드론 30 → 12 · 벌집 220 → 65 · 미사일 300 → 60 · 벼락탑 200 → 50 · 대포 2000 → 550 · 소용돌이 150 → 50 (+ 미출시 5)</td></tr><tr><td>시험</td><td><code>PlayTestRework · PlayTest12 · PlayTestRev12</code></td><td>RwTurret · RwConfig · RwCard d_acid 4 · 대장 카피 Lv45 쿨 0.175 · 기준 BaseHP 1 x1.00 · 미사일 15/15 · 벼락탑 50 · Mon_HP_Base 80 · Run_HP_Ramp 2.6</td></tr></table></div>
+<p class="note">표: <code>tools/rework1130_tables.py</code> (TURRET · REV13_CONFIG · STAGE_X · CARD · SKIN_ULT) → <code>tools/rev11_tables.py</code> → TableConverter.RunBatch. 게임 코드 0줄 · 보고서 <code>tools/report_rev13.py</code>.</p>
+<h2>시험</h2><p>시험 21종 851줄 오류 0 · 안드로이드 컴파일 (실제 · 테스트 광고) 성공</p>
+<script>
+(function(){
+  var KEY='earthdef-rev13a-r-1204', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+
+</main></body></html>

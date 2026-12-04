@@ -15,16 +15,16 @@ namespace EarthDef.EditorTools
     public partial class PlayTestRunner
     {
         /// <summary>문서 2.1 표: 터렛 Rate · Rate2 · Cooldown</summary>
-        const string RwTurret = "guardian:18:0:0.3 rail:285:0:2.45 laser:58:0:5.5 drone:21:0:8.5 hive:80:0:11 missile:445:475:2.2 bolt:170:0:4 cannon:395:350:2.8 focus:36:0:10 vortex:82:0:5.3 wheel:38:0:9.5 tesla:300:0:4.4";
-        const string RwConfig = "Meteor_Speed_Mul:0.5 Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:76 Mon_HP_Growth:1.085 Mon_Atk_Base:48 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:64 Boss_HP_Mul:235 Boss_Atk_Mul:4.5 Run_HP_Ramp:5 " +
+        const string RwTurret = "guardian:10:0:0.25 rail:70:0:1.5 laser:30:0:7.5 drone:10:0:6.5 hive:20:0:8 missile:15:15:0.65 bolt:50:0:1.5 cannon:55:45:2.2 focus:10:0:9 vortex:30:0:7.5 wheel:30:0:10.5 tesla:40:0:2";      // 12-04 13차 터렛 DPS 개편
+        const string RwConfig = "Meteor_Speed_Mul:0.5 Early_Stage_N:0 Early_HP_Mul:1 Mon_HP_Base:80 Mon_HP_Growth:1.085 Mon_Atk_Base:48 Mon_Atk_Growth:1.045 Crash_Mul:4 Elite_HP_Mul:35 Boss_HP_Mul:132 Boss_Atk_Mul:4.5 Run_HP_Ramp:2.6 " +
             "Ten_Stage_HP_Mul:1.08 Chapter_Step_Atk:1.15 Weak_Mul:1.5 Non_Weak_Mul:1 Resist_Mul:1 Spawn_Rate_Start:1.05 Spawn_Rate_End:3.5 Focus_Hold_Max:7 Focus_Base_Ramp_Max:1.2 Guardian_Cd_Lv_Scale:1.25 Cannon_AP_Mul:3.4 " +
             "Cannon_AP_Cd:1.1 Wasp_Mul:8.5 Wasp_Blast:0.5 Shotgun_Pellets:11 Shotgun_Range_Mul:0.25 Charge_Mul:3.2 Melt_Mul:1.75 Refresh_Free:0 Refresh_Ad:2 " +      // 12-04 요청 사항_14: 무료 1번 > 광고
-            "Exp_Base:16 Exp_Growth:1.15 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:12 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:3.5 Gim_Regen_Big:2 Gim_Regen_Burn:35 " +
-            "Gim_Shield_Gap:8 Gim_Shield_Pct:28 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Chapter_Step_HP:1.07 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.25 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:8 " +
+            "Exp_Base:16 Exp_Growth:1.15 Endless_Exp_Mul:1.65 Exp_Per_Stage:0.005 Gim_Titan_Exp_Need:0.72 Meteor_Pour_Reward:0 Guardian_Min_Aff:0 Burn_Time:3 Guardian_Burn_Time:8 Fire_Base_Burn_Sec:2.5 Fire_Base_Burn_Rate:3 Armor_Weaken_Sec:5 Armor_Weaken_Mul:0.3 Gim_Regen:3.5 Gim_Regen_Big:2 Gim_Regen_Burn:35 " +
+            "Gim_Shield_Gap:8 Gim_Shield_Pct:28 Gim_Shield_Stop:7 Gim_Shield_Aura:1.4 Gim_Split_Chance:0.25 Chapter_Step_HP:1.07 Gim_Armor_Add:0.25 Gim_Armor_Max:0.6 Gim_Rush_Speed:1.16 Gim_Rush_Crash:1.25 Gim_Rush_Swarm:1.4 Wheel_Trail_Rate:5 " +
             "Guardian_Max_Aff:0 Gim_Split_Slow:0.3 Bolt_Shield_Bonus:1.5 Gim_Split_Slow_Amp:230 Gim_Titan_Boss_HP:3.3 Gim_Blink_Gap:5 Gim_Dodge:0.5 Gim_Hyper_Speed:1.65 Gim_Hyper_Amp:65 Gim_Rush_Break_Amp:135 Gim_Titan_Beam_Amp:200 Drone_Slime_R:1.35 Guardian_X_Max:4.3 Guardian_Move:5.8 Guardian_Smooth:0.34 Missile_Focus_Mul:1.65 Focus_Aoe_Mul:0.35 Mini_Vortex_Mul:0.7";
         /// <summary>문서 2.3: 카드 id:키=값,키=값 (이 키만 있어야 함)</summary>
         const string RwCard = "b_cd:cd=20 r_dmg:dmg=65 r_dmg2:dmg=110 r_up:dmg=55,pierce=3 l_cB2:dmg=75,dur=35 h_cA1:sting=25,slow=20 c_cB1:range=35,armor_pen=35 c_cB2:crit=30,crit_dmg=50 t_cA1:mini_bolt=0.35 t_bA:mini_bolt=0.35 t_cB2:shred=40 r_cB1:split=1 m_bB:focus_missile=1 m_cB1:dmg=80 c_bB:ap_shell=1,pierce=2 b_bA:extra_bolt=0.35 b_cA1:extra_bolt=0.35 v_bA:mini_vortex=0.5 v_cA1:mini_vortex=0.3 w_bB:shred=35,dmg=30 w_cB1:shred=20 h_count:hits=2,cd=10 h_bB:sub_bee=2 d_sub:area=25 d_bB:sub_slime=2 " +
-            "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=12 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
+            "g_pierce:pierce=1 r_cB2:split_dmg=30,split_pierce=1 d_acid:slime_dmg=4 r_skewer:skewer=0.4 r_accel:pierce_ramp=15 f_bA:focus_ramp=120 f_cA2:focus_ramp=130 v_crush:crush=10";
 
         /// <summary>12-02 경험치 재산정 명세 2-3: 적 36종 Exp</summary>
         const string RwExp = "pebble:1 jelly_mini:1 lava_mini:1 crack:3 split:1 lava_slime:1 fire:3 moth:3 spider:3 sdrone:3 frost_mite:3 bomb_rock:3 blink_bug:3 ice:3 iron:3 beetle:3 jelly:3 ufo:3 shooter_ufo:3 shield_bot:3 heal_jelly:3 mirror_cube:3 " +
@@ -74,7 +74,7 @@ namespace EarthDef.EditorTools
                 var l1 = Tables.Lv(1); var l45 = Tables.Lv(45);
                 Check(l1.dmgBonus == 0 && System.Math.Abs(l45.dmgBonus - 2.64) < 1e-6 && l45.cdMul == 0.76 && Tables.Lv(9).cdMul == 1 && Tables.Lv(10).cdMul == 0.94, $"터렛 레벨: Lv45 피해 +{l45.dmgBonus * 100:0}% · 쿨 x{l45.cdMul}");
                 var g45 = new TurretInst { row = Tables.TurretById["guardian"], metaLv = 45 }; g45.Recalc();
-                Check(Mathf.Abs(g45.Cooldown - 0.21f) < 0.002f, $"대장 카피 Lv45 쿨 {g45.Cooldown:0.000}초 (x0.70)");
+                Check(Mathf.Abs(g45.Cooldown - 0.175f) < 0.002f, $"대장 카피 Lv45 쿨 {g45.Cooldown:0.000}초 (x0.70)");
                 bad.Clear(); var gid = new HashSet<string>(); var chs = new HashSet<char>(); int two = 0;
                 foreach (var st in Tables.Stages)
                 {
@@ -92,10 +92,10 @@ namespace EarthDef.EditorTools
                 foreach (var kv in new Dictionary<int, double> { [1] = 210, [5] = 473, [10] = 938, [20] = 2734, [30] = 7138, [50] = 36612, [70] = 172828, [100] = 1307550 })
                 {   // 명세 3.2 "기준 BaseHP"
                     double hp = Tables.C("Mon_HP_Base") * System.Math.Pow(Tables.C("Mon_HP_Growth"), kv.Key - 1) * Battle.StageHpMul(kv.Key) * (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) : 1);
-                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 0.70 : kv.Key == 5 ? 1.08 : kv.Key == 10 ? 1.12 : kv.Key == 20 ? 0.97 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
+                    double ten = (kv.Key % 10 == 0 ? Tables.C("Ten_Stage_HP_Mul", 1) / 1.15 : 1) * (kv.Key == 1 ? 1.00 : kv.Key == 5 ? 1.08 : kv.Key == 10 ? 1.12 : kv.Key == 20 ? 0.97 : 1);     // 명세 3.2 표는 10의 배수에 1.15 — 4차 보정부터 Config 비율만큼
                     if (System.Math.Abs(hp / (kv.Value * Tables.C("Mon_HP_Base") / 210 * ten) - 1) > 0.01) bad.Add($"{kv.Key}:{hp:0}");
                 }
-                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-03 12차 6차 1 x0.70, 5 x1.08, 10 x1.12, 20 x0.97 (8점) {string.Join(" ", bad)}");
+                Check(bad.Count == 0, $"기준 BaseHP = 명세 3.2 x {Tables.C("Mon_HP_Base")}/210 · 10의 배수 x {Tables.C("Ten_Stage_HP_Mul")}/1.15 · 12-03 13차 1 x1.00, 5 x1.08, 10 x1.12, 20 x0.97 (8점) {string.Join(" ", bad)}");
             }
 
             // ---------- ② 피해 공식 ----------
@@ -210,7 +210,7 @@ namespace EarthDef.EditorTools
                 double h0 = e.hp; Combat.Hit(Inst("missile"), e, 0.0001); Ticks(2.7f); double pct = (h0 - e.hp) / Combat.Atk * 100;
                 var e2 = RwSpawn("moth", new Vector2(1.5f, 3)); e2.hp = e2.maxHp = 1e9; Combat.Hit(Inst("rail"), e2, 1); bool noBurn = !e2.Burning;
                 bool noProc; Combat.Hit(Inst("rail"), e2, 1, false); noProc = !e2.Burning; Combat.Hit(Inst("missile"), e2, 1, false); noProc &= e2.Burning; Ticks(2.7f);
-                Check(b1 && b2 && !b3 && w && noBurn && noProc && System.Math.Abs(pct - 30) < 7, $"불 속성 기본 화상: 미사일 · 불바퀴 2.5초 (총 공격력 {pct:0}% = 12 x 2.5) · 폭발(곁가지)도 · 관통포는 없음");
+                Check(b1 && b2 && !b3 && w && noBurn && noProc && System.Math.Abs(pct - Tables.C("Fire_Base_Burn_Rate") * 2.5) < 7 * Tables.C("Fire_Base_Burn_Rate") / 12, $"불 속성 기본 화상: 미사일 · 불바퀴 2.5초 (총 공격력 {pct:0.0}% = {Tables.C("Fire_Base_Burn_Rate")} x 2.5) · 폭발(곁가지)도 · 관통포는 없음");      // 12-04 13차: 표 값으로
                 e.Burn(Combat.Atk * 0.4, 3f, null); Ticks(0.2f); h0 = e.hp; Combat.Hit(Inst("missile"), e, 0.0001); Ticks(1f); double strong = (h0 - e.hp) / Combat.Atk * 100; Ticks(1.5f); bool still = e.Burning;
                 Check(strong > 35 && still, $"센 화상(40%/초 · 3초)에 기본 화상이 덮여도 유지: 1초 {strong:0}% · 2.7초 뒤에도 타는 중 {still}");
                 Tables.SetC("Fire_Base_Burn_Sec", 0); Ticks(1f); Combat.Hit(Inst("missile"), e2, 1); bool off = !e2.Burning; Tables.SetC("Fire_Base_Burn_Sec", 2.5);

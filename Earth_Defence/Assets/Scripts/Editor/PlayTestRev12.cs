@@ -55,9 +55,9 @@ namespace EarthDef.EditorTools
                 var m = Tables.TurretById["missile"]; var bo = Tables.TurretById["bolt"];
                 Check(bad.Count == 0 && L.T("cp_up").Contains("{1}") && L.T("elite_locked").Contains("100%"),
                       $"12차 새 글자 6개 글꼴에 있음 · 엘리트 잠김 글 \"{L.T("elite_locked")}\"" + (bad.Count > 0 ? " 없는 글자 " + new string(new List<char>(bad).ToArray()) : ""));
-                Check(Mathf.Abs((float)m.rate - 445) < 0.01f && Mathf.Abs((float)m.rate2 - 475) < 0.01f && Mathf.Abs(m.radius - 1.35f) < 0.001f && Mathf.Abs(m.speed - 15f) < 0.001f && Mathf.Abs((float)bo.rate - 170) < 0.01f,
+                Check(Mathf.Abs((float)m.rate - 15) < 0.01f && Mathf.Abs((float)m.rate2 - 15) < 0.01f && Mathf.Abs(m.radius - 1.35f) < 0.001f && Mathf.Abs(m.speed - 15f) < 0.001f && Mathf.Abs((float)bo.rate - 50) < 0.01f,
                       $"#13 미사일 {m.rate}/{m.rate2} · 반경 {m.radius} · 속도 {m.speed} · 벼락탑 {bo.rate}");
-                Check(Tables.C("Mon_HP_Base") == 76 && Tables.C("Mon_Atk_Base") == 48 && Tables.C("Run_HP_Ramp") == 5 && Mathf.Abs((float)Tables.C("Missile_Focus_Mul") - 1.65f) < 0.001f,
+                Check(Tables.C("Mon_HP_Base") == 80 && Tables.C("Mon_Atk_Base") == 48 && System.Math.Abs(Tables.C("Run_HP_Ramp") - 2.6) < 1e-6 && Mathf.Abs((float)Tables.C("Missile_Focus_Mul") - 1.65f) < 0.001f,
                       $"#14 + 밸런스 2차 적 체력 {Tables.C("Mon_HP_Base")} · 공격 {Tables.C("Mon_Atk_Base")} · 판 진행 x{Tables.C("Run_HP_Ramp")} · 집중 유도탄 x{Tables.C("Missile_Focus_Mul")}");
                 string shotD = Tables.CardById["g_shotgun"].desc, focD = Tables.CardById["m_bB"].desc;   // 밸런스 2차 3.3: 카드 글 = 실제 값
                 Check(shotD.Contains(Tables.C("Shotgun_Range_Mul").ToString("0.##") + "배") && shotD.Contains(Tables.Ci("Shotgun_Pellets") + "발") && focD.Contains(Tables.C("Missile_Focus_Mul").ToString("0.##") + "배"),
