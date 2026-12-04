@@ -1,5 +1,13 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-04 저녁 — 사용자 직접 요청 여러 개, 창 끄기 전)
+- **자동 시험 · 밸런스 측정은 안 돌림** (사용자 "테스트는 내가 할게"). AAB 굽지 말 것 (마지막 = 4번 1.0.4). push 는 사용자 몫. 하다 만 작업 없음.
+- 커밋 (오늘 저녁): 점액 장판 테두리 원 뺌 (c0b8531) · 스테이지 3 점액 피해 = Gim_Hyper_Amp 30 + 피해 숫자 적 · 터렛별 합침 (Num_Merge_By_Turret) + 치트 [스테이지 이동] (Cheat.JumpTo) · Hp_Mul 1~100 계속 오름 (caa3567, rework1130_tables.py smooth_hp_mul) · 적 공격력 Atk_Mul 칸 (86136de, Stage_Atk_Mul_On) · 시험용 4배속 (0bc8f4b, Speed_Test_4x · 치트 빌드만) · 카드 글자 줄이기 (3660df0) · 바닥 지구 단순화 + 기지 0.8배 (923a0ec, Base_Scale · Base_Turret_Scale, 그림 도구 tools/earth_simple_v.py) · 상자 확률 창을 표로 (67e3523) · `장비_회로_옵션_정리.html` (5a2b783, tools/gear_chip_doc.py — 표 바꾸면 다시 돌림) · 회로 1:1 맞춤 (90e3a48) → **사용자 "원복" 으로 되돌림 (ffc6a84)**.
+- **커밋 안 한 것**: Config · Card · Enemy · Stage · Turret 의 xlsx/csv — 사용자가 직접 고친 값과 같은 파일이라. 그 안에 제가 넣은 Config 줄 (Gim_Hyper_Amp 30 · Num_Merge_By_Turret 1 · Stage_Atk_Mul_On 1 · Speed_Test_4x 1 · Base_Scale 0.8 · Base_Turret_Scale 0.8) 도 있음 — 도구(rework1130_tables.py REV13_USER_CONFIG)엔 커밋됨. 사용자 `Card - 복사본.xlsx` 도 그대로 (표 변환기가 읽음).
+- 확인만 하고 안 고친 것: 별 회로 1등급(+0.3)은 실제 별 0 · 첫 카드 · 새로고침 회로 값이 소수(정수로 쓰는지 안 봄).
+- **사용자 답 대기**: 스테이지 10 벽 · Card 복사본 처리 · 사용자가 표에 직접 넣은 값을 도구에 옮길지 · Config 커밋 여부 · 엘리트 체력 · 보스 소환 스위치 · Mon_Atk_Growth 를 체력 성장과 맞출지.
+- **재개 첫 순서**: ① `git status -sb` ② 사용자 실플레이 의견 받기 ③ 위 답 대기 항목.
+
 ## ▶ 재개 메모 [Claude] (2026-12-04 오후 — 사용자 직접 요청 4가지: 운석 · 공속 · 20레벨 · 2배 어렵게)
 - 요청 = "유성 떨어지는 속도 0.5배 // 타워 모든 공속 0.5배 // 20렙 3분 40초 // 밸런스 지금보다 2배 어렵게 // 테스트는 내가 할 테니 안 돌려도 돼" (창이 꺼져 새 세션에서 이어서 끝냄). **자동 시험은 안 돌림** (옛 시험 줄 중 경험치 · 적 체력 · 쿨다운 값을 보는 줄은 실패할 수 있음).
 - 값 = `tools/rework1130_tables.py` REV13_USER_CONFIG: Meteor_Speed_Mul 0.5 → 0.25 · 새 Turret_Cd_Mul 2 (Run.Cooldown 끝에 곱함, 대장 카피 포함, 1 = 예전) · Mon_HP_Base 80 → 160 (해석: "2배 어렵게" = 적 체력 2배 — 공속 0.5배와 겹쳐 처치 시간은 4배) · Exp_Base 16 → 10.
