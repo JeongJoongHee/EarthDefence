@@ -38,7 +38,7 @@ namespace EarthDef
         public bool Falling => crash && rank == "normal";
         public bool IsElite => rank == "elite";
     }
-    public class StageRow { public int stage; public string name, swarm, elite, boss, weak; public string[] enemies; public float hpMul;
+    public class StageRow { public int stage; public string name, swarm, elite, boss, weak; public string[] enemies; public float hpMul, atkMul;
         /// <summary>11-30 던전 기믹: 스테이지 저항 · 기믹 id(최대 2) · 경고 글(비우면 String gimd_) · 추천 카운터 터렛</summary>
         public string resist, gimmickDesc; public string[] gimmicks, counter;
         public string GimmickName { get { var l = new List<string>(); if (gimmicks != null) foreach (var g in gimmicks) l.Add(L.T("gim_" + g)); return string.Join(" + ", l); } }
@@ -225,7 +225,7 @@ namespace EarthDef
                 Stages.Add(new StageRow
                 {
                     stage = r.I("Stage"), name = r.S("Name"), swarm = r.S("Swarm"), elite = r.S("Elite"), boss = r.S("Boss"), weak = r.S("Weak"),
-                    hpMul = r.D("Hp_Mul") > 0 ? r.F("Hp_Mul") : 1f,
+                    hpMul = r.D("Hp_Mul") > 0 ? r.F("Hp_Mul") : 1f, atkMul = r.D("Atk_Mul") > 0 ? r.F("Atk_Mul") : 1f,   // 12-04 Atk_Mul: 스테이지 공격력 배율 (비우면 1)
                     enemies = r.S("Enemies").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries),
                     resist = r.S("Resist"), gimmickDesc = r.S("Gimmick_Desc"),
                     gimmicks = r.S("Gimmick").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries),

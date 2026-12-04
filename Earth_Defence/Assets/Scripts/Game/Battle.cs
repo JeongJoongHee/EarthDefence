@@ -331,6 +331,14 @@ namespace EarthDef
             if (n <= cnt) return Tables.Stage(n).hpMul;
             return Tables.Stages[cnt - 1].hpMul * Math.Pow(Tables.C("Chapter_Over_HP", 1.3), Math.Ceiling((n - cnt) / 10.0));
         }
+        /// <summary>12-04 사용자 요청: Stage 표 Atk_Mul — 체력 Hp_Mul 처럼 스테이지마다 공격력 배율 (Config Stage_Atk_Mul_On 0 = 예전, 안 곱함) · 표 끝을 넘으면 마지막 값에서 10 스테이지마다 Chapter_Over_HP 배</summary>
+        public static double StageAtkMul(int n)
+        {
+            if (Tables.Ci("Stage_Atk_Mul_On", 1) != 1) return 1;
+            int cnt = Tables.Stages.Count;
+            if (n <= cnt) return Tables.Stage(n).atkMul;
+            return Tables.Stages[cnt - 1].atkMul * Math.Pow(Tables.C("Chapter_Over_HP", 1.3), Math.Ceiling((n - cnt) / 10.0));
+        }
         public (double hp, double atk) StageMul(int n)
         {
             int en = Tables.Ci("Early_Stage_N", 0); double k = 1;
@@ -352,7 +360,7 @@ namespace EarthDef
             // 밸런스 3차: 엘리트 난이도 = Elite_Mode_Offset 스테이지 뒤의 적 (예전엔 체력 x2.6 고정 — 계단 표가 생기면서 후반 엘리트가 너무 셌음)
             int sn = StatStage;
             double hp = Tables.C("Mon_HP_Base") * Math.Pow(Tables.C("Mon_HP_Growth"), sn - 1) * r.hpMul * StageHpMul(sn);
-            double atk = Tables.C("Mon_Atk_Base") * Math.Pow(Tables.C("Mon_Atk_Growth"), sn - 1) * r.atkMul;
+            double atk = Tables.C("Mon_Atk_Base") * Math.Pow(Tables.C("Mon_Atk_Growth"), sn - 1) * r.atkMul * StageAtkMul(sn);
             // 밸런스 1차 (11-17): 처음 몇 스테이지는 약하게 (튜토리얼) · 10의 배수 스테이지는 조금 세게 (챕터 벽)
             var sm = StageMul(sn); hp *= sm.hp; atk *= sm.atk;
             // 밸런스 3차: 무한 모드는 깬 최고 스테이지 적의 Endless_Start_Mul 배에서 시작해 1분마다 체력 · 공격력이 커짐

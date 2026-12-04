@@ -442,6 +442,7 @@ REV13_USER_CONFIG.append(('Boss_Spawn_Mul', 0, RU + '보스가 나온 뒤 일반
 REV13_USER_CONFIG.append(('Slime_Dmg_Num', 1, RU + '점액 장판 안에서 받는 피해 숫자 표시 (1 = 뜸, 0 = 예전처럼 안 뜸)'))
 REV13_USER_CONFIG.append(('Gim_Hyper_Amp', 30, RU + '초고속 쇄도 과부하(30% 이상 느린 적) 받는 피해 65 -> +30% (스테이지 약점 1.5배와 겹쳐 점액이 2.5배였음)'))
 REV13_USER_CONFIG.append(('Num_Merge_By_Turret', 1, RU + '피해 숫자를 같은 적 + 같은 터렛끼리만 합침 (0 = 예전, 같은 적이면 모든 터렛 피해를 하나로)'))
+REV13_USER_CONFIG.append(('Stage_Atk_Mul_On', 1, RU + 'Stage 표 Atk_Mul (체력 Hp_Mul 과 같은 곡선) 을 적 공격력에 곱함 (0 = 예전, 안 곱함)'))
 CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,
@@ -563,7 +564,7 @@ def stage_rows(old):
         if n == 15: cnt = 'laser,drone,tesla'     # 12-01 7차 보정
         if n == 5: en = 'jelly,split,sdrone'      # 12-01 5차 보정 (15 · 25 … 는 그대로)
         if RESIST_OFF: res = None      # 12-03 상성 개편
-        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=smooth_hp_mul(n) if HP_MUL_SMOOTH else round(hm[n] * STAGE_X.get(n, 1), 4)))
+        rows.append(dict(Stage=n, Name=name, Enemies=en, Swarm=sw, Elite=el, Boss=bo, Weak=weak, Resist=res, Gimmick=gim, Counter=cnt, Hp_Mul=smooth_hp_mul(n) if HP_MUL_SMOOTH else round(hm[n] * STAGE_X.get(n, 1), 4), Atk_Mul=smooth_hp_mul(n)))   # 12-04 사용자 요청: 공격력도 체력과 같은 곡선 (Config Stage_Atk_Mul_On 0 = 안 곱함)
     return rows
 
 
@@ -618,7 +619,7 @@ if __name__ == '__main__':
     wb.save(p)
 
     p = os.path.join(TB, 'Stage.xlsx'); wb = load_workbook(p); ws = wb['Stage']
-    for c in ('Resist', 'Gimmick', 'Gimmick_Desc', 'Counter'): ensure_col(ws, c)
+    for c in ('Resist', 'Gimmick', 'Gimmick_Desc', 'Counter', 'Atk_Mul'): ensure_col(ws, c)
     head = [c.value for c in ws[1]]
     old = {ws.cell(r, 1).value: {h: ws.cell(r, i + 1).value for i, h in enumerate(head) if h} for r in range(2, ws.max_row + 1)}
     print('Stage', upsert(ws, 'Stage', stage_rows(old)))
