@@ -63,7 +63,8 @@ namespace EarthDef
                 double v = row.cd * lvMul / (1 + (S("cd") + buff) / 100.0) - S("cd_sec");
                 if (Has("shotgun")) v *= Tables.C("Shotgun_Cd_Mul", 3);          // 11-29 근접 샷건 전환
                 if (Has("ap_shell")) v *= Tables.C("Cannon_AP_Cd", 1.4);         // 11-29 철갑 적색 포탄
-                return (float)Math.Max(row.cd * 0.25, v);
+                v *= Tables.C("Turret_Cd_Mul", 1);                                // 12-04 사용자 요청: 모든 터렛 공속 0.5배 = 쿨다운 x2 (1 = 예전)
+                return (float)Math.Max(row.cd * 0.25 * Tables.C("Turret_Cd_Mul", 1), v);
             }
         }
         /// <summary>11-22 "쏜 뒤 한 발 더" 카드 수 · 배율 (카드 Val2 가 있으면 그 평균 — 관통포 0.5)</summary>

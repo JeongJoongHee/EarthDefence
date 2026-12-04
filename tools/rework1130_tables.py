@@ -427,6 +427,15 @@ REV13_CONFIG = [
     ('Saw_Tick_Rate', 15, R13 + '미출시 플라스마 톱 틱 %ATK (48 -> 15)'),
 ]
 CONFIG += REV13_CONFIG
+# 12-04 사용자 직접 요청 (13차 1차 뒤): 운석 0.5배 · 모든 터렛 공속 0.5배 · 20레벨 3분 40초 · 지금보다 2배 어렵게 (해석 = 적 체력 x2)
+RU = '12-04 사용자 요청: '
+REV13_USER_CONFIG = [
+    ('Meteor_Speed_Mul', 0.25, RU + '떨어지는 운석 속도 0.5 -> 0.25 (지금의 0.5배, 1 = 예전 · 중간 보스와 보스는 그대로)'),
+    ('Turret_Cd_Mul', 2, RU + '모든 터렛 (대장 카피 포함) 쿨다운 x2 = 공속 0.5배 (1 = 예전)'),
+    ('Mon_HP_Base', 160, RU + '지금보다 2배 어렵게 = 적 체력 80 -> 160 (엘리트 · 보스도 이 값 기준이라 같이 2배, 80 = 13차 1차)'),
+    ('Exp_Base', 10, RU + '20레벨 3분 40초: 16 -> 10 (기지 안 죽는 측정 스테이지 1~20 평균 3분 45초 · 11 = 3분 59초 · 8 = 3분 4초, 16 = 20곳 중 12곳만 20레벨)'),
+]
+CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,
             'sk_boomerang': 110, 'sk_frost_cannon': 140, 'sk_flamethrower': 28, 'sk_plasma_saw': 28, 'sk_meteor_mortar': 90}

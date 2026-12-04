@@ -1,5 +1,13 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-04 오후 — 사용자 직접 요청 4가지: 운석 · 공속 · 20레벨 · 2배 어렵게)
+- 요청 = "유성 떨어지는 속도 0.5배 // 타워 모든 공속 0.5배 // 20렙 3분 40초 // 밸런스 지금보다 2배 어렵게 // 테스트는 내가 할 테니 안 돌려도 돼" (창이 꺼져 새 세션에서 이어서 끝냄). **자동 시험은 안 돌림** (옛 시험 줄 중 경험치 · 적 체력 · 쿨다운 값을 보는 줄은 실패할 수 있음).
+- 값 = `tools/rework1130_tables.py` REV13_USER_CONFIG: Meteor_Speed_Mul 0.5 → 0.25 · 새 Turret_Cd_Mul 2 (Run.Cooldown 끝에 곱함, 대장 카피 포함, 1 = 예전) · Mon_HP_Base 80 → 160 (해석: "2배 어렵게" = 적 체력 2배 — 공속 0.5배와 겹쳐 처치 시간은 4배) · Exp_Base 16 → 10.
+- 20레벨 측정 (기지 안 죽음 · 스테이지 1~20 · 6판 · 섞어, Logs/Bal/rework_rev13u0 · u1 · u_b10 · u_b11): 16 = 평균 5:05 (12/20 곳만) · 8 = 3:04 · **10 = 3:45 (중앙 3:25)** · 11 = 3:59.
+- 문제: **스테이지 10 (강철 요새 · 보호막) 은 대장 카피 혼자 480초 동안 한 마리도 못 잡아 레벨 2 도 못 감** (13차 1차 땐 첫 레벨 26초) — 사용자 결정 대기.
+- 사용자 파일: `Earth_Defence/Table/Card - 복사본.xlsx` (14:08, 6장 줄임: r_up 관통 1 · h_bB 벌 1 · m_bA 1 · m_cA1 +1 · c_bA 2 · c_cA1 +1) — 표 변환기가 폴더의 xlsx 를 모두 읽어 Card.csv 가 복사본 값이 됨 · 원본 Card.xlsx 는 그대로. 커밋 안 함, 원본에 옮길지 사용자에게 물음.
+- AAB 굽지 말 것 (마지막 = 4번 1.0.4). push 는 사용자 몫.
+
 ## ▶ 재개 메모 [Claude] (2026-12-04 — 13차 터렛 DPS 개편 1차 반영 · 측정 4/11, 49ebc27)
 - 요청 = "밸런스 값 다시 잡아줘 — Gemini 통해서 요청사항 올렸어" = `요청 사항/13차_터렛DPS_개편_적용명세.md` 값 그대로 (rework1130_tables.py TURRET · REV13_CONFIG · STAGE_X 1/2/9 · d_acid 4 · SKIN_ULT 13 = Skin.xlsx Ult_Rate 를 이제 이 도구가 씀) + 시험 3파일 기대값 + 불 속성 기본 화상 시험을 표 값으로.
 - 보고 = **`13차_터렛DPS_개편_1차_결과.html`** (키 earthdef-rev13a-r-1204, 결정 r13a-next · 확인 r13a-play) · Gemini 전달 = **`요청 사항/13차_터렛DPS_개편_2차_Gemini_요청서.md`** · 도구 `tools/report_rev13.py <N> "<시험>"` (CHANGES[N] 에 바뀐 값 더할 것, 라벨 rev13a/b…) + 해석 Logs/Bal/rev13a_note.html · 측정 스크래치 run_measure13a.sh (turret · feature · rework 공식 18판 · god · surv · endless · 30일 4씨앗 + 광고).
