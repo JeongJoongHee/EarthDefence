@@ -439,6 +439,7 @@ REV13_USER_CONFIG.append(('Bolt_Impact_Fx', 0, RU + '낙뢰 끝(바닥)에서 �
 REV13_USER_CONFIG.append(('Phase_HP_Mul', 1.2, RU + '스테이지 항로 칸(Wave_Len 초, 보스까지 7칸)이 하나 오를 때마다 적 체력 x (1칸 1배 · 2칸 1.2 · … · 7칸 2.99배, 1 = 끔) · Run_HP_Ramp 와 곱해짐'))
 REV13_USER_CONFIG.append(('Phase_HP_Boss', 1, RU + 'Phase_HP_Mul 을 중간 보스 · 보스에도 (1 = 그 칸 값 · 보스는 7칸 값, 0 = 보스 · 중간 보스는 안 오름)'))
 REV13_USER_CONFIG.append(('Boss_Spawn_Mul', 0, RU + '보스가 나온 뒤 일반 적 · 덤 운석이 나오는 양 x (0 = 안 나옴, 0.5 = 예전 절반) · 보스가 부르는 부하(Boss_Summon_Gap)는 그대로'))
+REV13_USER_CONFIG.append(('Slime_Dmg_Num', 1, RU + '점액 장판 안에서 받는 피해 숫자 표시 (1 = 뜸, 0 = 예전처럼 안 뜸)'))
 CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,

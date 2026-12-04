@@ -118,7 +118,7 @@ namespace EarthDef
                     e.HoldSlow(amt, tick + 0.3f);
                     if (vul > 0) e.Vulnerable(vul, tick + 0.3f);
                     if (para > 0 && Combat.R < para) e.Paralyze(Tables.Cf("Para_Time", 1f));
-                    if (rate > 0) Combat.Hit(src, e, rate, true, false);
+                    if (rate > 0) Combat.Hit(src, e, rate, true, Tables.Ci("Slime_Dmg_Num", 1) == 1);   // 12-04 사용자 요청: 점액 안 피해 숫자 (같은 적은 0.3초 안 숫자를 합침, 0 = 예전처럼 안 뜸)
                 }
                 LastInside = Mathf.Max(LastInside, inside);
             }
