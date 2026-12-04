@@ -84,7 +84,7 @@ STRINGS = [
     ('cheat_note', '개발 시험용 메뉴 (출시 빌드 Config Cheat_On 0 숨김)'), ('chip_confirm_q', '{0} {1}번 칸 장착 확인'),
     ('chip_swap', '기존 회로 {0} 가방 반환'), ('parts_info', '부품: 장비 강화 재료 (분해, 상점 상자 획득)'),
     ('patrol_popup', '누적 순찰 시간 {0}'), ('patrol_wait', '순찰 중 ({0} 후 수령 가능)'), ('patrol_max', '최대 {0}시간 누적'),
-    ('stage_weak_hint', '약점 {0} 피해 {1}배'), ('boss_rage', '보스 광폭화! 부하 증원'),
+    ('stage_weak_hint', '약점 {0} 피해 {1}배'), ('boss_rage', '보스 광폭화!'),
     ('slot_pick', '{0} 배치 슬롯 선택'), ('slot_pick2', '배치할 빈 칸 선택'),
     ('title_sub', '우주 운석으로부터 따끈한 유자 온천 지구를 사수하라!'), ('title_enter_desc', '구글 계정 연동 시 진행 기록 안전 보호'),
     ('title_guest_warn', '게스트 모드 주의!'),
