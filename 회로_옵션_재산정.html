@@ -1,0 +1,294 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회로 옵션 재산정 (갤럭시 디펜스 칩 분석 기준)</title><style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#3b281c;--soft:#7a6a5c;--line:#e3d8c6;--orange:#c4741f;--orange-bg:#fdf0dc;--green:#3f7a3a;--green-bg:#eaf4e2;--red-bg:#fbe6e0;--blue:#2f5f8a;--blue-bg:#e4eef8;--gray-bg:#efeae2}
+  body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;line-height:1.62}
+  main{max-width:1100px;margin:auto}
+  h1{font-size:25px;margin:0 0 4px} h2{font-size:20px;margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:20px 0 6px}
+  p.note{color:var(--soft);margin:4px 0 10px;font-size:15px}
+  code{background:#f1e8d8;padding:1px 5px;border-radius:4px;font-size:14px}
+  .tip{border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px} .tip.green{background:var(--green-bg)} .tip.blue{background:var(--blue-bg)} .tip.gray{background:var(--gray-bg)} .tip.red{background:var(--red-bg)}
+  .tip ul{margin:6px 0 0;padding-left:20px} .tip li{margin:3px 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .shots figure{margin:0;flex:1;min-width:220px;max-width:330px}
+  .shots img{width:100%;border:4px solid #3b281c;border-radius:20px;display:block}
+  .shots figcaption,.wide figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+  figure.wide{margin:10px 0} figure.wide img{width:100%;max-width:900px;border:4px solid #3b281c;border-radius:16px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:#f6efe2;white-space:nowrap}
+  .new{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#e4eef8;color:#2f5f8a;font-weight:bold;margin-left:4px}
+  .chg{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fdf0dc;color:#c4741f;font-weight:bold;margin-left:4px}
+  .del{display:inline-block;font-size:11px;border-radius:5px;padding:0 5px;background:#fbe6e0;color:#a33b2a;font-weight:bold;margin-left:4px}
+  ul.todo{list-style:none;padding:0;margin:0}
+  ul.todo > li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  ul.todo .row{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}
+  ul.todo label{flex:1;display:flex;gap:10px;cursor:pointer} ul.todo input{margin-top:6px;transform:scale(1.25)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:bold;background:#f3e8f8;color:#7a3f8f}
+  .why{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+  .pen{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--soft)}
+  li.has-note .pen{background:var(--orange-bg);color:var(--orange);border-color:var(--orange);font-weight:bold}
+  .notebox{display:none;padding:0 14px 12px 41px} li.open .notebox{display:block}
+  .notebox textarea{width:100%;box-sizing:border-box;min-height:70px;border:1px solid var(--orange);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:15px/1.55 inherit}
+  .notebox .hint{color:var(--soft);font-size:13px;margin:4px 0 0}
+  #copyNotes{border:1px solid var(--orange);background:var(--orange-bg);color:var(--orange);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:13px}
+  .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  ul.todo > li.checked label > span{opacity:.55}
+  .pair h3{font-size:15px;margin:18px 0 6px}.two{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.two figure{max-width:680px;margin:0}.w{color:#b0432f}figure.none{width:330px;min-height:60px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center}
+
+  .k{font-size:12px;border-radius:5px;padding:0 5px;font-weight:bold}
+  .k.a{background:#fbe6e0;color:#a33b2a}.k.d{background:#e4eef8;color:#2f5f8a}.k.u{background:#efeae2;color:#7a6a5c}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.up{color:#3f7a3a;font-weight:bold} td.dn{color:#a33b2a;font-weight:bold}
+  .barw{display:inline-block;height:10px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:180px;flex:1}
+  .kpi b{display:block;font-size:22px} .kpi span{color:var(--soft);font-size:13px}
+  tr.same td{color:#9a8c7e}
+  details summary{cursor:pointer;font-weight:bold;margin:10px 0}
+</style></head><body><main>
+<h1>회로 옵션 재산정안</h1>
+<p class="note">근거 = Gemini 딥리서치 보고서 「갤럭시 디펜스 장비 · 칩 시스템 분석」(12-04 21:40) · 지금 표 = <code>Chip.csv</code> · 상태 = 12차 9차 무과금 30일 측정 (<code>Logs/Bal/bal_rev12ip_1000.json</code>) · 도구 <code>tools/chip_rework_doc.py</code> (표가 바뀌면 다시 돌림). <b>제안서입니다 — 표는 아직 안 바꿨습니다.</b></p>
+<div class="tip green"><b>한눈에</b><ul>
+<li><b>우리 회로 값은 이미 원작 궁극 값과 거의 같습니다</b> (치명 7 · 치명 피해 70 · 처형 8 · 기선 84 · 물리 21). 문제는 값이 아니라 <b>겹치는 규칙과 기준</b>입니다.</li>
+<li><b>가장 큰 문제 ① 겹치기 제한이 없음</b> — 같은 회로를 36칸에 다 끼울 수 있어 "보스 사냥" 전설 18개면 보스 피해 +1,800%. 원작은 부위마다 다른 옵션 6개 → <b>같은 회로는 부위당 1개(최대 6겹)</b> 를 추천.</li>
+<li><b>② 공격 회로끼리 가치 차이가 너무 큼</b> — 30일 차 전설 1개 기준 "공격 증폭"(장비 공격력 %) 피해 +55% ↔ "공격"(기지 공격력 %) +1.6% (약 34배). 기지 값 % 회로는 기지 몫이 줄수록 쓸모가 없어짐 → <b>전체 공격력 · 체력 %</b> 로.</li>
+<li><b>③ 재산정 기준</b> — 30일 차 전설 1개 = 피해(체력) <b>+5% 안팎</b>, 부위 대표 회로는 2~3배 (5% = 무작위로 끼울 때 평균이 지금과 같아지는 값). 이 기준으로 17개 항목(터렛 전용 피해 12종은 한 줄)을 고침 · 오름 20 · 내림 6.</li>
+<li><b>밸런스 영향(추정)</b> — 무작위로 끼울 때 회로 1개 평균: 공격 5.6% → 5.2% · 방어 11.4% → 9.8%. (공격 -7% · 방어 -15% — 줄어든 몫은 대부분 "공격 증폭" · "보스 사냥" · 보호막 · 돌파 회복을 내린 것). 30일 진행이 조금 느려질 수 있어 <b>적용하면 30일 측정을 다시 돌려 확인</b>합니다 (회로를 고르지 않고 등급 순으로 끼우는 측정).</li>
+<li><b>새 회로 5종 (2단계, 코드 필요)</b> — 원작 부위 고유 칩(무기 대박 치명 · 방패 체력 비례 타격 · 코어 충전 · 헬멧 카피 탄환 · 상태이상 연장). 결정 칸에서 고르면 넣음.</li>
+</ul></div>
+<h2>1. 보고서에서 가져온 기준 (원작 갤럭시 디펜스)</h2>
+<table><tr><th>항목</th><th>원작</th><th>우리 게임 지금</th></tr>
+<tr><td>부위 · 칸</td><td>6부위 x 6칸 = 36칸</td><td>6부위 x 6칸 = 36칸 (칸은 최고 스테이지로 열림: 0, 0, 3, 8, 15, 25)</td></tr>
+<tr><td>같은 옵션 겹치기</td><td>서로 다른 부위의 같은 계열 칩이 합산 (부위 안은 서로 다른 옵션 — 극대화 세팅도 부위마다 6종)</td><td><b>제한 없음</b> — 같은 회로를 끼울 수 있는 칸 전부에</td></tr>
+<tr><td>등급</td><td>7단계 (일반 · 초록 · 희귀 · 서사 · 전설 · 최상급 · 궁극), 높은 등급에서 수치 폭증</td><td>7단계, 값 = Max x 등급/7 (직선) · 지금 최고 전설(5) = 궁극의 5/7</td></tr>
+<tr><td>합성</td><td>같은 부위 · 같은 등급 5개 → 무작위 상위 칩 1개 (함정)</td><td>같은 회로 · 같은 등급 3개 → 그 회로 한 등급 위 (확정)</td></tr>
+<tr><td>옵션 바꾸기</td><td>전설부터 에칭 용액으로 리롤</td><td>없음</td></tr>
+<tr><td>부위 고유 칩</td><td>갑옷 = 칩 공격력 300% · 무기 = 3% 확률 치피 10배 · 레벨 비례 공격 · 투구 = 포탑당 +18% · 탄환 +1 · 방패 = 체력 4% 타격 · 관통 · 코어/부츠 = 치피 +70% · 치명 때 체력 8%</td><td>우주복 = 장비 공격력 % · 무기 = 무기 공격 · 헬멧 = 포대 · 방패 = 회복 · 새로고침 · 코어 = 돌파 확률 · 코어/부츠 = 치명 피해 · 처형</td></tr>
+<tr><td>궁극 36칸 극대화 (보고서 수치)</td><td>공격 +550 → x3 = +1,650 · 초반 2분 +252% · 수호자 +210% · 치명 42% · 치피 +140% · 처형 16%(상한 4배)</td><td>아래 3절 표</td></tr>
+</table>
+<div class="tip gray">보고서 스스로 밝힌 한계: 모든 칩의 등급별 수치표 · 장비 레벨당 상승량은 공개 자료에 없음 → 등급별 값은 궁극 실측 몇 개 + 전설 사례(전기 +20%+ · 레일건 +30%+ · 드론 +40%+ · 테슬라 범위 +40%)만 근거로 씀.</div>
+<h2>2. 계산에 쓴 상태 · 가정</h2>
+<table><tr><th>상태</th><th>기지 Lv</th><th>기지 공격력</th><th>장비 공격력</th><th>기지 몫</th><th>기지 체력</th><th>장비 체력</th><th>치명 확률 · 배율</th><th>장비 (등급/Lv)</th></tr>
+<tr><td>7일</td><td class="num">26</td><td class="num">367</td><td class="num">435</td><td class="num">46%</td><td class="num">9,281</td><td class="num">6,243</td><td class="num">12% · x1.61</td><td>3/7 4/5 3/6 3/6 3/6 4/5</td></tr>
+<tr><td>30일</td><td class="num">35</td><td class="num">515</td><td class="num">1,753</td><td class="num">23%</td><td class="num">12,276</td><td class="num">26,528</td><td class="num">16% · x1.83</td><td>5/15 5/14 5/15 5/14 5/15 5/14</td></tr>
+<tr><td>후반</td><td class="num">109</td><td class="num">7,344</td><td class="num">20,875</td><td class="num">26%</td><td class="num">85,997</td><td class="num">321,155</td><td class="num">32% · x2.85</td><td>6/60 6/60 6/60 6/60 6/60 6/60</td></tr>
+</table><p class="note">후반 = 기지 Lv 109 · 신화 Lv 60 장비 6개. 장비 순서 = 무기 · 헬멧 · 우주복 · 방패 · 코어 · 부츠. 아래 "가치"는 <b>30일</b> 상태에서 전설 회로 1개를 더 끼웠을 때 늘어나는 피해(공격) · 버티는 양(방어) %.</p>
+<details><summary>가정 (보스 몫 · 조건 몫 등)</summary><table><tr><th>가정</th><th>값</th><th>설명</th></tr>
+<tr><td>카드 피해 브래킷</td><td>+150%</td><td>한 판 일반 카드 피해 합. 조건 · 속성 회로는 여기에 더해져 묽어짐 (Combat.Calc ordinary)</td></tr>
+<tr><td>보스 · 엘리트 몫</td><td>35%</td><td>한 판 피해 중 중간 보스 · 보스에게 넣는 몫</td></tr>
+<tr><td>처음 2분 몫</td><td>40%</td><td>한 판 4분 중 앞 2분 피해 몫 (보스는 2분 뒤라 벽에는 안 걸림)</td></tr>
+<tr><td>체력 70% 넘는 적 몫</td><td>45%</td><td>선제 회로</td></tr>
+<tr><td>상태이상 걸린 적 몫</td><td>45%</td><td>드론 · 서리 · 마비 · 화상 덱 기준</td></tr>
+<tr><td>기지 근처 적 몫</td><td>20%</td><td>근접 방어</td></tr>
+<tr><td>기지 체력 30% 아래</td><td>5%</td><td>역습 — 거의 안 걸림</td></tr>
+<tr><td>보스가 있는 시간</td><td>40%</td><td>긴장</td></tr>
+<tr><td>한 속성 몫</td><td>30%</td><td>대장 카피(물리) + 터렛 4기 중 같은 속성 1~2기</td></tr>
+<tr><td>터렛 하나 몫</td><td>20%</td><td>터렛 전용 회로</td></tr>
+<tr><td>평균 고른 카드 수</td><td>10장</td><td>수집 회로 (한 판 동안 0 → 19장, 평균)</td></tr>
+<tr><td>치명 확률</td><td>기본 5% + 장비 코어 + 카드 5%p</td><td>상태마다 장비로 계산</td></tr>
+<tr><td>회복 기회</td><td>보스 · 중간 보스 2번 · 돌파 3번</td><td>회복 · 돌파 회복</td></tr>
+<tr><td>적 한 방</td><td>기지 체력 1.5%</td><td>반사막 한 번 = 이만큼 막음</td></tr>
+</table></details>
+<h3>상태가 바뀌면 — 기지 값 % 회로가 점점 약해짐</h3><table><tr><th>회로</th>
+<th>7일 지금</th><th>재산정</th>
+<th>30일 지금</th><th>재산정</th>
+<th>후반 지금</th><th>재산정</th>
+</tr>
+<tr><td>공격 <span class="note">(모두)</span></td>
+<td class="num">+3.2%</td><td class="num">+5.0%</td>
+<td class="num">+1.6%</td><td class="num">+5.0%</td>
+<td class="num">+1.8%</td><td class="num">+5.0%</td>
+</tr>
+<tr><td>무기 공격 <span class="note">(무기)</span></td>
+<td class="num">+6.4%</td><td class="num">+10.0%</td>
+<td class="num">+3.2%</td><td class="num">+10.0%</td>
+<td class="num">+3.6%</td><td class="num">+10.0%</td>
+</tr>
+<tr><td>공격 증폭 <span class="note">(우주복)</span></td>
+<td class="num">+38.5%</td><td class="num">+10.9%</td>
+<td class="num">+54.9%</td><td class="num">+15.5%</td>
+<td class="num">+52.5%</td><td class="num">+14.8%</td>
+</tr>
+<tr><td>기지 체력 <span class="note">(모두)</span></td>
+<td class="num">+6.0%</td><td class="num">+5.0%</td>
+<td class="num">+3.2%</td><td class="num">+5.0%</td>
+<td class="num">+2.1%</td><td class="num">+5.0%</td>
+</tr>
+<tr><td>치명 <span class="note">(모두)</span></td>
+<td class="num">+2.8%</td><td class="num">+2.8%</td>
+<td class="num">+3.7%</td><td class="num">+3.7%</td>
+<td class="num">+5.8%</td><td class="num">+5.8%</td>
+</tr>
+<tr><td>치명 피해 <span class="note">(부츠 · 코어)</span></td>
+<td class="num">+5.4%</td><td class="num">+5.4%</td>
+<td class="num">+6.9%</td><td class="num">+6.9%</td>
+<td class="num">+10.1%</td><td class="num">+10.1%</td>
+</tr>
+<tr><td>피해 <span class="note">(부츠 · 코어)</span></td>
+<td class="num">+4.0%</td><td class="num">+5.0%</td>
+<td class="num">+4.0%</td><td class="num">+5.0%</td>
+<td class="num">+4.0%</td><td class="num">+5.0%</td>
+</tr>
+</table>
+<h2>3. 겹치기 — 지금 최대 vs 재산정 최대 (전설)</h2>
+<table><tr><th>회로</th><th>끼울 수 있는 부위</th><th class="num">지금 칸 수</th><th class="num">지금 최대</th><th class="num">재산정 칸 수</th><th class="num">재산정 최대</th><th>원작 궁극 극대화</th></tr>
+<tr><td>보스 사냥</td><td>부츠 · 코어 · 무기</td><td class="num">18</td><td class="num dn">1,800%</td><td class="num">3</td><td class="num">180%</td><td>수치 미기재</td></tr>
+<tr><td>선제</td><td>모두</td><td class="num">36</td><td class="num dn">1,800%</td><td class="num">6</td><td class="num">180%</td><td>수치 미기재</td></tr>
+<tr><td>기선</td><td>우주복 · 헬멧 · 방패</td><td class="num">18</td><td class="num dn">1,080%</td><td class="num">3</td><td class="num">180%</td><td>+84% (궁극)</td></tr>
+<tr><td>치명</td><td>모두</td><td class="num">36</td><td class="num dn">180%p</td><td class="num">6</td><td class="num">30%p</td><td>+7% (궁극)</td></tr>
+<tr><td>치명 피해</td><td>부츠 · 코어</td><td class="num">12</td><td class="num dn">600%</td><td class="num">2</td><td class="num">100%</td><td>+70% (궁극)</td></tr>
+<tr><td>불 속성</td><td>모두</td><td class="num">36</td><td class="num dn">720%</td><td class="num">6</td><td class="num">120%</td><td></td></tr>
+<tr><td>공격 증폭</td><td>우주복</td><td class="num">6</td><td class="num dn">426%</td><td class="num">1</td><td class="num">20%</td><td>칩 공격력 300% (궁극)</td></tr>
+<tr><td>카피 피해</td><td>모두</td><td class="num">36</td><td class="num dn">1,080%</td><td class="num">6</td><td class="num">300%</td><td>+35% (궁극, 6부위 +210%)</td></tr>
+<tr><td>반사막</td><td>모두 → <b>우주복 · 방패</b></td><td class="num">36</td><td class="num dn">180번</td><td class="num">2</td><td class="num">6번</td><td>수치 미기재 (해외 가이드)</td></tr>
+<tr><td>새로고침</td><td>방패</td><td class="num">6</td><td class="num dn">25.8번</td><td class="num">1</td><td class="num">2번</td><td></td></tr>
+</table><p class="note">"치명" 은 100% 가 넘으면 의미 없음. 지금 규칙이면 공략은 "제일 센 회로 하나로 36칸 채우기"가 되어 다른 회로를 고를 이유가 없어짐.</p>
+<h2>4. 회로별 재산정 (전설 = 지금 최고 등급 기준)</h2>
+<p class="note">값은 전설(5등급). Max 는 표 칸(7등급 값) — 회로 값 = Max x 등급/7 그대로. 가치 막대 = 30일 차 전설 1개. <span class="k a">공격</span> 피해 % · <span class="k d">방어</span> 버티는 양 % · <span class="k u">유틸</span> 값 비교 밖(그대로).</p>
+<table><tr><th>회로</th><th>부위</th><th>효과 (전설)</th><th class="num">Max</th><th>30일 가치 지금 → 재산정</th><th>원작 (보고서)</th><th>이유</th></tr>
+<tr><th colspan="7" style="background:#efe4cf">공격 · 기본</th></tr>
+<tr class=""><td>공격<br><code>ch_atk</code></td><td>모두</td><td>기지 공격력 +7.1%<br>→ <b>공격력 +5%</b></td><td class="num">10 → <b>7</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:5px;background:#d9c9b2"></span>+1.6%<br><span style="margin-left:42px"></span><span class="barw" style="width:15px;background:#3f7a3a"></span><b>+5.0%</b></td><td>고정 공격력 +<br><span class="note">+70 ATK (궁극) · 모두 6부위</span></td><td>기지 공격력 % 라서 30일 차엔 전체 공격력의 23% 에만 걸려 1개 +1.6% 뿐. 원작처럼 &quot;모두 6부위에 겹치는 기본 공격 회로&quot;가 제 몫을 하게 전체 공격력 % 로 (전설 +5%)</td></tr>
+<tr class=""><td>무기 공격<br><code>ch_atk_w</code></td><td>무기</td><td>기지 공격력 +14%<br>→ <b>공격력 +10%</b></td><td class="num">20 → <b>14</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:9px;background:#d9c9b2"></span>+3.2%<br><span style="margin-left:42px"></span><span class="barw" style="width:29px;background:#3f7a3a"></span><b>+10.0%</b></td><td>레벨 비례 공격력<br><span class="note">+70 ATK +2/레벨 (최대 +130, 궁극) · 무기</span></td><td>무기 전용이라 일반 공격의 2배 (원작 무기 레벨 비례 공격력 자리) — 전설 +10%</td></tr>
+<tr class=""><td>공격 증폭<br><code>ch_atk_pct</code></td><td>우주복</td><td>장비 공격력 +71%<br>→ <b>장비 공격력 +20%</b></td><td class="num">100 → <b>28</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:160px;background:#d9c9b2"></span>+54.9%<br><span style="margin-left:42px"></span><span class="barw" style="width:45px;background:#c0563f"></span><b>+15.5%</b></td><td>칩 공격력 배율<br><span class="note">칩 공격력 300% (궁극) · 갑옷</span></td><td>장비 공격력(30일 차 전체의 77%)을 통째로 키워 전설 1개가 피해 +55% — 다른 공격 회로의 14배. 원작 갑옷 300% 처럼 &quot;우주복 대표 회로&quot;로 남기되 일반 회로 약 3개 몫으로 (전설 +20% = 피해 약 +15%)</td></tr>
+<tr class="same"><td>치명<br><code>ch_crit</code></td><td>모두</td><td>치명 확률 +5%</td><td class="num">7</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:11px;background:#d9c9b2"></span>+3.7%</td><td>치명타 확률<br><span class="note">+7% (궁극) · 모두 6부위</span></td><td>그대로</td></tr>
+<tr class="same"><td>치명 피해<br><code>ch_crit_dmg</code></td><td>부츠 · 코어</td><td>치명 피해 +50%</td><td class="num">70</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:20px;background:#d9c9b2"></span>+6.9%</td><td>치명타 피해<br><span class="note">+70% (궁극) · 코어 · 부츠</span></td><td>그대로</td></tr>
+<tr class=""><td>처형<br><code>ch_crit_hp</code></td><td>부츠 · 코어 · 무기 → <b>부츠 · 코어</b></td><td>치명 때 적 최대 체력 5.7% 피해 더</td><td class="num">8</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:42px;background:#d9c9b2"></span>+14.4%<br><span style="margin-left:42px"></span><span class="barw" style="width:42px;background:#3f7a3a"></span><b>+14.4%</b></td><td>치명 때 최대 체력 피해<br><span class="note">8% (치피 4배 상한, 궁극) · 코어 · 부츠</span></td><td>원작과 같이 코어 · 부츠만. 보스에겐 상한(피해 x4)에 바로 걸려 2개째부터는 거의 안 늘어남 → 값은 그대로</td></tr>
+<tr class=""><td>연사<br><code>ch_extra</code></td><td>부츠</td><td>4.3% 확률로 한 번 더 쏨 (대장 카피 빼고)<br>→ <b>5% 확률로 한 번 더 쏨 (대장 카피 빼고)</b></td><td class="num">6 → <b>7</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:10px;background:#d9c9b2"></span>+3.4%<br><span style="margin-left:42px"></span><span class="barw" style="width:12px;background:#3f7a3a"></span><b>+4.0%</b></td><td><span class="note">해당 없음</span></td><td>전설 +4.3% → +5% (상한 Extra_Shot_Max 50% 그대로)</td></tr>
+<tr><th colspan="7" style="background:#efe4cf">공격 · 조건 / 속성</th></tr>
+<tr class=""><td>피해<br><code>ch_dmg</code></td><td>부츠 · 코어</td><td>피해 +10%<br>→ <b>피해 +12.5%</b></td><td class="num">14 → <b>17.50</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:12px;background:#d9c9b2"></span>+4.0%<br><span style="margin-left:42px"></span><span class="barw" style="width:15px;background:#3f7a3a"></span><b>+5.0%</b></td><td><span class="note">해당 없음</span></td><td>모든 피해 + 인데 카드 피해 브래킷(+150%)에 묽어져 전설 +10% = 기대 +4% → 기준(+5%)에 맞춰 전설 +12.5%</td></tr>
+<tr class="same"><td>불 속성<br><code>ch_fire</code></td><td>모두</td><td>불 속성 피해 +20%</td><td class="num">28</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:7px;background:#d9c9b2"></span>+2.4%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class="same"><td>번개 속성<br><code>ch_bolt</code></td><td>모두</td><td>번개 속성 피해 +20%</td><td class="num">28</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:7px;background:#d9c9b2"></span>+2.4%</td><td>전기 피해<br><span class="note">+20%+ (전설) · 미확인</span></td><td>그대로</td></tr>
+<tr class="same"><td>중력 속성<br><code>ch_grav</code></td><td>모두</td><td>중력 속성 피해 +20%</td><td class="num">28</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:7px;background:#d9c9b2"></span>+2.4%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class="same"><td>빛 속성<br><code>ch_light</code></td><td>모두</td><td>빛 속성 피해 +20%</td><td class="num">28</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:7px;background:#d9c9b2"></span>+2.4%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class="same"><td>물리 속성<br><code>ch_phys</code></td><td>모두</td><td>물리 속성 피해 +15%</td><td class="num">21</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:5px;background:#d9c9b2"></span>+1.8%</td><td>물리 피해<br><span class="note">+21% (궁극) · 갑옷 · 무기 · 부츠</span></td><td>그대로</td></tr>
+<tr class=""><td>선제<br><code>ch_hp70</code></td><td>모두</td><td>체력 70% 넘는 적에게 피해 +50%<br>→ <b>체력 70% 넘는 적에게 피해 +30%</b></td><td class="num">70 → <b>42</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:26px;background:#d9c9b2"></span>+9.0%<br><span style="margin-left:42px"></span><span class="barw" style="width:16px;background:#c0563f"></span><b>+5.4%</b></td><td>체력 70% 이상 적 피해<br><span class="note">수치 미기재 · 미확인</span></td><td>조건이 넓은데(적 절반 가까이) 전설 +50% → 기대 +9%, 일반 회로의 2배 → 전설 +30%</td></tr>
+<tr class=""><td>보스 사냥<br><code>ch_elite</code></td><td>부츠 · 코어 · 무기</td><td>중간 보스, 보스에게 피해 +100%<br>→ <b>중간 보스, 보스에게 피해 +60%</b></td><td class="num">140 → <b>84</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:41px;background:#d9c9b2"></span>+14.0%<br><span style="margin-left:42px"></span><span class="barw" style="width:24px;background:#c0563f"></span><b>+8.4%</b></td><td>보스 · 엘리트 피해<br><span class="note">수치 미기재 · 미확인</span></td><td>전설 +100% 로 기대 +14% — 가장 센 공격 회로. 벽(보스)을 이 회로 하나로 넘게 됨 → 전설 +60% (그래도 보스엔 일반 회로의 약 1.7배)</td></tr>
+<tr class="same"><td>기선<br><code>ch_early</code></td><td>우주복 · 헬멧 · 방패</td><td>처음 2분 동안 피해 +60%</td><td class="num">84</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:28px;background:#d9c9b2"></span>+9.6%</td><td>초반 2분 피해<br><span class="note">+84% (궁극) · 방패 · 투구 · 갑옷</span></td><td>그대로</td></tr>
+<tr class="same"><td>역습<br><code>ch_low</code></td><td>부츠 · 코어 · 무기</td><td>기지 체력 30% 아래면 피해 +79%</td><td class="num">110</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:5px;background:#d9c9b2"></span>+1.6%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class="same"><td>약점 공략<br><code>ch_debuff</code></td><td>부츠 · 코어 · 무기</td><td>상태이상 걸린 적에게 피해 +30%</td><td class="num">42</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:16px;background:#d9c9b2"></span>+5.4%</td><td>디버프 대상 피해<br><span class="note">수치 미기재 · 미확인</span></td><td>그대로</td></tr>
+<tr class=""><td>근접 방어<br><code>ch_near</code></td><td>우주복 · 부츠 · 코어</td><td>기지 근처 적에게 피해 +30%<br>→ <b>기지 근처 적에게 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:7px;background:#d9c9b2"></span>+2.4%<br><span style="margin-left:42px"></span><span class="barw" style="width:12px;background:#3f7a3a"></span><b>+4.0%</b></td><td>적 근접도 비례 피해<br><span class="note">수치 미기재 · 미확인</span></td><td>조건이 좁아(20%) 기대 +2.4% → 전설 +50%</td></tr>
+<tr class="same"><td>긴장<br><code>ch_boss_on</code></td><td>부츠</td><td>중간 보스, 보스가 있으면 피해 +36%</td><td class="num">50</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:17px;background:#d9c9b2"></span>+5.8%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class=""><td>포대<br><code>ch_per_turret</code></td><td>헬멧</td><td>터렛 1기마다 피해 +3.2%<br>→ <b>터렛 1기마다 피해 +6%</b></td><td class="num">4.50 → <b>8.40</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:15px;background:#d9c9b2"></span>+5.1%<br><span style="margin-left:42px"></span><span class="barw" style="width:28px;background:#3f7a3a"></span><b>+9.6%</b></td><td>배치 포탑 수 비례 피해<br><span class="note">포탑당 +18% (궁극, 4기 = +72%) · 투구</span></td><td>원작 투구 대표 회로(포탑당 +18%, 4기 +72%)인데 우리는 터렛당 +3.2% → 기대 +5% 남짓. 헬멧 대표 회로로 전설 터렛당 +6% (4기 +24%)</td></tr>
+<tr class=""><td>수집<br><code>ch_per_card</code></td><td>우주복</td><td>고른 카드 1장마다 피해 +0.7%<br>→ <b>고른 카드 1장마다 피해 +1%</b></td><td class="num">1 → <b>1.40</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:8px;background:#d9c9b2"></span>+2.8%<br><span style="margin-left:42px"></span><span class="barw" style="width:12px;background:#3f7a3a"></span><b>+4.0%</b></td><td><span class="note">해당 없음</span></td><td>평균 10장 기준 기대 +2.8% → 전설 카드당 +1%</td></tr>
+<tr class="same"><td>가속<br><code>ch_cd</code></td><td>우주복 · 헬멧 · 방패</td><td>모든 터렛 공격 속도 +5%</td><td class="num">7</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:15px;background:#d9c9b2"></span>+5.0%</td><td>포탑 쿨다운 감소<br><span class="note">3% (낮은 등급 예시) · 부츠 · 방패 등</span></td><td>그대로</td></tr>
+<tr class="same"><td>지속<br><code>ch_dur</code></td><td>모두</td><td>모든 터렛 지속 시간 +15%</td><td class="num">21</td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:13px;background:#d9c9b2"></span>+4.5%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr><th colspan="7" style="background:#efe4cf">터렛 전용</th></tr>
+<tr class=""><td>터렛 피해 (12종 공통 tc_*_dmg)<br><code>tc_guardian_dmg</code></td><td>모두</td><td>대장 카피 피해 +30%<br>→ <b>대장 카피 피해 +50%</b></td><td class="num">42 → <b>70</b></td><td style="white-space:nowrap"><span class="k a">공격</span> <span class="barw" style="width:7px;background:#d9c9b2"></span>+2.4%<br><span style="margin-left:42px"></span><span class="barw" style="width:12px;background:#3f7a3a"></span><b>+4.0%</b></td><td>수호자 피해<br><span class="note">+35% (궁극, 6부위 +210%) · 모두 6부위</span></td><td>터렛 하나에만 걸려 전설 +30% = 기대 +2.4% (모든 피해 회로보다 약함). 보고서 전설 값(레일건 +30%+ · 드론 +40%+)에 맞춰 전설 +50%, 6부위 다 끼우면 그 터렛 +300% (원작 수호자 +210% 과 비슷한 &quot;주력 터렛 몰빵&quot;)</td></tr>
+<tr><th colspan="7" style="background:#efe4cf">방어</th></tr>
+<tr class=""><td>기지 체력<br><code>ch_hp</code></td><td>모두</td><td>기지 체력 +10%<br>→ <b>기지 체력 +5%</b></td><td class="num">14 → <b>7</b></td><td style="white-space:nowrap"><span class="k d">방어</span> <span class="barw" style="width:9px;background:#d9c9b2"></span>+3.2%<br><span style="margin-left:42px"></span><span class="barw" style="width:15px;background:#3f7a3a"></span><b>+5.0%</b></td><td><span class="note">해당 없음</span></td><td>기지 체력 % 라서 30일 차엔 전체 체력의 31% 에만 걸려 +3% → 공격과 같이 전체 체력 % (전설 +5%)</td></tr>
+<tr class="same"><td>장갑<br><code>ch_reduce</code></td><td>모두</td><td>방어력 +10</td><td class="num">14</td><td style="white-space:nowrap"><span class="k d">방어</span> <span class="barw" style="width:10px;background:#d9c9b2"></span>+3.5%</td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class=""><td>보호막<br><code>ch_shield</code></td><td>우주복 · 헬멧 · 방패</td><td>시작할 때 기지 체력 20% 만큼 보호막<br>→ <b>시작할 때 기지 체력 15% 만큼 보호막</b></td><td class="num">28 → <b>21</b></td><td style="white-space:nowrap"><span class="k d">방어</span> <span class="barw" style="width:58px;background:#d9c9b2"></span>+20.0%<br><span style="margin-left:42px"></span><span class="barw" style="width:44px;background:#c0563f"></span><b>+15.0%</b></td><td><span class="note">해당 없음</span></td><td>전설 1개가 시작 보호막 20% (체력 +20% 와 같음) — 방어 회로의 4배 → 전설 15% (대표 회로 3배)</td></tr>
+<tr class=""><td>반사막<br><code>ch_immune</code></td><td>모두 → <b>우주복 · 방패</b></td><td>처음 5번 맞아도 피해 없음<br>→ <b>처음 3번 맞아도 피해 없음</b></td><td class="num">7 → <b>4.20</b></td><td style="white-space:nowrap"><span class="k d">방어</span> <span class="barw" style="width:22px;background:#d9c9b2"></span>+7.5%<br><span style="margin-left:42px"></span><span class="barw" style="width:13px;background:#c0563f"></span><b>+4.5%</b></td><td>초기 피해 면역<br><span class="note">수치 미기재 (해외 가이드) · 미확인</span></td><td>모든 부위에 끼울 수 있어 6부위면 처음 30번(보스 한 방 포함) 피해 없음 → 우주복 · 방패만 · 전설 3번</td></tr>
+<tr class="same"><td>회복<br><code>ch_heal_elite</code></td><td>방패</td><td>중간 보스, 보스를 잡으면 기지 체력 10% 회복</td><td class="num">14</td><td style="white-space:nowrap"><span class="k d">방어</span> <span class="barw" style="width:58px;background:#d9c9b2"></span>+20.0%</td><td>엘리트 · 보스 처치 회복<br><span class="note">일정 % · 미확인</span></td><td>그대로</td></tr>
+<tr class=""><td>돌파 회복<br><code>ch_heal_break</code></td><td>우주복 · 헬멧 · 방패</td><td>돌파를 고르면 기지 체력 8.6% 회복<br>→ <b>돌파를 고르면 기지 체력 6% 회복</b></td><td class="num">12 → <b>8.40</b></td><td style="white-space:nowrap"><span class="k d">방어</span> <span class="barw" style="width:75px;background:#d9c9b2"></span>+25.8%<br><span style="margin-left:42px"></span><span class="barw" style="width:52px;background:#c0563f"></span><b>+18.0%</b></td><td>레벨업마다 회복<br><span class="note">일정 % · 미확인</span></td><td>돌파 3번이면 전설 1개 = 25% 회복 → 전설 6% (18%)</td></tr>
+<tr><th colspan="7" style="background:#efe4cf">카드 (유틸)</th></tr>
+<tr class=""><td>새로고침<br><code>ch_refresh</code></td><td>방패</td><td>카드 새로고침 +4.3번<br>→ <b>카드 새로고침 +2번</b></td><td class="num">6 → <b>2.80</b></td><td style="white-space:nowrap"><span class="k u">유틸</span></td><td><span class="note">해당 없음</span></td><td>전설 4번(무료 0 + 광고 2 보다 많음) → 전설 2번</td></tr>
+<tr class="same"><td>첫 카드<br><code>ch_choice</code></td><td>방패</td><td>첫 레벨업 카드 0.7장 더</td><td class="num">1</td><td style="white-space:nowrap"><span class="k u">유틸</span></td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+<tr class="same"><td>돌파<br><code>ch_break</code></td><td>코어</td><td>돌파 카드가 나올 확률 +143%</td><td class="num">200</td><td style="white-space:nowrap"><span class="k u">유틸</span></td><td><span class="note">해당 없음</span></td><td>그대로</td></tr>
+</table>
+<p class="note">터렛 별(시작 별 +) · 특수(관통 · 틱 · 범위 등) 회로 24종은 그대로 둠 — 피해 % 로 비교할 수 없고, 보고서도 전설 사례만 있음 (테슬라 범위 +40% · 레이저 디버프 +0.5초). 전체 값은 <code>장비_회로_옵션_정리.html</code>.</p>
+<h2>5. 바꿀 규칙</h2><table><tr><th>규칙</th><th>까닭 (보고서 · 계산)</th><th>바꿀 것</th></tr>
+<tr><td><b>같은 회로는 한 부위에 1개만 (최대 6겹)</b></td><td>지금은 같은 회로를 36칸에 다 끼울 수 있음 (예: &quot;보스 사냥&quot; 전설 18개 = 보스 피해 +1,800%). 보고서: 원작은 &quot;서로 다른 부위에 끼운 같은 계열 칩이 합산&quot; — 부위 안에서는 6칸이 모두 다른 옵션 (수호자 극대화 세팅도 부위마다 6종). 이 규칙이 있어야 회로 값을 원작 수준으로 둘 수 있음.</td><td>코드 1곳 (Gear.CanPut: 같은 부위에 같은 id 가 있으면 못 끼움 · 바꿔 끼우기는 됨) + 세이브에 이미 겹쳐 끼운 것은 불러올 때 두 번째부터 빼서 가방으로</td></tr>
+<tr><td><b>공격 · 체력 회로를 &quot;기지 값 %&quot; → &quot;전체 값 %&quot; 로</b></td><td>기지 공격력 · 체력은 30일 차에 전체의 23% · 31% 뿐이라 같은 % 라도 거의 안 오름 (7일 차 45% → 후반 26%로 계속 줄어듦). 원작 기본 공격 칩(+70 ATK)은 전체 공격력에 그대로 더해짐.</td><td>코드 몇 줄 (Loadout 에 atk_all · hp_all 키: AtkOf · HpOf 끝에 곱함) — 장비 공격력 % (atk_pct) 는 그대로 둠</td></tr>
+<tr><td><b>회로 1개 가치 기준 = 30일 차 전설 1개가 피해(또는 체력) +5% 안팎</b></td><td>5% 는 &quot;회로를 고르지 않고 무작위로 끼울 때 회로 1개 평균 가치&quot;가 지금과 같게 되는 값 (= 막 맞춘 30일 진행을 흔들지 않음). 조건 회로는 조건 안에서 크게(원작처럼), 기대값은 4~9%. 부위 대표 회로(우주복 장비 공격력 · 헬멧 포대 · 코어/부츠 처형)는 일반 회로 2~3개 몫(+10~15%) — 보고서의 부위별 고유 칩 구조.</td><td>표 값만 (Chip.xlsx Max · Parts · Stat)</td></tr>
+<tr><td><b>등급 곡선: 지금 그대로 (1~5 등급 = Max x 등급/7)</b> <span class="chg">지금은 안 함</span></td><td>보고서: 원작은 높은 등급에서 &quot;수치 폭증&quot;. 하지만 지금은 전설(5)이 최고라 곡선을 바꾸면 1~4 등급만 약해져 7일 · 14일 진행이 느려짐. 신화 · 궁극(6~7)을 여는 업데이트 때 장비 배율 모양(전설 x1.41 · x1.96)으로 바꾸는 걸 추천.</td><td>지금은 안 바꿈 — 6~7 등급을 열 때 ChipRow.Val 을 Gear_Grade Mul 비율로</td></tr>
+</table>
+<h2>6. 새 회로 후보 (보고서의 부위 고유 칩 · 코드 필요)</h2>
+<table><tr><th>이름</th><th>부위</th><th>효과</th><th>원작 값</th><th>제안 Max</th><th>30일 가치 (추정)</th><th>메모</th></tr>
+<tr><td>대박 치명</td><td>무기</td><td>1% 확률로 치명 피해 10배 <span class="note">(전설)</span></td><td>3% (원작 궁극)</td><td class="num">1.4</td><td class="num">+7.9%</td><td>원작 무기 고유 칩(궁극 3%). 원작 값 그대로면 전설 2.1% = 피해 +16% 로 기준의 3배가 넘음 → Max 1.4 (전설 1%, 무기 대표 회로 수준). 다단 히트 터렛(벌집 · 불바퀴)이 이득</td></tr>
+<tr><td>체력 비례 타격</td><td>방패</td><td>맞힐 때 적 최대 체력 1.4% 피해 더 (원래 피해의 15% 까지) <span class="note">(전설)</span></td><td>4% (원작 궁극, 원래 피해 x2 까지)</td><td class="num">2</td><td class="num">+11.3%</td><td>원작 방패 고유 칩. 원작대로 상한 x2 면 보스전 피해 +100% (기대 +40% 넘음) → 상한을 원래 피해의 15% 로 · Max 2. 일반 적은 한 방이 체력 15% 쯤이라 가정</td></tr>
+<tr><td>충전</td><td>코어</td><td>적을 잡을 때마다 대장 카피 충전 +14 <span class="note">(전설)</span></td><td>+20 포인트 (원작 궁극)</td><td class="num">20</td><td class="num">유틸</td><td>원작 코어 고유 칩. 대장 카피 돌파 B(충전 사격 · Charge_Need 130) 를 고른 판에서만 의미 — 처치 6~7번이면 충전 1번</td></tr>
+<tr><td>카피 탄환</td><td>헬멧</td><td>대장 카피 총알 +1 (피해 그대로) <span class="note">(전설)</span></td><td>탄환 +1 · 피해 +30% (원작 궁극)</td><td class="num">1</td><td class="num">유틸</td><td>원작 헬멧 고유 칩. 카드 &quot;총알 +1&quot;(-15% 페널티)을 페널티 없이 — 대장 카피 피해 거의 2배라 전설(5)부터만 나오게</td></tr>
+<tr><td>상태이상 연장</td><td>모두</td><td>상태이상 지속 시간 +20% <span class="note">(전설)</span></td><td>+20% (원작 서사)</td><td class="num">28</td><td class="num">유틸</td><td>보고서의 디버프 지속 +20%(서사). 우리 &quot;약점 공략&quot;(상태이상 적 피해 +) 과 짝</td></tr>
+</table>
+<h2>7. 적용하면 바뀌는 표 칸 (Chip.xlsx)</h2><p class="note">결정 칸에서 "재산정 적용"을 고르면 이 값 그대로 넣고, 자동 시험 + 30일 진행 측정을 다시 돌려 결과를 드립니다.</p>
+<table><tr><th>Id</th><th>칸</th><th>지금</th><th>바꿀 값</th></tr>
+<tr><td><code>ch_atk</code></td><td>Stat</td><td>base_atk</td><td><b>atk_all</b></td></tr>
+<tr><td><code>ch_atk</code></td><td>Max</td><td>10</td><td><b>7</b></td></tr>
+<tr><td><code>ch_atk</code></td><td>Desc</td><td>기지 공격력 +{0}%</td><td><b>공격력 +{0}%</b></td></tr>
+<tr><td><code>ch_atk_w</code></td><td>Stat</td><td>base_atk</td><td><b>atk_all</b></td></tr>
+<tr><td><code>ch_atk_w</code></td><td>Max</td><td>20</td><td><b>14</b></td></tr>
+<tr><td><code>ch_atk_w</code></td><td>Desc</td><td>기지 공격력 +{0}%</td><td><b>공격력 +{0}%</b></td></tr>
+<tr><td><code>ch_atk_pct</code></td><td>Max</td><td>100</td><td><b>28</b></td></tr>
+<tr><td><code>ch_hp</code></td><td>Stat</td><td>base_hp</td><td><b>hp_all</b></td></tr>
+<tr><td><code>ch_hp</code></td><td>Max</td><td>14</td><td><b>7</b></td></tr>
+<tr><td><code>ch_shield</code></td><td>Max</td><td>28</td><td><b>21</b></td></tr>
+<tr><td><code>ch_immune</code></td><td>Max</td><td>7</td><td><b>4.20</b></td></tr>
+<tr><td><code>ch_immune</code></td><td>Parts</td><td>all</td><td><b>suit,shield</b></td></tr>
+<tr><td><code>ch_heal_break</code></td><td>Max</td><td>12</td><td><b>8.40</b></td></tr>
+<tr><td><code>ch_crit_hp</code></td><td>Parts</td><td>boots,core,weapon</td><td><b>boots,core</b></td></tr>
+<tr><td><code>ch_extra</code></td><td>Max</td><td>6</td><td><b>7</b></td></tr>
+<tr><td><code>ch_refresh</code></td><td>Max</td><td>6</td><td><b>2.80</b></td></tr>
+<tr><td><code>ch_dmg</code></td><td>Max</td><td>14</td><td><b>17.50</b></td></tr>
+<tr><td><code>ch_hp70</code></td><td>Max</td><td>70</td><td><b>42</b></td></tr>
+<tr><td><code>ch_elite</code></td><td>Max</td><td>140</td><td><b>84</b></td></tr>
+<tr><td><code>ch_near</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>ch_per_turret</code></td><td>Max</td><td>4.50</td><td><b>8.40</b></td></tr>
+<tr><td><code>ch_per_card</code></td><td>Max</td><td>1</td><td><b>1.40</b></td></tr>
+<tr><td><code>tc_guardian_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_rail_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_laser_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_drone_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_hive_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_missile_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_bolt_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_cannon_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_focus_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_vortex_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_wheel_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+<tr><td><code>tc_tesla_dmg</code></td><td>Max</td><td>42</td><td><b>70</b></td></tr>
+</table>
+<h2>8. 결정 · 확인</h2><div class="bar"><span id="stat"></span><button id="copyNotes" type="button">의견 모아 복사</button></div><ul class="todo">
+<li data-id="cr-apply"><label><input type="checkbox"><span><span class="tag">결정</span>재산정 적용 — 1~4절 값 · 규칙 그대로 표에 넣고 시험 · 30일 측정 (추천)<span class="why">고칠 값이 있으면 의견에 &quot;회로 이름 → 값&quot;</span></span></label></li>
+<li data-id="cr-one"><label><input type="checkbox"><span><span class="tag">결정</span>같은 회로는 한 부위에 1개 (최대 6겹) — 추천<span class="why">이미 겹쳐 끼운 세이브는 불러올 때 두 번째부터 가방으로</span></span></label></li>
+<li data-id="cr-all"><label><input type="checkbox"><span><span class="tag">결정</span>공격 · 체력 회로를 전체 값 % 로 (ch_atk · ch_atk_w · ch_hp) — 추천<span class="why">안 고르면 기지 값 % 그대로 두고 Max 만 올림 (상태마다 가치가 달라짐)</span></span></label></li>
+<li data-id="cr-pct"><label><input type="checkbox"><span><span class="tag">확인</span>우주복 &quot;공격 증폭&quot; 전설 71% → 20% (가장 크게 내림)<span class="why">원작처럼 압도적인 1개로 남기려면 의견에 값 (예: 30%)</span></span></label></li>
+<li data-id="cr-curve"><label><input type="checkbox"><span><span class="tag">결정</span>등급 곡선은 지금 그대로, 신화 · 궁극을 열 때 장비 배율 모양으로 — 추천</span></label></li>
+<li data-id="cr-new"><label><input type="checkbox"><span><span class="tag">결정</span>새 회로 5종 중 넣을 것 (의견에 이름 — 추천: 대박 치명 · 체력 비례 타격 · 카피 탄환)<span class="why">6절 표</span></span></label></li>
+<li data-id="cr-reroll"><label><input type="checkbox"><span><span class="tag">결정</span>원작의 &quot;옵션 바꾸기(에칭 용액)&quot; 같은 재설정은 안 넣음 — 추천 (우리는 같은 회로 3개 합성이라 원하는 옵션을 키울 수 있음)</span></label></li>
+</ul>
+<script>
+(function(){
+  var KEY='earthdef-chiprw-1204', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){ var id=li.dataset.id; if(st.c[id]) c++; if((st.n[id]||'').trim()) n++; });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n;
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row';
+    li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='✎ 의견';
+    row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='고칠 점이 있으면 적어 주세요';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='적는 대로 이 브라우저에 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||'';
+    function mark(){ li.classList.toggle('has-note',!!ta.value.trim()); pen.textContent=ta.value.trim()?'✎ 의견 있음':'✎ 의견'; }
+    mark(); if(ta.value.trim()) li.classList.add('open');
+    li.classList.toggle('checked',cb.checked);
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('open'); if(li.classList.contains('open')) ta.focus(); });
+  });
+  stat();
+  document.getElementById('copyNotes').addEventListener('click',function(){
+    var out=[], btn=this;
+    items.forEach(function(li){
+      var id=li.dataset.id, note=(st.n[id]||'').trim(), on=!!st.c[id];
+      if(!note && !on) return;
+      var t=li.querySelector('label > span').textContent.replace(/\s+/g,' ').trim();
+      out.push((on?'[V] ':'[ ] ')+t.slice(0,60)+(note?'\n    → '+note.replace(/\n/g,'\n      '):''));
+    });
+    var text=out.length?out.join('\n'):'(체크·의견 없음)';
+    function done(){ btn.textContent='복사했어요'; setTimeout(function(){ btn.textContent='의견 모아 복사'; },1200); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,done); else done();
+  });
+})();
+</script>
+</main></body></html>
