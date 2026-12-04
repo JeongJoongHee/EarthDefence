@@ -516,14 +516,14 @@ namespace EarthDef
             var head = UIKit.Img(card.transform, Art.UI("band"), "Head"); head.color = Elem.Color(turret.elem); head.raycastTarget = false;
             head.rectTransform.anchorMin = new Vector2(0, 1); head.rectTransform.anchorMax = new Vector2(1, 1); head.rectTransform.pivot = new Vector2(0.5f, 1);
             head.rectTransform.offsetMin = new Vector2(6, -96); head.rectTransform.offsetMax = new Vector2(-6, -6);
-            var name = UIKit.Label(card.transform, c.name, c.name.Length > 6 ? 34 : 40); name.rectTransform.TL(0, 18, cw, 70);
+            var name = UIKit.LabelS(card.transform, c.name, c.name.Length > 6 ? 34 : 40); name.rectTransform.TL(10, 18, cw - 20, 70);   // 12-04: 칸보다 길면 줄임
             var tag = KindTag[c.kind];
             var tg = UIKit.Panel(card.transform, "pill", "Tag"); tg.color = tag.col; tg.rectTransform.Place(0.5f, 1, new Vector2(0, 26), new Vector2(150, 52), new Vector2(0.5f, 0.5f));
             UIKit.Label(tg.transform, L.T(tag.label), 30).rectTransform.Fill(0, 4, 0, 0);   // 11차 #4: 28 > 30
             var pic = UIKit.Panel(card.transform, "slot", "PicBg"); pic.rectTransform.TL(22, 112, cw - 44, 240);
             var im = UIKit.Img(pic.transform, Art.TurretIcon(turret), "Pic"); im.raycastTarget = false; im.rectTransform.Fill(24, 20, 24, 14);
             var sub = UIKit.Label(card.transform, turret.name + ", " + Elem.Name(turret.elem), 28, Art.Soft, TextAnchor.MiddleCenter, false); sub.rectTransform.TL(0, 362, cw, 44);
-            var desc = UIKit.Label(card.transform, c.desc, 32, Art.Ink, TextAnchor.UpperCenter, false);
+            var desc = UIKit.LabelS(card.transform, c.desc, 32, Art.Ink, TextAnchor.UpperCenter, false);   // 12-04 사용자 "단일 집중 유도탄 글씨가 잘림": 설명이 5줄이면 칸(140) 아래 돌파 단계 표시와 겹침 → 칸 높이에 맞게 줄임 (최소 0.75배)
             desc.horizontalOverflow = HorizontalWrapMode.Wrap; desc.rectTransform.TL(16, 420, cw - 32, 140);
             // 고르면 어떻게 되나: 별 · 단계
             var t = b.run.Get(c.turret);
