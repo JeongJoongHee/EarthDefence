@@ -1,5 +1,11 @@
 # 카피바라 지구를 지켜라! (폴더·코드 이름 Earth_Defence)
 
+## ▶ 재개 메모 [Claude] (2026-12-04 — 13차 터렛 DPS 개편 1차 반영 · 측정 4/11, 49ebc27)
+- 요청 = "밸런스 값 다시 잡아줘 — Gemini 통해서 요청사항 올렸어" = `요청 사항/13차_터렛DPS_개편_적용명세.md` 값 그대로 (rework1130_tables.py TURRET · REV13_CONFIG · STAGE_X 1/2/9 · d_acid 4 · SKIN_ULT 13 = Skin.xlsx Ult_Rate 를 이제 이 도구가 씀) + 시험 3파일 기대값 + 불 속성 기본 화상 시험을 표 값으로.
+- 보고 = **`13차_터렛DPS_개편_1차_결과.html`** (키 earthdef-rev13a-r-1204, 결정 r13a-next · 확인 r13a-play) · Gemini 전달 = **`요청 사항/13차_터렛DPS_개편_2차_Gemini_요청서.md`** · 도구 `tools/report_rev13.py <N> "<시험>"` (CHANGES[N] 에 바뀐 값 더할 것, 라벨 rev13a/b…) + 해석 Logs/Bal/rev13a_note.html · 측정 스크래치 run_measure13a.sh (turret · feature · rework 공식 18판 · god · surv · endless · 30일 4씨앗 + 광고).
+- 결과 4/11: 합격 = 스테이지 1 섞어 13 · 20레벨 3:03 · 30일 39 · 39 · 시험 21종 851줄 오류 0 · 안드로이드 컴파일. **불합격 = 시작 50초 안 패배 10 → 129판 (4~20 섞어 51 → 21%)** — 터렛 실측 피해가 12차의 0.11(미사일)~0.62(대장 카피)배인데 일반 몬스터 체력은 76 → 80 · 단일 편차 4.03 · 물량 4.78 · k50 A 2.91 (관통포 8.02) · 벼락탑 A/B 2.08 · Lv 2 16.1초 · 1~100 64/69.
+- **사용자 지시대로 2차 명세 `요청 사항/13차_터렛DPS_개편_2차_적용명세.md` (마지막 줄 `<!-- 작성 완료 -->`) 가 오면 묻지 말고 반영 → 시험 21종 → 측정 rev13b → report_rev13.py 2.** 12차 마감으로 돌아갈 자리 = e640a5a 표 값. AAB 굽지 말 것 (마지막 = 4번 1.0.4). push 는 사용자 몫.
+
 ## ▶ 재개 메모 [Claude] (2026-12-04 — 요청 사항_14 10가지 반영, cb54afc)
 - 요청 = "요청 사항 14 부분 확인하고 수정해줘" = `요청 사항/요청 사항_14.pptx` (사용자 4장). 직접 요청이라 UI 모양 · 탈것 숫자도 제가 정한 첫 값 (보고 첫머리). 보고 = **`요청사항_14_결과.html`** (키 earthdef-req14-1204, 캡처 `캡쳐본 모음/요청사항_14/`, 도구 `tools/report_req14.py <전 폴더> "<시험>"`) — 확인 r14-stage · cp · tag · active · hp · result · story / 결정 r14-mount · r14-refresh.
 - 넣은 것: 로비 스테이지 칸 452 (◀ 별 ▶ · 보통/엘리트 · StageInfo · StoryReplay, 11차 [접기] 뺌) + `Lobby.ShowStageInfo()` 팝업 (StageInfoBody/Dungeon · EnemyBox — 예전 칸 안 이름 그대로) · `CombatPower.Badge` 심플 (pill_dark · 연한 금색, 토스트는 그대로) · 터렛 탭 전투력 목록 위 · Section 띠 badge · `Looks.ActiveBlock`(코스튬 · 돔 · 미리 보기) · 탈것 12종 shield_pct → crit · reduce → base_atk (rev11_tables.py MOUNT_11 → _swap, 점수 같게 0.5 단위) · BattleUI 기지 체력바(하트 · 색 · 30% 아래 두근) · 결과 창(ResultInfo 3칸 · RewardBox 줄) · Story 글 세로 가운데 · Refresh_Free 0 · Refresh_Ad 2.
