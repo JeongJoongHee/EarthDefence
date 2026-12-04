@@ -19,7 +19,7 @@ namespace EarthDef
         public static void Open()
         {
             if (!Enabled) return;
-            var p = Popup.Make(L.T("cheat"), 980, 1380, () => { S.Save(); Game.Lobby?.Refresh(); });
+            var p = Popup.Make(L.T("cheat"), 980, 1540, () => { S.Save(); Game.Lobby?.Refresh(); });
             float y = 116;
             // ---- 등급
             Head(p, ref y, L.T("cheat_grade"));
@@ -62,6 +62,7 @@ namespace EarthDef
                 return $"{L.T("r_shards")} +{n} ({L.T("cheat_all_turrets")})";
             });
             Row(p, ref y, L.T("r_parts"), "parts", new[] { 100, 1000, 10000 }, n => { S.parts += n; return $"{L.T("r_parts")} +{Num.Comma(n)}"; });
+            StageJumpRow(p, ref y);      // 12-04 사용자 요청: 스테이지 바로 이동
             p.Text(L.T("cheat_note"), y + 10, 24, Art.Soft, 70).horizontalOverflow = HorizontalWrapMode.Wrap;
             // ---- 11-21 사용자 "처음부터 시작하는 초기화 치트": 세이브를 지우고 타이틀부터 (확인 창 한 번)
             p.Btn("btn_red", L.T("cheat_reset"), 0, 40, 620, ResetAsk, 110).name = "CheatReset";
@@ -102,6 +103,44 @@ namespace EarthDef
             Debug.Log("[Cheat] 초기화 — 처음부터");
             Game.ToTitle();
             Toast.Show(L.T("cheat_reset_done"));
+        }
+
+        // ---------- 12-04 사용자 요청: 스테이지를 바로 이동하는 치트 ----------
+        static int jumpTo;
+        /// <summary>한 줄: [-10] [-1] 숫자 [+1] [+10] [이동] — 이동하면 그 스테이지를 고른 상태로 로비 (앞 스테이지는 깬 것으로 별 1개)</summary>
+        static void StageJumpRow(Popup p, ref float y)
+        {
+            int max = Mathf.Max(1, Tables.Stages.Count);
+            if (jumpTo < 1) jumpTo = S.stage;
+            jumpTo = Mathf.Clamp(jumpTo, 1, max);
+            var r = UIKit.Panel(p.win, "card_white", "Row_StageJump"); r.rectTransform.TL(30, y, 920, 130);
+            UIKit.Label(r.transform, L.T("cheat_stage"), 30, Art.Ink, TextAnchor.MiddleLeft, false).rectTransform.TL(24, 20, 190, 86);
+            int[] steps = { -10, -1, 1, 10 };
+            float[] xs = { 214, 330, 572, 688 };
+            for (int i = 0; i < steps.Length; i++)
+            {
+                int d = steps[i];
+                var b = UIKit.Btn(r.transform, "btn_cream", (d > 0 ? "+" : "") + d, 30, () => { jumpTo = Mathf.Clamp(jumpTo + d, 1, max); p.Close(false); Open(); }, "Step" + d);
+                ((RectTransform)b.transform).TL(xs[i], 24, 108, 82);
+            }
+            UIKit.Label(r.transform, jumpTo.ToString(), 40, Art.Ink, TextAnchor.MiddleCenter, false).rectTransform.TL(446, 20, 118, 90);
+            var go = UIKit.Btn(r.transform, "btn_green", L.T("cheat_stage_go"), 30, () => { JumpTo(jumpTo); p.Close(false); }, "StageGo");
+            ((RectTransform)go.transform).TL(804, 24, 104, 82);
+            y += 144;
+        }
+
+        /// <summary>스테이지 n 을 고른 상태로: 앞 스테이지(1 ~ n-1)는 깬 것으로(best · 별 1개, 이미 별이 있으면 그대로) — 터렛 열림도 best 기준이라 같이 열림</summary>
+        public static void JumpTo(int n)
+        {
+            n = Mathf.Clamp(n, 1, Mathf.Max(1, Tables.Stages.Count));
+            for (int i = S.best + 1; i <= n - 1; i++) S.SetStars(i, 1);
+            if (S.best < n - 1) S.best = n - 1;
+            S.elite = false;
+            S.stage = n;
+            S.Save();
+            Game.Lobby?.Refresh();
+            Toast.Show(L.F("cheat_stage_done", n));
+            Debug.Log("[Cheat] 스테이지 이동 " + n);
         }
 
         static void Head(Popup p, ref float y, string s)

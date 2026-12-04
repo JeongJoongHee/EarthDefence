@@ -440,6 +440,8 @@ REV13_USER_CONFIG.append(('Phase_HP_Mul', 1.2, RU + '스테이지 항로 칸(Wav
 REV13_USER_CONFIG.append(('Phase_HP_Boss', 1, RU + 'Phase_HP_Mul 을 중간 보스 · 보스에도 (1 = 그 칸 값 · 보스는 7칸 값, 0 = 보스 · 중간 보스는 안 오름)'))
 REV13_USER_CONFIG.append(('Boss_Spawn_Mul', 0, RU + '보스가 나온 뒤 일반 적 · 덤 운석이 나오는 양 x (0 = 안 나옴, 0.5 = 예전 절반) · 보스가 부르는 부하(Boss_Summon_Gap)는 그대로'))
 REV13_USER_CONFIG.append(('Slime_Dmg_Num', 1, RU + '점액 장판 안에서 받는 피해 숫자 표시 (1 = 뜸, 0 = 예전처럼 안 뜸)'))
+REV13_USER_CONFIG.append(('Gim_Hyper_Amp', 30, RU + '초고속 쇄도 과부하(30% 이상 느린 적) 받는 피해 65 -> +30% (스테이지 약점 1.5배와 겹쳐 점액이 2.5배였음)'))
+REV13_USER_CONFIG.append(('Num_Merge_By_Turret', 1, RU + '피해 숫자를 같은 적 + 같은 터렛끼리만 합침 (0 = 예전, 같은 적이면 모든 터렛 피해를 하나로)'))
 CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,

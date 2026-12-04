@@ -100,7 +100,7 @@ namespace EarthDef
             bool killed = e.Damage(d);
             if (src != null) src.dmgDone += d;
             if (number) Audio.Play(Audio.Sfx.Hit);
-            if (number && (SaveData.Cur == null || SaveData.Cur.nums)) Fx.Number(e.Pos + Vector2.up * e.radius, d, crit, e);
+            if (number && (SaveData.Cur == null || SaveData.Cur.nums)) Fx.Number(e.Pos + Vector2.up * e.radius, d, crit, src != null && Tables.Ci("Num_Merge_By_Turret", 1) == 1 ? (object)(e, src) : e);   // 12-04 사용자 요청: 같은 적 + 같은 터렛끼리만 숫자 합침 (0 = 예전, 같은 적이면 모두 합침)
             if (!killed && number) e.HitReact(crit);      // 12-02 11차 의견: 타격감 (그림만)
             if (killed && (e.row.IsBoss || e.row.IsElite) && Tables.Ci("Hit_Shake", 1) == 1) Fx.Shake(e.row.IsBoss ? 0.28f : 0.16f, e.row.IsBoss ? 0.45f : 0.3f);
             if (killed) Battle.I?.OnKill(e, src);
