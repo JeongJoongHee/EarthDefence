@@ -202,7 +202,7 @@ namespace EarthDef
         {
             float k = Mathf.Clamp01(time / RunTime);
             float rate = Mathf.Lerp(Tables.Cf("Spawn_Rate_Start", 0.9f), Tables.Cf("Spawn_Rate_End", 2.6f), k) + Tables.Cf("Spawn_Rate_Per_Stage", 0.03f) * (stageNo - 1);
-            if (bossSpawned) rate *= 0.5f;
+            if (bossSpawned) rate *= Tables.Cf("Boss_Spawn_Mul", 0.5f);   // 12-04 사용자 요청: 보스가 나오면 일반 적 안 나옴 (0 · 예전 0.5 = 절반) — 덤 운석도 이 값을 따름, 보스가 부르는 부하는 그대로
             if (Gim("titan_boss")) rate *= Tables.Cf("Gim_Titan_Spawn", 0.65f);
             if (eliteMode) rate *= Tables.Cf("Elite_Mode_Spawn", 1.25f);
             spawnAcc += rate * dt;
