@@ -435,6 +435,7 @@ REV13_USER_CONFIG = [
     ('Mon_HP_Base', 144, RU + '지금보다 2배 어렵게 = 적 체력 80 -> 160, 이어서 0.9배 = 144 (엘리트 · 보스도 이 값 기준, 80 = 13차 1차)'),
     ('Exp_Base', 10, RU + '20레벨 3분 40초: 16 -> 10 (기지 안 죽는 측정 스테이지 1~20 평균 3분 45초 · 11 = 3분 59초 · 8 = 3분 4초, 16 = 20곳 중 12곳만 20레벨)'),
 ]
+REV13_USER_CONFIG.append(('Bolt_Impact_Fx', 0, RU + '낙뢰 끝(바닥)에서 터지는 빛 · 폭발 · 불꽃 (0 = 끔, 1 = 예전 · 적이 맞을 때 작은 불꽃은 그대로)'))
 CONFIG += REV13_USER_CONFIG
 # 13차 명세 3-C: 스킨 필살기 Ult_Rate (오픈 8 + 미출시 5)
 SKIN_ULT = {'sk_rail': 450, 'sk_laser': 25, 'sk_drone': 12, 'sk_hive': 65, 'sk_missile': 60, 'sk_bolt': 50, 'sk_cannon': 550, 'sk_vortex': 50,

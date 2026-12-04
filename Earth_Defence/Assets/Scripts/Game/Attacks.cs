@@ -404,6 +404,8 @@ namespace EarthDef
         public static int Singles, Chases, Coppers, SureParas;   // 시험용
 
         float miniY;
+        /// <summary>12-04 사용자 요청: 낙뢰 끝(바닥)에서 터지는 빛 · 폭발 · 불꽃 (Config Bolt_Impact_Fx 0 = 끔) — 적이 맞을 때 작은 불꽃은 그대로</summary>
+        static bool ImpactFx => Tables.Ci("Bolt_Impact_Fx", 1) == 1;
 
         public Strike(TurretInst tr, float x, float width, float duration, float tickSec, double rate, bool mini = false, float y = 0)
         {
@@ -417,7 +419,7 @@ namespace EarthDef
             go.transform.localScale = new Vector3(width / 0.8f * 1.5f, h / 3f, 1);
             baseSX = go.transform.localScale.x;
             if (mini) { go.transform.position = new Vector3(x, y + 1.2f, 0); Audio.Play(Audio.Sfx.Zap, 0.7f); }
-            Fx.Glow(new Vector2(x, mini ? y : bottom + 0.2f), mini ? 0.5f : 0.9f, Art.Hex("#ffd84a"), 0.25f);
+            if (ImpactFx) Fx.Glow(new Vector2(x, mini ? y : bottom + 0.2f), mini ? 0.5f : 0.9f, Art.Hex("#ffd84a"), 0.25f);   // 12-04 사용자 요청: 끝 터짐 끔 (Bolt_Impact_Fx 0)
         }
 
         public override void Step(float dt)
@@ -454,8 +456,11 @@ namespace EarthDef
             {
                 struck = true; Singles++;
                 float bottom = World.StrikeBottom(x);
-                Fx.Burst(new Vector2(x, bottom + 0.3f), width * 1.6f, Art.Hex("#ffe27a"));
-                Fx.Sparks(new Vector2(x, bottom + 0.2f), Art.Hex("#fff3a8"), 8, 6f, 1f, 140f, 90f);
+                if (ImpactFx)   // 12-04 사용자 요청: 낙뢰 끝(바닥)에 터지는 효과 끔 (Bolt_Impact_Fx 0, 1 = 예전)
+                {
+                    Fx.Burst(new Vector2(x, bottom + 0.3f), width * 1.6f, Art.Hex("#ffe27a"));
+                    Fx.Sparks(new Vector2(x, bottom + 0.2f), Art.Hex("#fff3a8"), 8, 6f, 1f, 140f, 90f);
+                }
                 Audio.Play(Audio.Sfx.Zap, mini ? 0.6f : 1f);
                 var list = Battle.I.enemies;
                 bool sure = !mini && src.Has("para_sure");
